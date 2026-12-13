@@ -1,0 +1,23 @@
+src/render.js
+  s_2f159cd5eeac95::t_084e9c9716340a 747-760
+src/main.js
+  s_2f159cd5eeac95::t_084e9c9716340a 507,513
+tests/phone.js
+  s_2f159cd5eeac95::t_084e9c9716340a 10-12,39-47,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e7775c896858cc87aa1c58396c95ca9b0a20dd8d",
+  "prompts": {},
+  "sessions": {
+    "s_2f159cd5eeac95": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26d3d-caa0-7c00-a25c-10a2175bf11f",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
