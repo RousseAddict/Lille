@@ -7,6 +7,9 @@ export async function checkPhone(browser) {
   const errors = []
   const requests = []
   page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
   page.on('request', (req) => requests.push(new URL(req.url()).pathname))
   page.on('response', (res) => {
     if (!res.ok()) errors.push(res.url())
@@ -33,6 +36,15 @@ export async function checkPhone(browser) {
       (start) => document.getElementById('needle').style.transform !== start,
       initial,
     )
+    const original = await page.evaluateHandle(() => document)
+    await canvas.evaluate((el) => {
+      const ext = el.getContext('webgl2').getExtension('WEBGL_lose_context')
+      el.addEventListener('webglcontextlost', () => setTimeout(() => ext.restoreContext(), 150), { once: true })
+      ext.loseContext()
+    })
+    await page.locator('#progress').waitFor({ state: 'visible' })
+    await page.locator('#progress').waitFor({ state: 'hidden' })
+    assert(await page.evaluate((doc) => doc === document, original))
     for (const hash of ['port', 'fives', 'grand']) {
       const nextTile = page.waitForResponse((res) => res.url().endsWith('.bin'))
       await page.evaluate((hash) => {
@@ -47,7 +59,7 @@ export async function checkPhone(browser) {
     await page.waitForLoadState('networkidle')
     assert(await canvas.evaluate((el) => !el.getContext('webgl2').isContextLost()))
     assert.deepEqual(errors, [])
-    console.log('Phone model, touch navigation and rotation passed')
+    console.log('Phone model, touch navigation, context recovery and rotation passed')
   } finally {
     await page.close()
   }

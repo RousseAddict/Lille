@@ -504,16 +504,13 @@ try {
     stopTour()
     pointers.clear()
     ready = false
+    city.releaseContext()
     $('poster').hidden = false
     $('progress').hidden = false
     $('progress').textContent = 'Restoring the 3D view…'
   })
   canvas.addEventListener('webglcontextrestored', () => {
-    city.shadowCenter = null
-    if (city.districtMap) {
-      city.districtMap.dispose()
-      city.captureDistrict()
-    }
+    if (city.districtMap) city.captureDistrict()
     show()
   })
   await city.ready

@@ -744,6 +744,20 @@ export class CityRenderer {
     )
     this.ready = Promise.all(promises).then(() => this.captureDistrict())
   }
+  releaseContext() {
+    // Detach Three.js disposal listeners while the old context is lost.
+    // Otherwise evicting a tile later deletes its buffers in the new context.
+    for (const mesh of this.scene.children) mesh.geometry.dispose()
+    for (const mesh of this.finish.scene.children) mesh.geometry.dispose()
+    this.shadows.dispose()
+    this.reflection.dispose()
+    this.finish.target.dispose()
+    this.districtMap?.dispose()
+    for (const { value } of Object.values(this.uniforms)) {
+      if (value?.isTexture && !value.isRenderTargetTexture) value.dispose()
+    }
+    this.shadowCenter = null
+  }
   captureDistrict() {
     const size = 1024
     const target = new THREE.WebGLRenderTarget(size, size, {
