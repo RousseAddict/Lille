@@ -1,0 +1,34 @@
+src/leeds.js
+  s_82ba2eb54c50cb::t_cc84900057d548 11
+  s_82ba2eb54c50cb::t_df00bed3b94f84 5,114,117,127,129-131
+  s_82ba2eb54c50cb::t_2fcc82136211b2 34,119-126,128,132-138,140-143,145,149-153
+tests/explore.js
+  s_82ba2eb54c50cb::t_df00bed3b94f84 345
+  s_82ba2eb54c50cb::t_6031709dec13b4 37,346
+src/places.js
+  s_82ba2eb54c50cb::t_2fcc82136211b2 1751-1771
+README.md
+  s_82ba2eb54c50cb::t_cc84900057d548 42,189
+src/viewpointSearch.js
+  s_82ba2eb54c50cb::t_cc84900057d548 16-17,52
+src/signs.js
+  s_82ba2eb54c50cb::t_df00bed3b94f84 21-22
+tests/search.js
+  s_82ba2eb54c50cb::t_cc84900057d548 35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "09c01285119b4e6c79e85593299eb6420b7336d3",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
