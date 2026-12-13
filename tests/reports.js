@@ -60,7 +60,7 @@ env.INBOX = {
   get: () => ({ fetch: (...args) => inbox.fetch(new Request(...args)) }),
 }
 const origin = new URL(site).origin
-function post(data, from = origin) {
+function post(data, from = origin, ip = '192.0.2.1') {
   const body = JSON.stringify(data)
   return worker.fetch(
     new Request('https://example.org/reports', {
@@ -68,6 +68,7 @@ function post(data, from = origin) {
       body,
       headers: {
         Origin: from,
+        'CF-Connecting-IP': ip,
         'Content-Type': 'application/json',
         'Content-Length': String(Buffer.byteLength(body)),
       },
@@ -76,6 +77,7 @@ function post(data, from = origin) {
   )
 }
 const original = globalThis.fetch
+const realNow = Date.now
 let writes = 0,
   failure
 globalThis.fetch = async (url, { headers, body }) => {
@@ -122,11 +124,37 @@ try {
   assert.equal((await post(slow)).status, 409)
   assert.equal(writes, 4)
   failure = null
-  for (let i = 0; i < 2; i++) assert.equal((await post({ ...report, comment: 'ok' + i })).status, 201)
-  assert.equal((await post({ ...report, comment: 'spam' })).status, 429)
-  assert.equal(writes, 6)
+  const start = realNow() + 3600000
+  let now = start
+  Date.now = () => now
+  const submit = (i, ip) => post({ ...report, comment: 'location ' + i }, origin, ip)
+  async function limited(response, seconds) {
+    assert.equal(response.status, 429)
+    assert.equal(response.headers.get('Retry-After'), String(seconds))
+    assert.equal(response.headers.get('Access-Control-Expose-Headers'), 'Retry-After')
+  }
+  for (let i = 0; i < 15; i++) assert.equal((await submit(i)).status, 201)
+  await limited(await submit(15), 300)
+  assert.equal((await submit(0)).status, 200)
+  assert.equal(writes, 19)
+  assert.equal((await submit(16, '192.0.2.2')).status, 201)
+  now += 299001
+  await limited(await submit(15), 1)
+  now = start + 300000
+  assert.equal((await submit(15)).status, 201)
+  assert.equal((await submit(0)).status, 200)
+
+  // Fill the repository window. It opens later than the last client's window.
+  for (let i = 17; i < 25; i++) assert.equal((await submit(i)).status, 201)
+  for (let i = 25; i < 40; i++) assert.equal((await submit(i, '192.0.2.3')).status, 201)
+  await limited(await submit(40, '192.0.2.3'), 3300)
+  await limited(await submit(40, '192.0.2.4'), 3300)
+  assert.equal(writes, 44)
+  now = start + 3600000
+  assert.equal((await submit(40)).status, 201)
   console.log('Report links, GitHub authentication, validation, deduplication and rate limits passed')
 } finally {
+  Date.now = realNow
   globalThis.fetch = original
   sql.close()
 }

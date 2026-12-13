@@ -22,6 +22,17 @@ export async function checkReports(browser, { live = false, capture = false, des
       if (request.url().endsWith('/reports') && request.method() === 'POST') {
         reports.push(request.postDataJSON())
         if (reports.length === 1) return route.abort()
+        if (reports.length === 2) {
+          return route.fulfill({
+            status: 429,
+            json: {},
+            headers: {
+              'Access-Control-Allow-Origin': new URL(site).origin,
+              'Access-Control-Expose-Headers': 'Retry-After',
+              'Retry-After': '120',
+            },
+          })
+        }
         return route.fulfill({
           status: 201,
           json: { number: 42 },
@@ -84,14 +95,23 @@ export async function checkReports(browser, { live = false, capture = false, des
       document.querySelector('#reportStatus').textContent.includes('confirmation'),
     )
     assert.equal(await page.locator('#reportComment').inputValue(), comment)
+    await press('reportSend')
+    await page.locator('#reportLink[href*="/issues/new?"]').waitFor()
+    assert.match(await page.locator('#reportStatus').textContent(), /Réessaie à \d+:\d+/)
+    assert.equal(await page.locator('#reportComment').inputValue(), comment)
+    const manual = new URL(await page.locator('#reportLink').getAttribute('href'))
+    assert(manual.searchParams.get('body').includes(url))
+    assert(manual.searchParams.get('body').includes('Un étage manque'))
+    await snapshot('limit')
     await page.evaluate(() => {
       const button = document.getElementById('reportSend')
       button.click()
       button.click()
     })
     await page.locator('#reportLink[href$="/42"]').waitFor()
-    assert.equal(reports.length, 2)
+    assert.equal(reports.length, 3)
     assert.deepEqual(reports[0], reports[1])
+    assert.deepEqual(reports[1], reports[2])
     assert(validReport(reports[0]))
     assert.equal(reportLink(reports[0]), url)
     assert.equal(reports[0].mobile, !desktop)
@@ -110,7 +130,7 @@ export async function checkReports(browser, { live = false, capture = false, des
     await page.goto(site + '#rihour')
     await page.waitForFunction(() => document.querySelector('h1').textContent === 'Place Rihour')
     assert(!(await visible('reportPin')))
-    assert.equal(reports.length, 2)
+    assert.equal(reports.length, 3)
     assert.deepEqual(errors, [])
     console.log('Report picker, drag, cancel, draft, retry, double tap and deep link passed')
   } finally {

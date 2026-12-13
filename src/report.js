@@ -265,10 +265,18 @@ export function reportControls({ canvas, pose, mobile, takeControl, requestDraw,
         return
       }
       if (response.status === 429) {
-        status.textContent = t(
-          'Too many reports. Please try again later.',
-          'Limite atteinte. Réessaie plus tard.',
-        )
+        const seconds = Number(response.headers.get('Retry-After'))
+        const time = seconds > 0 && seconds <= 3600
+          ? new Date(Date.now() + seconds * 1000).toLocaleTimeString()
+          : null
+        status.textContent = time
+          ? t(
+              'Report limit reached. Try again at ' + time + ' or submit directly on GitHub.',
+              'Limite atteinte. Réessaie à ' + time + ' ou envoie le signalement directement sur GitHub.',
+            )
+          : t('Report limit reached. Try again later.', 'Limite atteinte. Réessaie plus tard.')
+        fallback(data)
+        link.focus()
         return
       }
       if (!response.ok) {

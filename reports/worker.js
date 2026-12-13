@@ -2,10 +2,15 @@ import { issue, validReport, repository, site } from '../src/reportData.js'
 import { github, installationToken } from './github.js'
 
 const origin = new URL(site).origin
+const hour = 60 * 60 * 1000
+const clientWindow = 5 * 60 * 1000
+const clientLimit = 15
+const repositoryLimit = 40
 const cors = {
   'Access-Control-Allow-Origin': origin,
   'Access-Control-Allow-Methods': 'POST',
   'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Expose-Headers': 'Retry-After',
   'Cache-Control': 'no-store',
 }
 
@@ -63,14 +68,21 @@ export class ReportInbox {
     const id = await digest(JSON.stringify(data))
     const now = Date.now()
     const sql = this.sql
-    sql.exec('DELETE FROM submissions WHERE time < ?', now - 3600000)
+    sql.exec('DELETE FROM submissions WHERE time <= ?', now - hour)
     const [previous] = sql.exec('SELECT number FROM submissions WHERE id = ?', id)
     if (previous) return previous.number ? reply(200, previous) : reply(409)
-    const [counts] = sql.exec(
-      'SELECT count(*) AS total, sum(client = ?) AS personal FROM submissions',
-      client,
+    // In each rolling window the Nth newest submission determines when a slot opens.
+    const recent = [...sql.exec('SELECT time, client FROM submissions ORDER BY time DESC')]
+    const personal = recent.filter((row) => row.client === client)
+    const retryAt = Math.max(
+      recent.length >= repositoryLimit ? recent[repositoryLimit - 1].time + hour : 0,
+      personal.length >= clientLimit ? personal[clientLimit - 1].time + clientWindow : 0,
     )
-    if (counts.total >= 40 || counts.personal >= 5) return reply(429)
+    if (retryAt > now) {
+      const response = reply(429)
+      response.headers.set('Retry-After', String(Math.ceil((retryAt - now) / 1000)))
+      return response
+    }
     sql.exec('INSERT INTO submissions VALUES (?, ?, ?, NULL)', id, client, now)
     let sending = false
     try {

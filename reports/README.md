@@ -17,7 +17,7 @@ wrangler deploy
 
 The worker URL is configured in `src/report.js`. The production origin and repository are fixed in `src/reportData.js`. The health check at `/health` checks secret presence only. To disable publishing, remove the Worker secret named `GITHUB_APP` or suspend the GitHub App installation.
 
-The SQLite-backed Durable Object stores report hashes, daily client hashes, timestamps and issue numbers. The next request prunes records older than an hour. The Worker limits submissions to five per client hash and forty total per hour. Identical retries return the existing issue number. After an ambiguous failure, check GitHub before resubmitting. CORS limits browser origins and does not authenticate a visitor.
+The SQLite-backed Durable Object stores report hashes, daily client hashes, timestamps and issue numbers. The next request prunes records at least an hour old. The Worker allows 15 submissions per IP hash in a rolling five-minute window and 40 across the repository in a rolling hour. HTTP 429 responses include the wait in seconds in `Retry-After`. The form keeps the draft, shows the local retry time and offers a prefilled link for manual submission on GitHub. Identical retries return the existing issue number. After an ambiguous failure, check GitHub before resubmitting. CORS limits browser origins and does not authenticate a visitor.
 
 ## First installation only
 
