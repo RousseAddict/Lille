@@ -35,6 +35,7 @@ const corridors = {
   east: solferino[1],
 }
 const openings = [
+  [-4.9, 25.2, 24], // Orbit the Déesse without lifting above the surrounding roofs.
   [328, -1134, 9],
   [278, -1154, 19],
   [294, -1156, 15],
@@ -368,7 +369,9 @@ export function orbitFloor(x, z) {
       )
     }
   }
-  return 31 - 27.6 * smooth(0.54, 3.03, clearance)
+  const fountain = Math.hypot(x + 4.9, z - 25.2)
+  const column = 17 - 13.6 * smooth(2.7, 6, fountain)
+  return Math.max(column, 31 - 27.6 * smooth(0.54, 3.03, clearance))
 }
 
 function plaza(b, points, angle, y, col, mat) {

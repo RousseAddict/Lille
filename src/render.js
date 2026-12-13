@@ -10,6 +10,7 @@ import { signs } from './signs.js'
 import { Finish } from './finish.js'
 import * as THREE from 'three'
 import { Batch, Frame, GROUND } from './geometry.js'
+import { deesse } from './deesse.js'
 import { landmarks } from './landmarks.js'
 
 export const lights = [
@@ -82,6 +83,7 @@ function clockMap() {
 const vertexShader = `
   attribute vec4 ink;
   varying vec3 world;
+  varying vec3 sculpted;
   varying vec3 tint;
   varying vec2 coord;
   varying float kind;
@@ -92,6 +94,11 @@ const vertexShader = `
     tint=ink.rgb/255.;
     kind=ink.w;
     coord=uv;
+    sculpted=vec3(0.);
+    if(kind==45. && uv.x>=2.){
+      vec2 xy=uv-vec2(uv.x>4.5?6.:3.,0.);
+      sculpted=vec3(xy,(uv.x>4.5?-1.:1.)*sqrt(max(0.,1.-dot(xy,xy))));
+    }
     sunPos=(sunMatrix*vec4(position,1.)).xyz*.5+.5;
     gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
   }`
@@ -115,7 +122,7 @@ const fragmentShader = `
   uniform highp sampler2D heights;
   uniform vec2 waterPixel;
   uniform float mirror;
-  varying vec3 world,tint,sunPos;
+  varying vec3 world,tint,sunPos,sculpted;
   varying float kind;
   varying vec2 coord;
   float sat(float a){return clamp(a,0.,1.);}
@@ -188,7 +195,30 @@ const fragmentShader = `
     vec3 albedo=tint, emission=vec3(0.);
     float window=0.,gloss=0.,ao=1.;
     vec2 p=world.xz;
-    if(k==1||k==2){
+    if(k==45){
+      if(dot(sculpted,sculpted)>.1){
+        vec3 reliefNormal=normalize(sculpted);
+        normal=normalize(mix(normal,faceforward(reliefNormal,-normal,reliefNormal),.86));
+      }
+      // Mottled verdigris and the brighter, burnished edges of the bronze.
+      // Sample the casting in three dimensions, even on steep folds.
+      vec3 q = floor(world*123.);
+      float grain = roomHash(q.xz+q.y*vec2(9.,23.));
+      vec3 flecks=floor(world*23.);
+      float bloom = smoothstep(.36,.89,.59*roomHash(flecks.xy+flecks.z*vec2(13.,7.))+.33*grain);
+      albedo=tint*(.68+.12*grain)*mix(vec3(1.),vec3(.91,1.18,1.22),bloom);
+      albedo+=vec3(.024,.029,.033)*sat(normal.y);
+      float rim = pow(1.-sat(dot(normal,eye)),3.);
+      emission+=vec3(.061,.079,.091)*rim+blue*vec3(.083,.091,.095);
+      gloss=.135+.055*grain;
+    }else if(k==46){
+      vec2 q=world.xz+world.y*vec2(.77,.539);
+      float grain=roomHash(floor(world.xz*85.)+floor(world.y*85.)*vec2(11.,4.))-.5;
+      float weather=sin(q.x*3.4+2.1*sin(q.y*5.5))*.036;
+      albedo*=1.+.173*grain+weather;
+      gloss=.055;
+      emission=blue*tint*vec3(.52,.38,.21);
+    }else if(k==1||k==2){
       vec3 wall;
       if(k==1){
         float slot=floor(coord.x/64.);
@@ -344,6 +374,9 @@ const fragmentShader = `
     }else if(k==12){
       float radius=min(length(p-vec2(-4.9,25.2)),length(p-vec2(-138.8,666.1)));
       float ripple=sin(26.*radius+2.7*sin(p.x*3.)+1.6*sin(p.y*4.));
+      if (world.y>.4 && radius<8.5) {
+        ripple=.27*ripple+.31*sin(p.x*31.+2.9*sin(p.y*9.))+.24*sin(24.*p.y+1.4*sin(p.x*14.));
+      }
       float fleck=roomHash(floor(p*19.));
       albedo*=.73+.18*fleck+.079*ripple;
       gloss=.41;
@@ -729,6 +762,7 @@ export class CityRenderer {
     }
     this.add(paving())
     this.add(landmarks())
+    this.add(deesse())
     for (const batch of downtown()) this.add(batch)
     for (const batch of quarters()) this.add(batch)
     for (const batch of civicDistrict()) this.add(batch)
@@ -920,7 +954,12 @@ export class CityRenderer {
     // At aerial distances preserve depth precision between the asphalt,
     // markings and the underlying orthoimage, which can be centimetres apart.
     const near = Math.min(48, Math.max(0.9, (altitude - 135) * 0.19))
-    if (near !== camera.near) {
+    // Ease into a narrower portrait of the bronze at the closest orbit.
+    // Keep the normal street lens for the base and the square as a whole.
+    const bronze = Math.hypot(x + 4.9, y - 14, z - 25.2)
+    const fov = 42 - 15 * Math.max(0, 1 - bronze / 3) * Math.max(0, Math.min(1, (15 - d) / 4.7))
+    if (near !== camera.near || camera.fov !== fov) {
+      camera.fov = fov
       camera.near = near
       camera.updateProjectionMatrix()
     }

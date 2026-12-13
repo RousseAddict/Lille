@@ -2,7 +2,9 @@ import { places } from './places.js'
 
 // Use the same stable IDs as the shared links, independent of the tour order.
 const groups = {
-  'Grand’Place': 'grand bourse deesse voix furet alcide',
+  'Grand’Place': 'grand bourse deesse bronze voix furet alcide',
+  'Colonne de la Déesse Grand Place fontaine': 'deesse',
+  'Théophile Bra statue de la Déesse couronne': 'bronze',
   'Place du Général de Gaulle': 'grand',
   'Place du Théâtre': 'opera parvis bourse carlton dome',
   'Gares de Lille trains stations SNCF': 'flandres europe turin',
@@ -39,7 +41,7 @@ const groups = {
   'Quai du Wault': 'wault bassin minimes arrierequai daubenton',
   'Vue aérienne ensemble overview': 'panorama',
   Centre: `
-    grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse alcide
+    grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse bronze alcide
     nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
     laurent debierre paulduez tournai citeadmin javary quaisflandres
     mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee

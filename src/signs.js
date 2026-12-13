@@ -175,6 +175,20 @@ const shops = {
   ports: ['PORTS DE LILLE', 'bold 46px Arial', '#ffffff'],
   clef: ['LE CARNOT', 'bold 45px Georgia', '#fff0cc'],
   trulin: ['RUE LÉON TRULIN', 'bold 50px Arial', '#ffffff'],
+  serment: ['NOUS VENONS DE RENOUVELER NOTRE', 'bold 49px Georgia', '#834944'],
+  nationLille: ['SERMENT D’ÊTRE FIDÈLE À LA NATION', 'bold 49px Georgia', '#834944'],
+  voeuLille: ['DE MAINTENIR LA LIBERTÉ ET L’ÉGALITÉ', 'bold 49px Georgia', '#834944'],
+  poste: ['OU DE MOURIR À NOTRE POSTE', 'bold 49px Georgia', '#834944'],
+  parjures: ['NOUS NE SOMMES PAS DES PARJURES', 'bold 49px Georgia', '#834944'],
+  habitants: ['LES HABITANTS DE LILLE', 'bold 49px Georgia', '#834944'],
+  patrie: ['ONT BIEN MÉRITÉ DE LA PATRIE', 'bold 49px Georgia', '#834944'],
+  decret: ['12 OCTOBRE 1792', 'bold 49px Georgia', '#834944'],
+  lillois: ['AUX LILLOIS DE 1792', 'bold 49px Georgia', '#834944'],
+  hommage: ['HOMMAGE DE NOS CONCITOYENS', 'bold 49px Georgia', '#834944'],
+  dateLille: ['1842', 'bold 49px Georgia', '#834944'],
+  levee: ['LEVÉE DU SIÈGE', 'bold 49px Georgia', '#834944'],
+  nuit: ['NUIT DU 7 AU 8', 'bold 49px Georgia', '#834944'],
+  octobre: ['OCTOBRE 1792', 'bold 49px Georgia', '#834944'],
 }
 function cell(i) {
   return {

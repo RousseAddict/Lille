@@ -10,6 +10,7 @@ import { oldStreets } from '../src/oldStreets.js'
 import { parkStreets, parkCorridors } from '../src/parkStreets.js'
 import { insideWazemmes, neighbourhood } from '../src/southernStreets.js'
 import { parkQuarter } from '../src/parkQuarter.js'
+import { deesse } from '../src/deesse.js'
 import { landmarks } from '../src/landmarks.js'
 import { Batch, ROAD, SETTS, CLAY } from '../src/geometry.js'
 import { oldBlocks } from '../src/oldBlocks.js'
@@ -45,6 +46,7 @@ for (const collection of [quarters, civicDistrict, districts, district])
   for (const batch of collection()) mesh(batch)
 mesh(paving())
 mesh(landmarks())
+mesh(deesse())
 // Rue Solférino and Boulevard Vauban have independent batches for the same neighbourhood.
 let groups = 0
 for (const batch of elevations()) if (batch.indices.length) groups++
@@ -425,6 +427,8 @@ for (const [x, z] of [
 
 const approaches = places.filter((p) =>
   [
+    'deesse',
+    'bronze',
     'parvis',
     'trulin',
     'clef',

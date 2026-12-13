@@ -11,7 +11,6 @@ import {
   GOTHIC,
   ZINC,
   CLOCK,
-  WATER,
   BRICK,
   LIMESTONE,
   CURTAIN,
@@ -496,161 +495,10 @@ function cityHall(b) {
   hall.round(0, 0, 101.81, 1.38, 1.55, dark, 0.29, 8)
 }
 
-// The park outline follows the bastions in the IGN orthophoto.
-// The Colonne de la Déesse. The offsets in each horizontal ring describe the
-// contrapposto, folded skirt, mantle and head of the bronze figure.
-function goddess(g) {
-  const t = g.shift(0, 0, -0.54),
-    bronze = 0x39433f,
-    patina = 0x56605a,
-    stoneShadow = 0x776e60
-  function drape(rings, shade) {
-    function point([y, x, z, rx, rz, pleat = 0], j) {
-      const a = (j * Math.PI) / 24
-      const fold = 1 + pleat * (Math.cos(a * 11 + y * 1.74) + 0.32 * Math.sin(a * 16))
-      return t.p(x + rx * Math.cos(a) * fold, y, z + rz * Math.sin(a) * fold)
-    }
-    for (let i = 1; i < rings.length; i++)
-      for (let j = 0; j < 48; j++) {
-        const p = rings[i - 1],
-          q = rings[i]
-        t.b.quad(point(p, j), point(p, j + 1), point(q, j + 1), point(q, j), shade)
-      }
-  }
-  t.round(0, 0, 16.64, 1.14, 0.29, patina, 0.989, 32)
-  drape(
-    [
-      [16.93, -0.05, -0.09, 0.77, 0.73, 0.073],
-      [17.58, -0.046, -0.03, 0.743, 0.68, 0.09],
-      [18.25, 0.064, 0.104, 0.689, 0.68, 0.065],
-      [18.86, 0.05, 0.03, 0.61, 0.53, 0.082],
-      [19.31, -0.084, -0.024, 0.74, 0.567, 0.065],
-      [19.93, -0.11, 0, 0.55, 0.446, 0.05],
-      [20.08, -0.094, 0.018, 0.576, 0.48, 0.08],
-      [20.43, -0.067, 0.036, 0.736, 0.524, 0.046],
-      [20.83, -0.03, 0.005, 0.714, 0.403, 0.045],
-      [21.02, 0, 0.024, 0.526, 0.323, 0.073],
-      [21.086, 0.016, 0.033, 0.197, 0.21],
-      [21.34, 0.016, 0.063, 0.187, 0.19],
-    ],
-    bronze,
-  )
-  drape(
-    [
-      [17.18, 0.391, -0.468, 0.21, 0.148, 0.12],
-      [17.64, 0.37, -0.49, 0.61, 0.269, 0.076],
-      [18.7, 0.18, -0.497, 0.78, 0.31, 0.1],
-      [19.82, 0.064, -0.452, 0.77, 0.279, 0.08],
-      [20.95, 0.052, -0.172, 0.75, 0.357, 0.04],
-      [21.14, 0, -0.043, 0.23, 0.214],
-    ],
-    patina,
-  )
-  const head = [
-    [21.15, 0.031, 0.23, 0.103, 0.124],
-    [21.29, 0.06, 0.19, 0.232, 0.23],
-    [21.51, 0.095, 0.108, 0.31, 0.359],
-    [21.76, 0.056, 0.059, 0.34, 0.354],
-    [21.95, 0.046, 0.022, 0.23, 0.24],
-    [22.01, 0.046, 0.022, 0.042, 0.07],
-  ]
-  drape(head, patina)
-  t.round(0.034, -0.084, 21.31, 0.24, 0.37, bronze, 0.363, 16)
-  t.round(0.054, 0.435, 21.47, 0.068, 0.158, bronze, 0.034, 7)
-  t.round(0.05, 0.038, 21.839, 0.38, 0.123, bronze, 0.395, 16)
-  for (let j = 0; j < 8; j++) {
-    const u = t.shift(0.051, 0.033, (j * Math.PI) / 4)
-    u.box(0, 0.317, 21.919, 0.165, 0.14, 0.211, bronze)
-    u.box(0, 0.316, 22.124, 0.183, 0.153, 0.043, patina)
-  }
-  // Tapered arm segments and the torch handle
-  function arm(points) {
-    for (let i = 1; i < points.length; i++) {
-      const [x, y, z, r] = points[i - 1],
-        [u, v, w, s] = points[i]
-      const angle = Math.atan2(w - z, u - x),
-        f = t.shift(x, z, angle)
-      const d = Math.hypot(w - z, u - x),
-        h = Math.hypot(d, v - y)
-      const edge = (j, r, a) =>
-        f.p(
-          a * d - ((v - y) * r * Math.cos((j * Math.PI) / 5)) / h,
-          y + a * (v - y) + (d * r * Math.cos((j * Math.PI) / 5)) / h,
-          r * Math.sin((j * Math.PI) / 5),
-        )
-      for (let j = 0; j < 10; j++)
-        f.b.quad(edge(j, r, 0), edge(j + 1, r, 0), edge(j + 1, s, 1), edge(j, s, 1), bronze)
-    }
-  }
-  arm([
-    [0.48, 20.83, 0.01, 0.244],
-    [0.717, 20.67, 0.074, 0.23],
-    [0.873, 20.07, 0.536, 0.177],
-    [1, 19.89, 1.169, 0.106],
-    [0.96, 19.82, 1.276, 0.14],
-    [0.864, 19.64, 1.397, 0.05],
-    [0.83, 19.52, 1.41, 0.017],
-  ])
-  arm([
-    [-0.46, 20.81, 0.03, 0.248],
-    [-0.71, 20.62, 0.098, 0.217],
-    [-0.823, 19.93, 0.13, 0.165],
-    [-0.88, 19.24, 0.29, 0.115],
-    [-0.893, 19.02, 0.29, 0.15],
-    [-0.89, 18.92, 0.31, 0.014],
-  ])
-  beam(t, [-0.18, 19.22, 0.06], [-2.27, 18.59, 0.8], 0.081, bronze)
-  beam(t, [-1.985, 18.67, 0.7], [-2.44, 18.544, 0.83], 0.147, bronze)
-  beam(t, [-2.44, 18.544, 0.83], [-2.49, 18.29, 0.84], 0.041, bronze)
-  for (let j = 0; j < 28; j++) {
-    const u = t.shift(0, 0, (j * Math.PI) / 14)
-    beam(u, [0, 6.67, 1.17], [0, 15.58, 0.93], 0.047, 0xd9c8b1, 0.046)
-    u.box(0, 1.42, 16.32, 0.098, 0.207, 0.151, stoneShadow)
-    if (j % 2 === 0) u.box(0, 1.237, 16.62, 0.39, 0.41, 0.228, beige)
-  }
-  for (let i = 0; i < 4; i++) {
-    const u = t.shift(0, 0, (i * Math.PI) / 2)
-    u.box(0, 2.198, 2.23, 2.38, 0.478, 2.52, cream, LIMESTONE)
-    u.face(0, 2.449, 2.34, 2.13, 2.27, 0xb7aa96)
-    for (let j = 0; j < 9; j++)
-      u.face(0, 2.456, 2.66 + j * 0.187, 1.16 + 0.49 * Math.cos(j * 6.9), 0.047, stoneShadow)
-  }
-  for (const [y, r] of [
-    [6.42, 1.38],
-    [6.62, 1.29],
-    [15.41, 1.062],
-    [15.91, 1.44],
-    [16.29, 1.59],
-  ])
-    t.round(0, 0, y, r, 0.111, cream, r, 32)
-}
-
 function square(b) {
   const g = new Frame(b, -4.9, 25.2)
-  g.round(0, 0, 0.08, 8.94, 0.51, 0x918a80, 8.9, 64)
-  g.round(0, 0, 0.6, 8.98, 0.22, 0xddd1be, 8.98, 64)
-  g.round(0, 0, 0.82, 8.39, 0.04, 0xa2c7bd, 8.39, 64, WATER)
-  for (const [y, r, h, c, rt] of [
-    [0.86, 3.61, 0.45, beige, 3.35],
-    [1.31, 3.05, 0.61, cream, 2.49],
-    [1.92, 2.45, 3.24, beige, 2.19],
-    [5.16, 2.6, 0.48, cream, 2.51],
-    [5.64, 1.6, 1, beige, 1.17],
-    [6.64, 1.17, 8.95, cream, 0.93],
-    [15.59, 1.12, 0.75, beige, 1.53],
-    [16.34, 1.53, 0.3, cream, 1.53],
-  ])
-    g.round(0, 0, y, r, h, c, rt, 32)
-  goddess(g)
-  for (let j = 0; j < 54; j++) {
-    const u = g.shift(0, 0, (j * Math.PI) / 27)
-    u.box(0, 8.662, 0.62, 0.033, 0.56, 0.204, 0x807972)
-  }
-  for (let j = 0; j < 38; j++) {
-    const f = g.shift(0, 0, (j * Math.PI) / 19)
-    f.round(0, 5, 0.87, 0.068, 0.48 + rand() * 0.73, 0xbacec5, 0.027, 5)
-    f.round(0, 5, 0.864, 0.255, 0.016, 0xdde5db, 0.067, 9)
-  }
+  // Keep terrace colours and pedestrians stable after moving the 38 jets.
+  for (let i = 0; i < 38; i++) rand()
   const parasols = [
     [40, -64, 1.06, 3, 1],
     [48, -52, -0.56, 2, 1],

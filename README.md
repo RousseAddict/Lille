@@ -39,7 +39,7 @@ The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate 
 - Press **L** or select the map pin above **2D** to show street names. [View the overlay](Lille-Street-Names.jpg). The name beside the coordinates is the named street or square nearest the camera target. It can differ from the saved viewpoint title, especially at a junction or in a park. On phones it replaces the coordinates. The gold label marks the most central visible candidate. Use **M** for a wider view from above. The browser remembers the setting when storage is available.
 - Drag to orbit and tilt. Pan with right-drag, Shift-drag, two fingers or the arrow keys.
 - Zoom with the wheel, pinch, or + and −. Double-click to focus on a surface.
-- Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 259 views. The tour visits them in sequence.
+- Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 260 views. The tour visits them in sequence.
 - Search the gallery with **/**, **Ctrl K** or **⌘ K**. On touch screens, open the grid and tap the search field. Try `sacre coeur`, `gare` or `vieux lille`. The search matches saved viewpoints by name, alias or neighborhood and works offline. Press **Enter** to open the first match or **Escape** to clear the search, then **Escape** again to close the gallery.
 - The compass faces north. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
 - Use V to hide the interface for an unobstructed view. Escape restores it. H opens the controls. F toggles fullscreen where the browser supports it.
@@ -55,17 +55,20 @@ The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate 
 | Le Furet du Nord | `#furet` | Two connected shopfronts, red projecting signs, the Hôtel Bellevue and its ironwork |
 | Vieille Bourse | `#bourse` | Four entrance portals, central courtyard, red dormer windows and octagonal lantern |
 
-Start at Grand’Place for an overview of the Colonne de la Déesse, then orbit to see the surrounding streets. Select Morning to illuminate the bookstore façades. The [downtown models](src/downtown.js) use local coordinates aligned to IGN plots. [Data preparation](scripts/prepare.mjs) trims deep building plots so their rear wings remain behind the custom street façades. The [other landmarks](src/landmarks.js) include the exchange, fountain, chamber of commerce and opera house.
+Start at Grand’Place for an overview of the Colonne de la Déesse, then orbit to see the surrounding streets. Select Morning to illuminate the bookstore façades. The [downtown models](src/downtown.js) use local coordinates aligned to IGN plots. [Data preparation](scripts/prepare.mjs) trims deep building plots so their rear wings remain behind the custom street façades. The [other landmarks](src/landmarks.js) include the exchange, chamber of commerce and opera house.
 
 [Preview Place du Théâtre and Boulevard Carnot](Lille-Theatre.jpg). From `#parvis`, look up at the [Opéra](src/opera.js), with recessed galleries, a carved pediment, stone figures, banners and the steps across the front. Follow the side bays down `#trulin` towards the Carlton. The `#dome` view shows the hotel’s arched entrance, iron balconies and ribbed cupola. At `#clef`, the [café on the corner](src/theatre.js) has a curved front and slate mansard. The cycle track follows Boulevard Carnot towards `#carnotarts` and `#carnot`. The sculptures and stonework are interpretations of the photographs.
 
 ## From the Déesse to Rihour and Vieux-Lille
 
-[Preview the eight views](Lille-Rihour.jpg). Select **La Déesse** to look past the fountain towards the arch. Choose **Galerie Alcide** for a closer view through the passage to rue des Débris Saint-Étienne.
+[Compare the full monument and the bronze](Lille-Deesse.jpg). Open [La Déesse](https://rousseaddict.github.io/Lille/#deesse) for the fountain and column, then [the bronze](https://rousseaddict.github.io/Lille/#bronze) to orbit the figure at eye level. Continue towards [Rihour and Vieux-Lille](Lille-Rihour.jpg) through the arch of **Galerie Alcide**.
+
+The [model](src/deesse.js) follows the [published dimensions and history](https://www.lieux-insolites.fr/nord/deesse/deesse.htm) of the monument, with a 12.51 m column and a bronze approximately 3 m tall. The [front](https://commons.wikimedia.org/wiki/File:Lille,_Colonne_de_la_d%C3%A9esse_J1.jpg), [side](https://commons.wikimedia.org/wiki/File:Lille_colonne_deesse.jpg) and [base](https://commons.wikimedia.org/wiki/File:Lille_gd_place_colonne.jpg) informed the reconstruction. Facial features, folds, patina, inscription layout and water jets are interpretations. Mobile builds keep the fountain, column and statue together in the central base tile. The mobile test compares all positions and triangle indices to the desktop model.
 
 | View | Fragment | Model details |
 | --- | --- | --- |
 | La Déesse | `#deesse` | Fountain, bronze figure, stone courses and paving grid |
+| La Déesse · le bronze | `#bronze` | Mural crown, pointing hand, draped mantle and cast bronze surface |
 | Galerie Alcide | `#alcide` | Open arch, columns, vaulted passage, suspended sign and shop windows |
 | Rue Esquermoise | `#esquermoise` | Curved corner at the junction with rue Basse, brick and stone façades, bollards and setts |
 | Maison Méert | `#meert` | Dark shopfront, gilded detailing, balcony and street sign |

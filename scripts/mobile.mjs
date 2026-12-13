@@ -5,6 +5,7 @@ import sharp from 'sharp'
 import { civicDistrict } from '../src/civic.js'
 import { districts } from '../src/districts.js'
 import { downtown } from '../src/downtown.js'
+import { deesse } from '../src/deesse.js'
 import { landmarks } from '../src/landmarks.js'
 import { paving } from '../src/paving.js'
 import { quarters } from '../src/quarters.js'
@@ -35,7 +36,7 @@ const tall = []
 
 // Batch emits disjoint triangles and quads. Keep each face intact, including
 // its UV seam. Large surfaces stay visible beyond the close-up detail cells.
-function partition(batch, buildings = false) {
+function partition(batch, preserveFaces = false) {
   const { positions: p, indices, colors } = batch
   const parts = new Map()
   for (let i = 0; i < indices.length; ) {
@@ -53,8 +54,8 @@ function partition(batch, buildings = false) {
       w = p[c + 2] - p[b + 2]
     const area = Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u)
     const kind = colors[4 * start + 3]
-    if (!buildings && area < 0.06 && kind !== LETTERS && kind !== CLOCK) continue
-    const detail = !buildings && area < 8 && kind !== TREE
+    if (!preserveFaces && area < 0.06 && kind !== LETTERS && kind !== CLOCK) continue
+    const detail = !preserveFaces && area < 8 && kind !== TREE
     const size = detail ? 96 : 256
     const cx = Math.round((p[a] + p[c]) / (2 * size)) * size
     const cz = Math.round((p[a + 2] + p[c + 2]) / (2 * size)) * size
@@ -74,6 +75,9 @@ function partition(batch, buildings = false) {
 
 partition(paving())
 partition(landmarks())
+// Keep the whole fountain and bronze in the central base tile. A tiny
+// triangle here can be a finger, part of the face or the seam at a joint.
+partition(deesse(), true)
 for (const build of [downtown, quarters, civicDistrict, districts, district])
   for (const batch of build()) partition(batch)
 await generate(new Response(readFileSync('public/assets/lille.bin')), ({ batch, tall: towers }) => {

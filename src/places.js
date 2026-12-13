@@ -119,10 +119,29 @@ export const places = [
     portrait: { x: 36, z: 26, y: 11.5, d: 119, pitch: 0.24, angle: -0.955 },
     motion: { angle: -0.375, pitch: 0.072 },
   },
-  closeUp('La Déesse', 'La Déesse', 'deesse', [-4.5, 23, 9.1], [18.5, 60, 7.6], [22, 64, 9.3], {
-    angle: 0.203,
-    pitch: 0.106,
-  }),
+  closeUp(
+    'La Déesse',
+    'La Déesse',
+    'deesse',
+    [-4.9, 25.2, 6.96],
+    [-29.31, 44.72, 6.67],
+    [-22.54, 55.39, 6.64],
+    {
+      angle: 0.124,
+      pitch: 0.074,
+    },
+    [-4.9, 25.2, 6.27],
+  ),
+  closeUp(
+    'La Déesse · le bronze',
+    'Le bronze',
+    'bronze',
+    [-4.9, 25.2, 14],
+    [-12.82, 31.48, 12.53],
+    [-14.49, 32.71, 12.96],
+    { pitch: 0.052, angle: -0.11 },
+    [-4.95, 25.12, 13.44],
+  ),
   closeUp(
     'Galerie Alcide',
     'Galerie Alcide',

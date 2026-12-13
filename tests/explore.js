@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 259, 'view selector')
+  assert((await page.locator('.card').count()) === 260, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -113,6 +113,7 @@ export async function explore(page, base, standalone = false) {
     'Le Furet du Nord',
     'Vieille Bourse',
     'La Déesse',
+    'La Déesse · le bronze',
     'Galerie Alcide',
     'Rue Esquermoise',
     'Maison Méert',

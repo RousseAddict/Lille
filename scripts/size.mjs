@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { places } from '../src/places.js'
 import { axes } from '../src/streetAxes.js'
+import { deesse } from '../src/deesse.js'
 import { landmarks } from '../src/landmarks.js'
 import { paving } from '../src/paving.js'
 import { downtown } from '../src/downtown.js'
@@ -20,6 +21,7 @@ function count(batch) {
   triangles += batch.indices.length / 3
 }
 count(landmarks())
+count(deesse())
 count(paving())
 for (const build of [downtown, quarters, civicDistrict, districts, district])
   for (const batch of build()) count(batch)

@@ -1,18 +1,37 @@
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { deesse } from '../src/deesse.js'
 import { places } from '../src/places.js'
 import { tileArrays, MobileCity, mobileBudget, nearbyTiles } from '../src/mobile.js'
 
 const dir = 'dist/mobile/'
 const manifest = readFileSync(dir + 'tiles.json')
 const { tiles } = JSON.parse(manifest)
+// Compare the shipped mesh with the complete monument. The ordinary
+// area threshold can silently remove a face or hand while keeping the gown.
+const centre = tiles.find((tile) => !tile.detail && tile.x === 0 && tile.z === 0)
+assert(centre)
 for (const tile of tiles) {
   const bytes = gunzipSync(readFileSync(dir + tile.file))
   assert.equal(bytes.length, tile.bytes)
   const { positions, indices } = tileArrays(
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
   )
+  if (tile === centre) {
+    const monument = deesse()
+    const offset = Buffer.from(positions.buffer, positions.byteOffset, positions.byteLength).indexOf(
+      Buffer.from(monument.positions.buffer),
+    )
+    assert(offset >= 0 && offset % 12 === 0, 'Complete Déesse geometry in the central base tile')
+    const first = offset / 12
+    const start = indices.indexOf(first)
+    assert(start >= 0)
+    assert(
+      monument.indices.every((vertex, i) => indices[start + i] === first + vertex),
+      'Every Déesse triangle must survive mobile packing',
+    )
+  }
   assert(positions.length && positions.every(Number.isFinite))
   assert(indices.length && indices.length % 3 === 0 && indices.every((i) => i < positions.length / 3))
 }
@@ -25,6 +44,7 @@ for (const { x, z, d, file } of places) {
     selection.some((t) => !t.detail && Math.hypot(t.x - x, t.z - z) < 200),
     file,
   )
+  if (['grand', 'deesse', 'bronze'].includes(file)) assert(selection.includes(centre), file)
   const bytes = selection.reduce((sum, tile) => sum + tile.bytes, 0)
   assert(bytes <= mobileBudget, file)
   peak = Math.max(peak, bytes)
