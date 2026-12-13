@@ -1,3 +1,4 @@
+import { maison } from './maisons.js'
 import { southernFront } from './southernFronts.js'
 import { parkElevation } from './parkQuarter.js'
 import { sash, archHead } from './stonework.js'
@@ -252,6 +253,19 @@ export function* elevations() {
       for (const [id, x, z, u, v, h, top, depth, shops] of rows) {
         if (id === 34368297 || dedicated.includes(id)) continue
         const f = street(b, [x, z], [u, v])
+        const massena =
+          source === oldBlocks &&
+          f.z > 360 &&
+          f.z < 843 &&
+          Math.abs(f.x + 590 + 0.089 * (Math.min(f.z, 765) - 363) - Math.max(0, f.z - 793) * 0.52) < 11
+        if (key.startsWith('bassee') || massena || (/^(bonte|moselle)$/.test(key) && f.z > 1100)) {
+          if (!maison(f, id, h, top, depth, details, massena)) frontage(f, id, h, top, depth, 'bassee')
+          continue
+        }
+        if (key.startsWith('centre')) {
+          centreFront(f, id, h, top, depth, details)
+          continue
+        }
         if (source === oldBlocks) {
           if (/^(waz|moulins|southAxis)/.test(key)) {
             southernFront(f, id, h, top, depth, shops, key.startsWith('southAxis'), details)
@@ -951,4 +965,80 @@ function theatreFront(f, id, h, top, depth) {
   }
   if (w > 5 && id % 3 !== 0 && !modern) f.box(0, 0.718, 3.11, w - 0.36, 1.31, 0.438, canvas[id % 5])
   if (!modern && ![34403781, 34403743].includes(id)) attic(f, id, h, top, depth, false)
+}
+
+// Shopfronts below the taller apartment houses in the centre. Keep the
+// recessed lintels, returning balconies and tiled piers legible at street level.
+function centreFront(f, id, h, top, depth, details) {
+  const w = f.w
+  const maertens = f.x < -98 && f.x > -177 && f.z > 282 && f.z < 482
+  const retail = f.x > 10 || f.z < 260
+  if (h < 8 || w < 3.15) {
+    southernFront(f, id, h, top, depth, retail, false, details)
+    return
+  }
+  if (h < 18 && w < 22) {
+    if (id % 4 === 0 || !retail) {
+      windows(f, id, h, id % 6, !retail)
+      attic(f, id, h, top, depth, id % 3 === 0)
+    } else theatreFront(f, id, h, top, depth)
+    return
+  }
+  const shop = retail ? 4.36 : 3.63
+  const levels = Math.max(1, Math.round((h - shop) / 3.19)),
+    dy = (h - shop) / levels
+  const n = Math.max(1, Math.round(w / (maertens ? 3.88 : 3.32))),
+    dx = w / n
+  const brick = id % 3 !== 2 && id !== 34399447
+  const color = brick ? [0x9f503c, 0xb67351, 0xa4624c, 0xc48c68][id % 4] : 0xd5c9b3
+  f.box(0, -0.2, 0, w, 0.67, h, color, brick ? BRICK : LIMESTONE)
+  f.box(0, 0.151, 0.12, w, 0.24, 0.54, 0x86807a)
+  for (let i = 0; i < n; i++) {
+    const x = (i + 0.5 - n * 0.5) * dx
+    if (retail) {
+      print(f, RETAIL, [668, 793, 903, 1248], 0.26, shop - 0.71, x, dx - 0.11, 0.295)
+      f.box(x, 0.24, shop - 0.76, dx, 0.58, 0.61, canvas[id % 5])
+    } else {
+      const entrance = i === Math.floor(n / 2)
+      sash(f, x, 0.29, entrance ? 0.22 : 0.81, dx * 0.75, entrance ? 3 : 2.27, 0x344348, metal, 4, 2)
+      if (entrance) f.box(x, 0.59, 3.21, dx + 0.15, 1.45, 0.19, ivory)
+    }
+    f.box(x - dx * 0.5 + 0.08, 0.18, 0, 0.24, 0.53, h - 0.08, brick ? 0xd9c9b0 : ivory)
+    for (let k = 0; k < levels; k++) {
+      const y = shop + k * dy
+      const balcony = maertens ? i % 3 !== 1 : k % 3 === 0 && n >= 3
+      const width = dx * (maertens ? 0.83 : 0.7)
+      const base = y + (balcony ? 0.28 : 0.73)
+      const height = y + dy - 0.45 - base
+      f.face(x, 0.169, base - 0.11, width + 0.25, height + 0.26, 0x514a43)
+      sash(
+        f,
+        x,
+        0.184,
+        base,
+        width,
+        height,
+        [0x45525c, 0x35444d, 0x596166, 0x474c4e][(id + i + k) % 4],
+        ivory,
+        3,
+        2,
+      )
+      f.box(x, 0.26, base - 0.114, width + 0.22, 0.36, 0.133, ivory)
+      if (balcony) {
+        f.box(x, 0.61, y + 0.07, dx, 1.22, 0.18, ivory)
+        f.box(x, 1.17, y + 0.24, dx - 0.06, 0.12, 0.58, brick ? 0xb4a591 : 0x81919c)
+        f.box(x, 1.17, y + 1.12, dx, 0.08, 0.081, metal)
+        for (let s of [-1, 1]) f.box(x + s * (dx * 0.5 - 0.052), 0.68, y + 0.22, 0.081, 1.03, 0.87, pale)
+      } else if ((i + k + id) % 7 === 0) f.face(x, 0.236, y + dy - 0.94, width, 0.52, 0x988776)
+    }
+  }
+  for (const y of [shop - 0.18, h - 0.37, h - 0.03]) f.box(0, 0.21, y, w + 0.09, 0.67, 0.21, ivory)
+  if (top - h > 2.4) attic(f, id, h, top, depth, false)
+  else {
+    f.box(0, -0.18, h, w, 0.31, 0.51, 0x817667)
+    if (w > 9 && depth > 5) {
+      f.box(0, -3.41, h, 3.1, 2.72, 0.98, 0xaaa59d)
+      for (let i = -1; i <= 1; i++) f.box(i * 0.92, -3.41, h + 0.99, 0.75, 1.73, 0.14, metal)
+    }
+  }
 }

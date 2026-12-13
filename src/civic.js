@@ -106,6 +106,15 @@ function sacreCoeur(b) {
     const transept = f.shift(s * 14.86, -38.9, (-s * pi) / 2)
     for (let j = -1; j <= 1; j++) print(transept, QUARTIER, [12, 632, 211, 1246], 1.05, 22.47, j * 3.4, 3.4)
     pediment(transept, 10.46, 23.65, 8.29, 0.13)
+    for (const u of sides) {
+      beam(transept, [u * 5.29, 23.58, 0.33], [0, 32.33, 0.33], 0.31, light)
+      pinnacle(transept, u * 4.97, 0.32, 23.48, 0.32, 2.1)
+    }
+    moulding(transept, 0, 26.06, 0.35, 1.46, 0.17, light)
+    for (let i = 0; i < 12; i++) {
+      const a = (i * pi) / 6
+      beam(transept, [0, 26.06, 0.36], [1.45 * Math.cos(a), 26.06 + 1.45 * Math.sin(a), 0.36], 0.079, light)
+    }
     for (let j = 0; j < 10; j++) {
       if (j === 4 || j === 5) continue
       const z = -15.94 - j * 5.15

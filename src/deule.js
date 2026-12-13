@@ -12,8 +12,8 @@ import {
   SOIL,
   WATER,
 } from './geometry.js'
-import { street, dormer, rails, carriage } from './downtown.js'
-import { arch } from './auditoriums.js'
+import { minimes, residenceWault } from './minimes.js'
+import { street, rails, carriage } from './downtown.js'
 import { path, plaza, tile, lights } from './paving.js'
 import { travellers } from './street.js'
 import { bench, tree } from './promenades.js'
@@ -26,49 +26,6 @@ const iron = 0x263635,
   slate = 0x80848a,
   pi = Math.PI,
   sides = [-1, 1]
-function minimes(b) {
-  const f = street(b, [-738, -125], [-686, -90])
-  const w = f.w
-  f.box(0, -6.6, 0, w, 13.2, 11.78, cream, BRICK)
-  f.box(0, -6.6, 11.77, w + 0.76, 14, 7.97, slate, SLATE, w - 9, 0.09)
-  for (let [g, n] of [
-    [f, 19],
-    [f.shift(0, -13.2, pi), 19],
-    [f.shift(-w / 2, -6.6, pi / 2), 4],
-    [f.shift(w / 2, -6.6, -pi / 2), 4],
-  ]) {
-    const span = n === 19 ? w : 13.2
-    for (let y of [0, 5.67, 11.44]) {
-      g.box(0, 0.08, y, span + 0.36, 0.57, 0.33, cream)
-      if (y > 10) continue
-      for (let i = 0; i < n; i++) {
-        let x = ((i + 0.5) / n - 0.5) * span
-        arch(g, x, 0.08, y + 1, 0.928, 2.77, 0.199, cream)
-        g.box(x, 0.16, y + 0.92, 2.54, 0.56, 0.17, cream)
-        if (y === 0) g.face(x, 0.234, 1.066, 1.77, 2.48, 0x41503d)
-        if (y && i > 0 && i < n - 1 && n === 19 && i % 2 === 1)
-          dormer(g.shift(0, -0.43), x, 12.1, 1.54, false)
-      }
-    }
-  }
-  const g = f.shift(w * 0.302, 0)
-  g.box(0, 0.08, 0, 5.61, 0.96, 12.71, cream, LIMESTONE)
-  arch(g, 0, 0.63, 1.02, 1.94, 8.79, 0.31, cream)
-  for (let i = 2; i < 10; i++) g.box(0, 0.79, i, 3.9, 0.11, 0.068, 0x888987)
-  for (let s of sides) {
-    beam(g, [0, 14.49, 0.84], [3.42 * s, 12.11, 0.84], 0.37, cream)
-    for (let i = 0; i < 7; i++) g.box(s * 2.45, 0.59, 0.5 + i * 1.82, 0.66, 0.29, 0.21, cream)
-  }
-  g.b.tri(g.p(-3.39, 12.1, 0.5), g.p(3.39, 12.1, 0.5), g.p(0, 14.48, 0.5), cream)
-  g.box(0, 0.88, 4.8, 5.26, 1.34, 0.29, cream)
-  rails(g, 0, 1.51, 5.09, 5.17)
-  for (let i = -5; i <= 5; i++)
-    if (i !== 3) {
-      f.box(i * 5, 1.91, 0.18, 4.93, 1.82, 2.02, 0x415826)
-      for (let k = -1; k <= 1; k++)
-        f.box(i * 5 + k * 1.59, 1.91, 2.17, 1.59, 1.71, 0.23, 0x527134, 0, 1.4, 1.36)
-    }
-}
 function quay(b, points) {
   const r = rng(812),
     edge = path(b, points)
@@ -90,6 +47,7 @@ function quay(b, points) {
 export function wault(b) {
   const r = rng(568)
   minimes(b)
+  residenceWault(b)
   plaza(
     b,
     [

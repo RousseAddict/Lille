@@ -83,10 +83,44 @@ for (const rows of [westBlocks, southBlocks, waterBlocks, oldBlocks].flatMap(Obj
 for (const id of [34373521, 34374375, 34371520, 34403532]) {
   assert(dedicated.includes(id), 'The city tiles must omit custom building ' + id)
 }
+// Compare actual centre lines, including split carriageways. Compare multisets
+// so a second copy of a section also fails the check.
+function segments(lines) {
+  return lines
+    .flatMap((points) =>
+      points.slice(1).map((end, i) => [points[i].join(','), end.join(',')].sort().join('/')),
+    )
+    .sort()
+}
+for (const [name, extra] of [
+  ['Rue Saint-Nicolas'],
+  ['Rue du Sec-Arembault'],
+  ['Rue de l’Hôpital Militaire'],
+  ['Rue Jean Sans Peur'],
+  ['Square Morisson'],
+  ['Rue Pierre Dupont'],
+  ['Rue Georges Maertens'],
+  ['Rue Masséna'],
+  ['Rue de la Bassée', extension.bassee],
+  ['Boulevard de la Moselle', extension.moselle],
+  ['Rue Casimir Delavigne', extension.delavigne],
+  ['Rue Alfred de Musset', extension.musset],
+]) {
+  const [, lines] = axes.find(([n]) => n === name)
+  const source = lines
+    .map(([, ...xy]) => Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2)))
+    .filter((points) => points[0][1] > -100)
+  const model = neighbourhood.filter((r) => r.name === name).map((r) => r.points)
+  if (extra) model.push(extra)
+  assert.deepEqual(segments(model), segments(source), name)
+}
 const local = neighbourhood.filter((road) => road.points.some(([x, z]) => insideWazemmes(x, z)))
 assert(new Set(local.map((road) => road.name)).size >= 160)
 for (const [prefix, minimum] of [
   ['park', 250],
+  ['centre', 520],
+  ['bassee', 455],
+  ['bassin', 95],
   ['waz', 3000],
   ['moulins', 2000],
   ['southAxis', 275],

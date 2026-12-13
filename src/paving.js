@@ -35,6 +35,27 @@ const corridors = {
   east: solferino[1],
 }
 const openings = [
+  [-2213, 1090, 6],
+  [-2219, 1096, 7],
+  [-182, 273, 5],
+  [-1028, 252, 7],
+  [-1040, 240, 6],
+  [559, -128, 12],
+  [554, -117, 8],
+  [618, -90, 7],
+  [-1028, 259, 9],
+  [-1013, 271, 15],
+  [-973, 334, 6],
+  [-913, 338, 10],
+  [-2196, 1072, 11],
+  [-2202, 1088, 11],
+  [-519, 103, 7],
+  [-552, 75, 9],
+  [-415, 207, 7],
+  [-553, 72, 8],
+  [-464, 158, 8],
+  [-423, 198, 10],
+  [-160, 292, 6],
   [1657, 54, 16],
   [1738, 359, 9],
   [1871, 439, 5.7],
@@ -249,7 +270,7 @@ const smooth = (a, b, x) => {
 export function orbitFloor(x, z) {
   if (x > 4096 || x < -4608 || z > 2540 || z < -1810) return 31
   let clearance = -8
-  if (Math.hypot(x, z) > 470)
+  if (Math.hypot(x, z) > 470 || z > 24)
     for (const seg of nearbyAxes(x, z)) clearance = Math.max(clearance, 4.73 - distanceToAxis(x, z, seg))
   if (x < -2535 && x > -3240 && z > 1090 && z < 1600) clearance = Math.max(clearance, 4)
   for (const [cx, cz, r] of openings) clearance = Math.max(clearance, r - Math.hypot(x - cx, z - cz))
@@ -731,7 +752,6 @@ function westernSquares(b) {
   plaza(b, outline, -0.586, 0.107, 0x5e5c59, ROAD)
   for (const [x, z, u, v] of [
     [-590, 363, -586, 311],
-    [-590, 363, -597, 435],
     [-590, 363, -511, 428],
     [-590, 363, -688, 284],
   ]) {
@@ -760,22 +780,6 @@ function westernSquares(b) {
     for (let i = -4; i <= 4; i++) tile(axial, s * 30, i * 0.854, 0.171, 3.36, 0.41, pearly, FLAGS)
     for (let j = -3; j <= 3; j++) tile(axial, s * 4, 1.451 * j, 0.136, 1.91, 0.163, pearly, FLAGS)
   }
-  const park = new Frame(b, -392, 228, 0.792)
-  tile(park, -55, 0, 0.014, 109, 48, 0xafa99f, FLAGS)
-  for (let s of sides) {
-    tile(park, -63, s * 22.5, 0.029, 119, 5.6, 0x595652, ROAD)
-    tile(park, -53, s * 10, 0.043, 91, 12.6, 0x5e7644, SOIL)
-    tile(park, -62, s * 3.34, 0.068, 67, 0.68, 0x658035, SOIL)
-    for (let j = 0; j < 9; j++) {
-      const [x, , z] = park.p(-14 - j * 9.84, 0, 13.1 * s)
-      b.tree(x, z, 9.24 + random() * 3.27, random)
-    }
-  }
-  park.round(-5.23, 0, 0.056, 4.71, 0.18, pearly, 4.71, 32)
-  park.box(-5.23, 0, 0.22, 2.66, 2.39, 2.09, granite, 0, 1.57, 1.31)
-  park.box(-5.23, 0, 2.27, 2.03, 1.81, 0.19, pearly)
-  park.round(-5.23, 0, 2.45, 0.64, 1.47, iron, 0.22, 9)
-  park.round(-5.23, 0, 3.91, 0.25, 0.51, iron, 0.22, 9)
 }
 
 export { tile, lights, path, plaza }

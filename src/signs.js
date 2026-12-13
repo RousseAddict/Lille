@@ -12,8 +12,16 @@ const labels = [
   ['SNCF', 'italic bold 90px Arial', '#ffffff'],
   ['LILLE EUROPE', 'bold 86px Arial', '#ffffff'],
 ]
-// Three columns beneath the station labels hold shop signs and street names.
+// Shop signs use the lower half beside the clock and both halves beyond the station labels.
 const shops = {
+  market: ['market', 'bold 56px Arial', '#ffffff'],
+  boucherie: ['LA BOUCHERIE', 'bold 50px Arial', '#ffded3'],
+  marketDrive: ['D R I V E', 'bold 51px Arial', '#ffffff'],
+  carrefour: ['Carrefour', 'bold 53px Georgia', '#143977'],
+  massena: ['RUE MASSÉNA', 'bold 51px Arial', '#ffffff'],
+  musset: ['RUE ALFRED DE MUSSET', 'bold 48px Arial', '#ffffff'],
+  delavigne: ['RUE CASIMIR DELAVIGNE', 'bold 48px Arial', '#ffffff'],
+  latina: ['LATINA CAFÉ', 'bold 51px Arial', '#fff1b4'],
   mama: ['MAMA', 'bold 53px Arial', '#fffef1'],
   shelter: ['S H E L T E R', 'bold 40px Arial', '#fffef7'],
   panorama: ['RESTAURANT PANORAMIQUE', 'bold 46px Arial', '#ffffff'],
@@ -142,19 +150,26 @@ const shops = {
   clef: ['LE CARNOT', 'bold 45px Georgia', '#fff0cc'],
   trulin: ['RUE LÉON TRULIN', 'bold 50px Arial', '#ffffff'],
 }
+function cell(i) {
+  return {
+    left: (i < 128 ? 2 + Math.floor(i / 32) : Math.floor(i / 32)) * 512,
+    top: (i < 128 ? 1024 : 0) + 32 * (i % 32),
+  }
+}
 export function fascia(f, name, x, z, y, w, h, vertical = false) {
   const idx = Object.keys(shops).indexOf(name)
-  if (idx < 0 || idx >= 128) throw new Error('Unavailable sign ' + name)
-  const v = (idx >= 96 ? 1 : 0.5) - ((idx % 32) + 1) / 64,
-    u = idx >= 96 ? 0.8 : 0.4 + Math.floor(idx / 32) * 0.2
+  if (idx < 0 || idx >= 192) throw new Error('Unavailable sign ' + name)
+  const { left, top } = cell(idx),
+    u = left / 3072,
+    v = 1 - (top + 32) / 2048
   if (vertical) {
     const pos = (u, t) => f.p(x + (u * w) / 2, y + t * h, z)
-    f.b.quad(pos(-1, 0), pos(-1, 1), pos(1, 1), pos(1, 0), 0xffffff, LETTERS, u, v + 1 / 64, 0.2, -1 / 64)
-  } else f.face(x, z, y, w, h, 0xffffff, LETTERS, u, v, 0.2, 1 / 64)
+    f.b.quad(pos(-1, 0), pos(-1, 1), pos(1, 1), pos(1, 0), 0xffffff, LETTERS, u, v + 1 / 64, 1 / 6, -1 / 64)
+  } else f.face(x, z, y, w, h, 0xffffff, LETTERS, u, v, 1 / 6, 1 / 64)
 }
 export function signs(scale = 1) {
   const bitmap = document.createElement('canvas')
-  bitmap.width = 2560 * scale
+  bitmap.width = 3072 * scale
   bitmap.height = 2048 * scale
   const c = bitmap.getContext('2d')
   c.scale(scale, scale)
@@ -173,7 +188,8 @@ export function signs(scale = 1) {
     c.save()
     c.font = font
     c.fillStyle = ink
-    c.translate(i >= 96 ? 2304 : 1280 + Math.floor(i / 32) * 512, (i >= 96 ? 16 : 1040) + 32 * (i % 32))
+    const { left, top } = cell(i)
+    c.translate(left + 256, top + 16)
     c.scale(488 / c.measureText(text).width, 0.49)
     if (text === 'CIC') {
       c.fillText('C', -27, 1)
@@ -215,6 +231,6 @@ export function signs(scale = 1) {
   return atlas
 }
 export function sign(f, id, x, z, y, w, h) {
-  if (id === 'clock') f.face(x, z, y, w, h, 0xffffff, LETTERS, 0, 0, 0.4, 0.5)
-  else f.face(x, z, y, w, h, 0xffffff, LETTERS, 0, 1 - (id + 1) / 16, 0.8, 1 / 16)
+  if (id === 'clock') f.face(x, z, y, w, h, 0xffffff, LETTERS, 0, 0, 1 / 3, 0.5)
+  else f.face(x, z, y, w, h, 0xffffff, LETTERS, 0, 1 - (id + 1) / 16, 2 / 3, 1 / 16)
 }

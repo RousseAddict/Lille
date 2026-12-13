@@ -1,3 +1,4 @@
+import { centralLanes } from './centralLanes.js'
 import { axes } from './streetAxes.js'
 import { ROAD, SETTS } from './geometry.js'
 
@@ -295,7 +296,7 @@ export function insideWazemmes(x, z) {
 
 const trunks =
   /^(Rue (des Postes|de Wazemmes|des Sarrazins|Jules Guesde|d’Arcole|Léon Gambetta|de Solférino|Solférino|Nationale|d’Arras|de Douai|de Mulhouse)|Boulevard (Victor Hugo|Montebello|de la Liberté)|Place de la Nouvelle Aventure)$/
-export const neighbourhood = []
+export const neighbourhood = [...centralLanes]
 for (const [name, lines] of axes) {
   if (!/^(Rue |Impasse |Place |Boulevard |Avenue |Allée |Cour |Cité |Passage |Square |Parvis )/.test(name))
     continue
@@ -305,6 +306,33 @@ for (const [name, lines] of axes) {
     )
   )
     continue
+  if (name === 'Rue Jean Sans Peur') continue
+  // Keep the two carriageways and the slip roads as separate IGN lines.
+  if (name === 'Boulevard de la Moselle') {
+    for (const [, ...xy] of lines) {
+      const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
+      if (
+        points[0][0] === -2231 ||
+        points[0][0] === -2240 ||
+        points[0][0] === -2296 ||
+        points[0][0] === -2338
+      )
+        continue
+      neighbourhood.push({ name, points, radii: [4.51, 8.35, ROAD] })
+    }
+    continue
+  }
+  if (name === 'Avenue Foch' || /^Square (d’Espagne|du Portugal|Rameau|Dutilleul|Daubenton)$/.test(name)) {
+    for (const [rank, ...xy] of lines) {
+      const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
+      if (name === 'Avenue Foch' && points[0][0] > 0) continue
+      neighbourhood.push({ name, points, radii: rank >= 2 ? [3.24, 6.9, ROAD] : [2.34, 5.18, ROAD] })
+    }
+    continue
+  }
+  // Include both banks of Rue Masséna up to Place de Strasbourg. The
+  // surveyed Rue Ratisbonne loop supplies the link between the two ends.
+  const massena = /^(Rue Masséna|Rue Boucher de Perthes|Rue de Puebla|Rue du Faisan)$/.test(name)
   const trunk = trunks.test(name)
   for (const [rank, ...xy] of lines) {
     const major = /Boulevard|Montebello|Victor Hugo|Solférino/.test(name)
@@ -322,9 +350,10 @@ for (const [name, lines] of axes) {
       if (
         x < -1470 ||
         x > 910 ||
-        z < 652 ||
+        (!massena && z < 652) ||
         z > 2161 ||
-        (!insideWazemmes(x, z) &&
+        (!massena &&
+          !insideWazemmes(x, z) &&
           !(x > -680 && x < 865 && z >= 1519 && z < 2156) &&
           !(x > -1284 && x < -660 && z > 1786 && z < 2070))
       ) {

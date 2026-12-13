@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import { ShapeUtils, Vector2 } from 'three'
 
+import { plantedGarden } from '../src/gardens.js'
 import { dedicated } from '../src/extension.js'
 import { waterfront, canal, approach, inBasin } from '../src/waterfront.js'
 import { parkCorridors } from '../src/parkStreets.js'
@@ -440,6 +441,7 @@ const axes = Object.values({
   }),
 )
 function planted(x, z) {
+  if (plantedGarden(x, z) || (x > 536 && x < 598 && z > -169 && z < -79)) return true
   if (
     (x > 1610 && x < 1700 && z > 25 && z < 83) ||
     (x > 1994 && x < 2230 && z > 930 && z < 1175) ||

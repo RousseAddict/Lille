@@ -169,6 +169,8 @@ for (let { properties: p, geometry: g } of features.values()) {
     .replace('Peuple Belge', 'Peuple-Belge')
     .replace('Rue du Pont Neuf', 'Rue du Pont-Neuf')
     .replace('Rue Jean Jacques Rousseau', 'Rue Jean-Jacques Rousseau')
+    .replace(/^Rue Massena$/, 'Rue Masséna')
+    .replace('Sec Arembault', 'Sec-Arembault')
     .replace('Bonte Pollet', 'Bonte-Pollet')
     .replace('Bigo Danel', 'Bigo-Danel')
     .replace('Barthelemy Dorez', 'Barthélemy Dorez')

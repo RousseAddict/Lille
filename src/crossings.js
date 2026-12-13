@@ -158,7 +158,9 @@ export function oldPaving(b, streets = oldStreets, compact = false) {
       if (road && d > 18) paint(b, arm, 6.43, 0.242)
     }
     // The continuous top course covers both pavement ends, including T junctions.
-    tile(f, d / 2, 0, 0.124, d + 0.24, 2 * w, pale, FLAGS)
+    // The Faidherbe and Saint-Maurice thresholds run at 6.5–7.1 cm.
+    const sidewalk = a.group === 'retail' && Math.min(a.origin.z, c.origin.z) < 108 ? 0.047 : 0.124
+    tile(f, d / 2, 0, sidewalk, d + 0.24, 2 * w, pale, FLAGS)
     tile(f, d / 2, 0, 0.179, d + 0.042, 2 * r, road ? asphalt : mat === CLAY ? 0x89604d : cobbles, mat)
     const mark = (arm) =>
       junction(arm.origin) && d > arm.cut + Math.max(7, arm === a ? c.cut : a.cut) + 7.5 && road

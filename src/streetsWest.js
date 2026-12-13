@@ -73,7 +73,11 @@ export function road(
     if (d > 46 && i > 0 && i % 2 === 1) stripes(f, 4.21, r - (park ? 1.9 : 0), y + 0.024)
     for (let s of sides) {
       for (let x = 10 + (s + 1) * 3.5; x < d - 6; x += 24.2) {
-        if ((key === 'bonte' && i === 3 && x < 20) || (key === 'bassee' && i === 1 && d - x < 16)) continue
+        if (
+          (key === 'bonte' && i === 3 && x < 20) ||
+          (key === 'bassee' && points[i + 1][0] === -2073 && d - x < 16)
+        )
+          continue
         lamp(f, x, verge * s, edge, quiet ? 5.4 : 7.42)
         if (!quiet || random() < 0.43)
           travellers(
@@ -212,6 +216,8 @@ export function esquermes(b) {
   road(b, 'desmoulins', 3.86, 7.89, { park: true, quiet: true, y: 0.068 })
   road(b, 'vergniaud', 3.72, 7.32, { park: true, quiet: true, y: 0.062 })
   road(b, 'bonte', 3.98, 8.06, { park: true, quiet: true, y: 0.063 })
+  road(b, 'musset', 3.05, 6.2, { park: true, quiet: true, y: 0.054, sign: false })
+  road(b, 'delavigne', 2.89, 5.94, { park: true, quiet: true, y: 0.054, sign: false })
   road(b, 'bassee', 3.84, 7.56, { park: true, y: 0.054 })
   road(b, 'moselle', 4.51, 9.92, { trees: true, y: 0.057, sign: false })
   road(b, 'brasserie', 2.76, 5.91, { quiet: true, y: 0.052, sign: false })

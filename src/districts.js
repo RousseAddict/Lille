@@ -16,6 +16,9 @@ import { quartier, montebello, porte, victor } from './south.js'
 import { halles, saints, folie } from './wazemmes.js'
 import { bonte } from './bonte.js'
 import { canonniers, nationaleWest, esquermes } from './streetsWest.js'
+import { rameau, avila } from './rameau.js'
+import { squares } from './squares.js'
+import { market } from './moselle.js'
 import { souham } from './souham.js'
 import { cic } from './canonniers.js'
 import { liberte, vauban } from './boulevards.js'
@@ -57,6 +60,10 @@ export function* districts(roads = []) {
     maurice,
     cic,
     souham,
+    market,
+    squares,
+    rameau,
+    avila,
     canonniers,
     nationaleWest,
     esquermes,

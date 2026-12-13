@@ -9,10 +9,9 @@ export function centralStreets() {
     list.push({ name, points, radii: [r, w, mat], kerb })
   }
   add('nationale', routes.nationale, 4.34, 13.83)
-  // Four lateral entrances meet Rue Nationale at Place de Strasbourg.
+  // Three lateral entrances and Rue Masséna meet Rue Nationale at Place de Strasbourg.
   for (const point of [
     [-586, 311],
-    [-597, 435],
     [-511, 428],
     [-688, 284],
   ]) {

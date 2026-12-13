@@ -1,6 +1,8 @@
 import { writeFileSync } from 'node:fs'
 import { neighbourhood, insideWazemmes } from '../src/southernStreets.js'
 import { parkStreets, parkCorridors } from '../src/parkStreets.js'
+import { centralLanes } from '../src/centralLanes.js'
+import { axes } from '../src/streetAxes.js'
 import { extension } from '../src/routes.js'
 import { insideOldTown, oldStreets } from '../src/oldStreets.js'
 
@@ -30,6 +32,18 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
     },
   ]
   const insideParkQuarter = (x, z) => x >= 60 && x < 705 && z >= 850 && z < 1542
+  const retailArea = (x, z) => x > -648 && x < 492 && z > -24 && z < 786
+  const retailNames = new Set(centralLanes.map((s) => s.name))
+  const nearPort = (x, z) => x >= -2550 && x <= -1515 && z > 690 && z < 1860
+  const nearBasin = (x, z) => x >= -894 && x <= -392 && z >= -228 && z <= 235
+  const surroundings = []
+  for (const [name, lines] of axes) {
+    if (!/^(Rue |Square |Boulevard |Place |Quai |Cour |Passage |Façade |Avenue Foch)/.test(name)) continue
+    for (const [, ...xy] of lines) {
+      const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
+      if (points.some(([x, z]) => nearPort(x, z) || nearBasin(x, z))) surroundings.push({ name, points })
+    }
+  }
   const lots = [],
     cells = new Map(),
     grid = (x, z) => Math.floor(x / 15) * 200 + Math.floor(z / 15)
@@ -44,7 +58,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
   for (const { id, geometry, properties: p } of buildings.values())
     for (const poly of geometry.coordinates) {
       const [lon, lat] = poly[0][0]
-      if (lon < 3.041 || lon > 3.078 || lat < 50.614 || lat > 50.651) continue
+      if (lon < 3.027 || lon > 3.078 || lat < 50.614 || lat > 50.651) continue
       const t = simplify(poly[0]).map(({ x, y }) => [x / 10, y / 10])
       if (t.length < 3) continue
       const xs = t.map((a) => a[0]),
@@ -57,6 +71,10 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
           ([x, z]) =>
             insideOldTown(x, z) ||
             insideParkQuarter(x, z) ||
+            nearPort(x, z) ||
+            nearBasin(x, z) ||
+            retailArea(x, z) ||
+            (x >= -671 && x <= -550 && z >= 351 && z <= 631) ||
             (z > 620 && z < 2555 && x > -1520 && x < 1010) ||
             (x > 104 && x < 686 && z < 0 && z > -720),
         )
@@ -74,7 +92,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       })
     }
   const streets = new Map()
-  for (let { name, points } of [...oldStreets, ...theatre, ...parkStreets, ...neighbourhood])
+  for (let { name, points } of [...surroundings, ...oldStreets, ...theatre, ...parkStreets, ...neighbourhood])
     for (let i = 1; i < points.length; i++) {
       const [x, z] = points[i - 1],
         [u, v] = points[i]
@@ -123,7 +141,21 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       }
       const boulevard = street === 'Boulevard Carnot'
       const park = street in parkCorridors
-      const southern = cz > 620 && !park && street
+      const centre = retailArea(cx, cz) && retailNames.has(street)
+      const bassee =
+        nearPort(cx, cz) &&
+        /de la Bassée|Musset|Casimir Delavigne|Bonte-Pollet|de la Moselle|Canteleu|Grande Brasserie|Square d’Espagne|Square du Portugal|Halévy|Alfred de Vigny|Edmond Bailleux|de la Concorde/.test(
+          street,
+        )
+      const wault =
+        nearBasin(cx, cz) &&
+        /Barre|Macquart|Vauban|Liberté|Saint-Martin|Wault|Halloterie|Gros Ger|Baignerie|Dutilleul|Foch|Daubenton|Esplanade|du Quai|Citadelle/.test(
+          street,
+        )
+      const southern =
+        !park &&
+        street &&
+        ((cz > 620 && cx > -1520) || /Masséna|Faisan|Puebla|Boucher de Perthes/.test(street))
       const wz = insideWazemmes(cx, cz)
       const theatreArea = theatre.some((row) => row.name === street)
       if (
@@ -131,15 +163,38 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
         (dist > (boulevard ? 30 : park ? 19 : 16) && !/Place|Avenue|Terrasse|Square/.test(street))
       )
         continue
-      if (!southern && !park && !theatreArea && !t.some(([x, z]) => insideOldTown(x, z))) continue
+      if (
+        !centre &&
+        !bassee &&
+        !wault &&
+        !southern &&
+        !park &&
+        !theatreArea &&
+        !t.some(([x, z]) => insideOldTown(x, z))
+      )
+        continue
       let d = 0
       while (d < 11 && blocked(cx - nx * (d + 1), cz - nz * (d + 1))) d++
       if (!d) continue
       const key =
-        (park ? (cz > 1520 || cx < 0 ? 'southAxis' : 'park') : southern ? (wz ? 'waz' : 'moulins') : 'lot') +
-        (Math.floor((cx + 1580) / 160) * 32 + Math.floor((cz + 1450) / 160))
+        (centre
+          ? 'centre'
+          : bassee
+            ? 'bassee'
+            : wault
+              ? 'bassin'
+              : park
+                ? cz > 1520 || cx < 0
+                  ? 'southAxis'
+                  : 'park'
+                : southern
+                  ? wz
+                    ? 'waz'
+                    : 'moulins'
+                  : 'lot') +
+        (Math.floor((cx + (bassee ? 2550 : 1580)) / 160) * 32 + Math.floor((cz + 1450) / 160))
       const shops =
-        /Meuniers|Littre|Racine|Marché|Artois|Fontenoy|Postes|Gambetta|Sarrazins|Guesde|Arras|Douai|Strasbourg/.test(
+        /Masséna|Faisan|Puebla|Meuniers|Littre|Racine|Marché|Artois|Fontenoy|Postes|Gambetta|Sarrazins|Guesde|Arras|Douai|Strasbourg/.test(
           street,
         ) ||
         /Saint-André|Royale|Peuple-Belge|Basse|Courtrai|Thiers|Concert|Tours|Chats Bossus|Arts|Jacques|Gand|Metz|Lepelletier|Jemmapes|Pont-Neuf|Colas|Voltaire|Masurel/.test(
@@ -154,7 +209,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
         h,
         top,
         d,
-        boulevard ? 2 : theatreArea ? 3 : shops ? 1 : 0,
+        centre ? 1 : boulevard ? 2 : theatreArea ? 3 : shops ? 1 : 0,
       ])
       roofs.add(id)
     }
