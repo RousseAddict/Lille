@@ -1748,10 +1748,27 @@ export const places = [
     pitch: 0.025,
     angle: 0.019,
   }),
-  closeUp('Crowne Plaza Lille', 'Crowne Plaza', 'crowne', [864, -311, 17], [859, -236, 32], [871, -224, 32], {
-    pitch: 0.025,
-    angle: 0.019,
-  }),
+  closeUp(
+    'Ancien Crowne Plaza · Hilton Lille',
+    'Crowne Plaza',
+    'crowne',
+    [864, -311, 17],
+    [859, -236, 32],
+    [871, -224, 32],
+    {
+      pitch: 0.025,
+      angle: 0.019,
+    },
+  ),
+  closeUp(
+    'Hilton Lille · entrée',
+    'Hilton Lille',
+    'hilton',
+    [853, -318, 5.62],
+    [850, -295, 3.56],
+    [850, -295, 4.1],
+    { pitch: 0.025, angle: 0.019 },
+  ),
   closeUp(
     'Lille-Europe · côté Leeds',
     'Côté Leeds',

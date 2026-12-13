@@ -13,8 +13,8 @@ const groups = {
   'La Catho université catholique': 'catho honneur joseph campus',
   'Marché market place de la Nouvelle Aventure': 'halles wazmarche',
   'Porte des Postes place Barthélemy-Dorez': 'dorez portedp postesmetz straspostes',
-  'Hotel Crown Plaza Crowne 335 boulevard de Leeds': 'crowne',
-  'Gare Lille Europe boulevard de Leeds': 'leeds leedsnord crowne cologne',
+  'Hotel Crown Plaza Crowne 335 boulevard de Leeds': 'crowne hilton',
+  'Gare Lille Europe boulevard de Leeds': 'leeds leedsnord crowne hilton cologne',
   'Lille Grand Palais Zénith Arena Congrexpo congrès': 'grandpalais zenith expositions congrexpo',
   'Boulevard des Cités Unies': 'grandpalais expositions congrexpo',
   'Rue Gustave Delory Paul Duez': 'citeadmin',
@@ -49,7 +49,7 @@ const groups = {
   `,
   Euralille: `
     euralille westfield europe turin eurensemble tripostal brandt barriere pontflandres dondaines
-    cic avenue retour souham mama swam leeds leedsnord crowne cologne dubuisson grandpalais zenith expositions congrexpo
+    cic avenue retour souham mama swam leeds leedsnord crowne hilton cologne dubuisson grandpalais zenith expositions congrexpo
   `,
   Vauban: `
     vauban catho honneur joseph campus nationaleouest jonction leclerc sacre portails rameau

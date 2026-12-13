@@ -2,13 +2,13 @@ import { beam, PANE, PANEL, FLAGS, ZINC, rng, tint } from './geometry.js'
 import { street } from './downtown.js'
 import { wing } from './concorde.js'
 import { tile } from './paving.js'
-import { travellers, lamp } from './street.js'
+import { travellers } from './street.js'
 import { bench } from './promenades.js'
 import { fascia } from './signs.js'
 
 const alloy = 0xa8b2b6,
   dark = 0x343c43,
-  red = 0x821634
+  bronze = 0x916f61
 const copper = [0xad7567, 0xa16858, 0xba8980, 0x775552, 0x895746, 0xbf9a8a, 0xb07b6e, 0xa07c78]
 const glazing = [0x7398a6, 0x678697, 0x73919f, 0x597486]
 
@@ -31,7 +31,7 @@ function skin(g, y, h, rand, hotel) {
     g.box(0, 0.107, y, 7.6, 0.144, h, alloy, PANEL)
     for (let i = 0; i < 9; i++) g.face(0, 0.19, y + (i * h) / 9, 7.59, 0.089, 0xced1d1)
     g.box(-4.89, 0.19, y, 1.87, 0.29, h, 0xc0a28d)
-    fascia(g, 'crowneTower', -4.89, 0.35, y + h * 0.31, 1.48, h * 0.63, true)
+    for (let i = 0; i < 16; i++) g.face(-4.89, 0.342, y + (i * h) / 16, 1.83, 0.049, 0x8c7d74)
   }
   const rows = hotel ? 9 : 2,
     cols = hotel ? (side ? 2 : 5) : Math.max(1, Math.round(g.w / 4.1)),
@@ -111,28 +111,46 @@ export function leeds(b) {
     }
     if (hotel) for (const s of [-1, 1]) tower.box(s * 17.3, 10.91, 7.2, 0.73, 1.64, h - 6.62, 0x956359, PANEL)
   }
-  const door = f.shift(105, 0)
+  const door = f.shift(96, 0)
   for (const s of [-1, 1]) {
-    door.round(s * 4.34, 3.79, 0.1, 0.115, 3.57, alloy)
-    door.round(s * 6.92, 4.17, 0.1, 0.067, 7.9, dark)
-    door.face(s * 6.92 + 0.69, 4.184, 4.78, 1.36, 3.18, red)
-    fascia(door, 'crowne', s * 6.92 + 0.69, 4.21, 4.89, 0.76, 2.93, true)
     door.box(s * 1.3, 0.034, 0.17, 2.45, 0.42, 3.14, dark)
-    door.face(s * 1.3, 0.26, 0.26, 2.24, 2.91, 0x628799, PANE)
+    door.face(s * 1.3, 0.26, 0.26, 2.24, 2.91, 0xa6845e, PANE)
     door.box(s * 1.3, 0.332, 0.26, 0.088, 0.11, 2.92, alloy)
-    beam(door, [s * 4.31, 6.15, 0.08], [s * 4.31, 4.32, 4.85], 0.062, alloy)
+    door.box(s * 0.29, 0.43, 0.97, 0.067, 0.105, 0.91, bronze)
+    const end = door.shift(9.12 * s, 1.93, (-s * Math.PI) / 2)
+    fascia(end, 'hilton', 0, 0.045, 3.59, 2.96, 0.78)
+    for (let i = 0; i < 3; i++) {
+      const g = door.shift(s * (3.72 + i * 2.08), 0.04)
+      g.face(0, 0, 0.14, 2.071, 3.36, s > 0 ? 0x277378 : 0xa48961, PANE)
+      g.box(1.026, 0.03, 0.14, 0.049, 0.071, 3.34, alloy)
+      g.round(0, 3.17, 0.14, 0.079, 0.83, dark, 0.079, 10)
+    }
+    door.round(s * 7.39, 3.32, 0.14, 0.086, 3.3, alloy)
   }
-  door.box(0, 2.16, 3.42, 12.15, 5.36, 0.32, alloy)
-  door.box(0, 2.16, 3.74, 12.3, 5.48, 0.78, red)
-  fascia(door, 'crowne', 0, 4.919, 3.77, 10.4, 0.72)
-  for (let i = -1; i <= 1; i++) {
-    const g = door.shift(5 * i, 1.8)
-    for (let j = 0; j < 3; j++) g.box(0, (j - 1) * 1.06, 3.39, 3.31, 0.29, 0.032, 0xf3d5ae)
+  // Glazed lobby and bronze fascia after the change to Hilton. Both
+  // short returns carry lettering visible along the station forecourt.
+  door.box(0, 1.88, 3.42, 18.22, 4.54, 0.14, bronze)
+  door.box(0, 1.88, 3.56, 18.24, 4.56, 0.84, bronze)
+  fascia(door, 'hilton', 0, 4.178, 3.59, 3.27, 0.78)
+  for (let i = -5; i <= 5; i++) {
+    door.round(1.62 * i, 3.27, 3.36, 0.106, 0.077, 0xffe7ba, 0.106, 8)
+    door.face(i * 1.62, -0.024, 4.41, 1.57, 2.57, i % 3 ? 0x7d9398 : 0xc8ad82, PANE)
+    door.box(i * 1.62 + 0.81, 0.034, 4.41, 0.073, 0.106, 2.57, alloy)
   }
+  for (let i = 0; i < 3; i++) {
+    const g = door.shift(-3.5 + i * 0.55, 4.18, 0.18)
+    beam(g, [0, 4.37, 0], [-0.47, 6.77, 0.21], 0.061, alloy)
+    g.face(-0.17, 0.219, 5.47, 0.53, 1.25, [0x283d74, 0xe5dfd0, 0xb43229][i])
+  }
+  fascia(f, 'hotelDining', 124, 0.01, 3.79, 9.63, 0.61)
   f.box(120, 0.023, 2.64, 3.35, 0.17, 0.57, 0x193355)
   fascia(f, 'leeds', 120, 0.118, 2.67, 3.16, 0.48)
   for (let i = -12; i < 132; i += 18) {
-    lamp(f, i, 6.13, 0.16, 8)
+    const post = f.shift(i, 6.13)
+    beam(post, [0, 0.16, 0], [0, 8.13, 2.65], 0.11, alloy)
+    post.round(0, 0, 0.13, 0.148, 0.39, dark, 0.119, 9)
+    post.box(0, 2.77, 8.11, 0.33, 1.24, 0.121, dark)
+    post.box(0, 2.77, 8.065, 0.28, 1.03, 0.05, 0xffdfaa)
     if (i < 89) bench(f.shift(i + 3, 2.8))
   }
   travellers(f.shift(108, 3.7), 15, 33, 3.62, 336, 0.16)
