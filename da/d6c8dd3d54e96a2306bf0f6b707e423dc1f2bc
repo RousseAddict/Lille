@@ -1,0 +1,34 @@
+scripts/oldTown.mjs
+  s_82ba2eb54c50cb::t_ec1be2fabebeb1 60-61
+src/extension.js
+  s_82ba2eb54c50cb::t_ec1be2fabebeb1 3
+src/centralLanes.js
+  s_82ba2eb54c50cb::t_ec1be2fabebeb1 2-3
+  s_82ba2eb54c50cb::t_4a9e1fa101b3fa 58-80
+  s_82ba2eb54c50cb::t_aae91e1967a5cd 81-82
+src/districts.js
+  s_82ba2eb54c50cb::t_ec1be2fabebeb1 21,66
+tests/clearance.js
+  s_82ba2eb54c50cb::t_ec1be2fabebeb1 89
+  s_82ba2eb54c50cb::t_b06bb15a84b2f7 90-92
+README.md
+  s_82ba2eb54c50cb::t_1dcd1334c41218 99,101,228,254
+src/oldBlocks.js
+  s_82ba2eb54c50cb::t_3ecf60ac39e45b 3637,3655
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dad6c8dd3d54e96a2306bf0f6b707e423dc1f2bc",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
