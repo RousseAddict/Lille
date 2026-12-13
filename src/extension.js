@@ -1,7 +1,10 @@
+import { chuPlots } from './chuPlots.js'
 import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  ...chuPlots.map(([id]) => id),
+  34363241, 34361109, // CHU – Centre Oscar Lambret and CHU – Eurasanté
   ...congressPlots.map(([id]) => id),
   34400999,
   34400997,

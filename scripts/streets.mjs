@@ -111,6 +111,11 @@ const accents = {
   ECOLES: 'Écoles',
   BOURGEOIS: 'Bourgeois',
   PIERRE: 'Pierre',
+  AVINEE: 'Avinée',
+  PARE: 'Paré',
+  LAINE: 'Laine',
+  VERHAEGHE: 'Verhaeghe',
+  ANDRE: 'André',
   ALLEE: 'Allée',
 }
 function label(str) {
@@ -131,8 +136,8 @@ function label(str) {
 }
 const features = new Map(),
   routes = new Map()
-for (let j = 0; j < 4; j++)
-  for (let i = j === 0 ? 0 : -1; i < (j === 0 ? 2 : 3); i++) {
+for (let j = 0; j < 6; j++)
+  for (let i = j === 0 ? 0 : -1; i < (j >= 4 ? 1 : j === 0 ? 2 : 3); i++) {
     const file = dir + '/network' + j + i + '.json',
       x = -2560 + i * 2304,
       z = -2048 + j * 1152
@@ -155,7 +160,18 @@ for (let j = 0; j < 4; j++)
     }
     const geo = JSON.parse(readFileSync(file))
     if (geo.numberReturned !== geo.numberMatched) throw Error('Incomplete ' + file)
-    for (const row of geo.features) features.set(row.id, row)
+    for (const row of geo.features) {
+      if (
+        j >= 4 &&
+        !row.geometry.coordinates.some(([lon, lat]) => {
+          const x = (lon - 3.0635) * 70750,
+            z = (50.63715 - lat) * 111240
+          return x > -3072 && x < -512 && z < 4070
+        })
+      )
+        continue
+      features.set(row.id, row)
+    }
   }
 // Several carriageways have no collaborative street name at the municipal
 // boundary. Retain the IGN geometry and group only these links with their

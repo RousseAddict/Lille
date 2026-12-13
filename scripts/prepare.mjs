@@ -5,6 +5,9 @@ import { gzipSync } from 'node:zlib'
 import { ShapeUtils, Vector2 } from 'three'
 
 import { plantedGarden } from '../src/gardens.js'
+import { line1, railway } from '../src/chuAxes.js'
+import { bridges, ground } from '../src/lambret.js'
+import { stops } from '../src/chuMetro.js'
 import { dedicated } from '../src/extension.js'
 import { waterfront, canal, approach, inBasin } from '../src/waterfront.js'
 import { parkCorridors } from '../src/parkStreets.js'
@@ -43,6 +46,7 @@ async function ensure(name, url) {
   return file
 }
 for (const [name, width, resolution, west = -width / 2, north = -width / 2] of [
+  ['chuOrtho', 3072, 3072, -3072, 1536],
   ['portOrtho', 3072, 3072, -4608, -768],
   ['fivesOrtho', 3072, 3072, 1536, -768],
   ['westOrtho', 1536, 2048, -2560, 640],
@@ -92,7 +96,7 @@ const lower = execFileSync(
 )
 // One-metre sampling grid for material detection and the tree mask.
 const stride = 8704,
-  rows = 4608
+  rows = 6144
 const pixels = new Uint8Array(stride * rows * 3)
 function paste(photo, x, z, w, h) {
   for (let i = 0; i < h; i++)
@@ -107,6 +111,12 @@ for (const [name, x] of [
   })
   paste(photo, x, -768, 3072, 3072)
 }
+const campus = execFileSync(
+  'magick',
+  [dir + '/chuOrtho.jpg', '-crop', '3072x2048+0+512', '+repage', '-depth', '8', 'rgb:-'],
+  { maxBuffer: 20e6 },
+)
+paste(campus, -3072, 2048, 3072, 2048)
 paste(west, -2560, 640, 1536, 1536)
 paste(core, -2048, -2048, 4096, 4096)
 paste(lower, -2048, 2048, 3072, 512)
@@ -114,8 +124,12 @@ import { historicEdges } from './oldTown.mjs'
 import { rim } from '../src/citadelle.js'
 import { oldStreets } from '../src/oldStreets.js'
 const buildings = new Map()
-for (let j = 0; j < 9; j++)
-  for (let i = j < 3 || j === 8 ? 0 : j < 6 ? -4 : -5; i < (j === 8 ? 6 : j < 3 ? 8 : 12); i++) {
+for (let j = 0; j < 12; j++)
+  for (
+    let i = j >= 8 ? -2 : j < 3 ? 0 : j < 6 ? -4 : -5;
+    i < (j >= 9 ? 3 : j === 8 ? 6 : j < 3 ? 8 : 12);
+    i++
+  ) {
     const file = await ensure(
       'block' + j + i + '.json',
       wfs + box((i - 4) * 512, (j - 4) * 512, 512) + ',EPSG:4326',
@@ -159,7 +173,7 @@ function cell(x, z) {
   return tiles.get(key).records
 }
 const pixel = (x, z) =>
-  x < -4608 || x >= 4096 || z < -2048 || z >= 2560 ? -1 : Math.floor(x + 4608) + stride * Math.floor(z + 2048)
+  x < -4608 || x >= 4096 || z < -2048 || z >= 4096 ? -1 : Math.floor(x + 4608) + stride * Math.floor(z + 2048)
 // Rasterise these footprints for the vegetation mask before replacing their meshes.
 const detailed = new Set(
   [
@@ -522,13 +536,29 @@ roadside(
   },
 )
 const onRoad = roadMask(pixel, built)
+// Open cuts and bridges are independent of the surface street graph.
+// Clear the vegetation mask along their decks and the two elevated stops.
+for (const [points, width] of [...bridges, ...ground, [line1, 6], [railway, 6]]) {
+  for (let i = 1; i < points.length; i++) {
+    const [x, z] = points[i - 1],
+      [u, v] = points[i]
+    const dx = u - x,
+      dz = v - z,
+      length = Math.hypot(dx, dz)
+    for (let j = 0; j < length; j += 0.65)
+      for (let t = -width - 3; t < width + 3; t += 0.65)
+        built[pixel(x + (j * dx - t * dz) / length, z + (j * dz + t * dx) / length)] = 1
+  }
+}
+for (const [x, z, a] of stops)
+  for (let j = -32; j < 32; j += 0.65)
+    for (let t = -16; t < 16; t += 0.65)
+      built[pixel(x + j * Math.cos(a) - t * Math.sin(a), z + j * Math.sin(a) + t * Math.cos(a))] = 1
+
 let trees = 0
-for (let i = -4602; i < 4090; i += 6)
-  for (
-    let j = i < -4096 ? 1032 : i < -2048 || i >= 2048 ? -504 : -2040;
-    j < (i >= -2040 && i < 1014 ? 2550 : 2040);
-    j += 6
-  ) {
+// Sample the extension last to keep the established trees elsewhere unchanged.
+function plantStrip(i, start, end) {
+  for (let j = start; j < end; j += 6) {
     const x = i + random() * 6,
       z = j + random() * 6,
       k = pixel(x, z)
@@ -573,6 +603,14 @@ for (let i = -4602; i < 4090; i += 6)
       trees++
     }
   }
+}
+for (let i = -4602; i < 4090; i += 6)
+  plantStrip(
+    i,
+    i < -4096 ? 1032 : i < -2048 || i >= 2048 ? -504 : -2040,
+    i >= -2040 && i < 1014 ? 2550 : 2040,
+  )
+for (let i = -3066; i < -516; i += 6) plantStrip(i, i >= -2040 ? 2550 : 2040, 4086)
 const packed = [-32768, 3]
 for (const tile of [...tiles.values()].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
   packed.push(tile.x, tile.z, tile.records.length & 65535, tile.records.length >>> 16)

@@ -172,7 +172,7 @@ function frame(now) {
     }
   }
   pose.x = clamp(pose.x, -4490, 4010)
-  pose.z = clamp(pose.z, -1850, 2520)
+  pose.z = clamp(pose.z, -1850, 4040)
   pose.pitch = clamp(pose.pitch, -0.16, overhead)
   pose.d = clamp(pose.d, nearLimit, farLimit)
   if (moved && !tour && cards[active].getAttribute('aria-current') === 'true') {

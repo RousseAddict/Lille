@@ -137,7 +137,7 @@ function stop(f, arras) {
   travellers(g.shift(-2, 5.42), 8, 17, 1.89, 624, 0.21, false)
 }
 
-function metroTrain(g) {
+export function metroTrain(g) {
   for (const x of [-6.51, 6.51]) {
     const t = g.shift(x, -1.62)
     t.box(0, 0, 8.62, 12.91, 2.19, 2.91, 0xebebe4, 0, 12.4, 2.14)

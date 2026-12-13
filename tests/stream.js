@@ -35,6 +35,7 @@ async function verifyStreaming() {
   let released = 0,
     built = 0,
     sites = 0,
+    campus = 0,
     west = 0,
     east = 0,
     edges = 0,
@@ -55,8 +56,9 @@ async function verifyStreaming() {
       for (let i = 0; i < fronts.length; i += 10) {
         const x = fronts[i],
           z = fronts[i + 1]
-        assert(Math.abs(x) < 5100 && Math.abs(z) < 3200)
+        assert(Math.abs(x) < 5100 && z > -3200 && z < 4350)
         if (x < -3277) west++
+        if (z > 3277 && x < -1200) campus++
         if (x > 3277) east++
         if (fronts[i + 8] === WORKSHOP) sheds++
         else if (fronts[i + 8] >= TERRACE) homes++
@@ -83,8 +85,9 @@ async function verifyStreaming() {
     if (previousPost === undefined) delete globalThis.postMessage
     else globalThis.postMessage = previousPost
   }
-  assert(west > 0 && east > 0 && sites > 1500 && sheds > 0 && homes > 0)
+  assert(campus > 0 && west > 0 && east > 0 && sites > 1500 && sheds > 0 && homes > 0)
   for (const [x, z] of [
+    [-1680, 3540],
     [-2887, 1330],
     [1740, 415],
     [2005, 512],

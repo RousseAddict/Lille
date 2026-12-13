@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 264, 'view selector')
+  assert((await page.locator('.card').count()) === 275, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -325,6 +325,17 @@ export async function explore(page, base, standalone = false) {
     'Leclerc · les façades Art déco',
     'La Bassée · entrée du Port Fluvial',
     'Boulevard de Metz · Concorde',
+    'Rue du Faubourg de Béthune',
+    'Faubourg de Béthune · pont sur l’A25',
+    'Avenue Oscar Lambret · passerelle de l’A25',
+    'Ligne 1 · viaduc de Lille-CHR',
+    'Métro CHU · Centre Oscar Lambret',
+    'CHU de Lille · vue du campus',
+    'Hôpital Claude Huriez',
+    'Hôpital Roger Salengro',
+    'Jeanne de Flandre · pôle hospitalier',
+    'Hôpital Albert Calmette',
+    'Métro CHU · Eurasanté',
     'Boulevard de Metz · square Albert Samain',
     'Porte des Postes · depuis Metz',
     'Boulevard de Strasbourg · depuis la Porte des Postes',

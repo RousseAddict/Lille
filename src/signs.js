@@ -14,6 +14,16 @@ const labels = [
 ]
 // Shop signs use the lower half beside the clock and both halves beyond the station labels.
 const shops = {
+  oscar: ['CHU – Centre Oscar Lambret', 'bold 49px Arial', '#ffffff'],
+  eurasante: ['CHU – Eurasanté', 'bold 49px Arial', '#ffffff'],
+  huriez: ['HÔPITAL CLAUDE HURIEZ', 'bold 50px Arial', '#273446'],
+  salengro: ['Hôpital Roger Salengro', 'bold 49px Arial', '#243145'],
+  maternite: ['Hôpital Jeanne de Flandre', 'bold 49px Arial', '#ffffff'],
+  calmette: ['HÔPITAL ALBERT CALMETTE', 'bold 48px Arial', '#ffffff'],
+  centreOscar: ['Centre Oscar Lambret', 'bold 51px Arial', '#ffffff'],
+  chr: ['Lille CHR', 'bold 56px Arial', '#ffffff'],
+  cardiologie: ['INSTITUT CŒUR POUMON', 'bold 50px Arial', '#ffffff'],
+  chu: ['CHU DE LILLE', 'bold 48px Arial', '#ffffff'],
   oldCite: ['CITÉ ADMINISTRATIVE', 'bold 49px Arial', '#fff6db'],
   biotope: ['MÉTROPOLE EUROPÉENNE DE LILLE', 'bold 49px Arial', '#f4f3ed'],
   region: ['Région Hauts-de-France', 'bold 49px Arial', '#ffffff'],

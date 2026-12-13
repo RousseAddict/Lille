@@ -35,6 +35,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
   const retailArea = (x, z) =>
     x > -648 && x < 492 && (z > -24 || (x < -68 && x > -440 && z > -194)) && z < 786
   const retailNames = new Set(centralLanes.map((s) => s.name))
+  const faubourg = (x, z) => x > -2800 && x < -2200 && z > 2010 && z < 2360
   const nearPort = (x, z) => x >= -2550 && x <= -1515 && z > 690 && z < 2190
   // Detached blocks set back behind gardens need elevations on all sides.
   const freeStanding = new Set([
@@ -51,7 +52,8 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
     if (!/^(Rue |Square |Boulevard |Place |Quai |Cour |Passage |Façade |Avenue Foch)/.test(name)) continue
     for (const [, ...xy] of lines) {
       const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
-      if (points.some(([x, z]) => nearPort(x, z) || nearBasin(x, z))) surroundings.push({ name, points })
+      if (points.some(([x, z]) => nearPort(x, z) || faubourg(x, z) || nearBasin(x, z)))
+        surroundings.push({ name, points })
     }
   }
   const lots = [],
@@ -70,7 +72,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       // An overhead link has no party wall at pavement level.
       if (id === 'batiment.19708564') continue
       const [lon, lat] = poly[0][0]
-      if (lon < 3.027 || lon > 3.081 || lat < 50.614 || lat > 50.651) continue
+      if (lon < 3.023 || lon > 3.081 || lat < 50.614 || lat > 50.651) continue
       const t = simplify(poly[0]).map(({ x, y }) => [x / 10, y / 10])
       if (t.length < 3) continue
       const xs = t.map((a) => a[0]),
@@ -83,6 +85,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
           ([x, z]) =>
             insideOldTown(x, z) ||
             insideParkQuarter(x, z) ||
+            faubourg(x, z) ||
             nearPort(x, z) ||
             nearPalais(x, z) ||
             nearBasin(x, z) ||
@@ -170,10 +173,11 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       const park = street in parkCorridors
       const centre = retailArea(cx, cz) && retailNames.has(street)
       const bassee =
-        nearPort(cx, cz) &&
-        /de la Bassée|Musset|Casimir Delavigne|Bonte-Pollet|de la Moselle|Canteleu|Grande Brasserie|Square d’Espagne|Square du Portugal|Halévy|Alfred de Vigny|Edmond Bailleux|de la Concorde/.test(
-          street,
-        )
+        faubourg(cx, cz) ||
+        (nearPort(cx, cz) &&
+          /de la Bassée|Musset|Casimir Delavigne|Bonte-Pollet|de la Moselle|Canteleu|Grande Brasserie|Square d’Espagne|Square du Portugal|Halévy|Alfred de Vigny|Edmond Bailleux|de la Concorde/.test(
+            street,
+          ))
       const wault =
         nearBasin(cx, cz) &&
         /Barre|Macquart|Vauban|Liberté|Saint-Martin|Wault|Halloterie|Gros Ger|Baignerie|Dutilleul|Foch|Daubenton|Esplanade|du Quai|Citadelle/.test(
@@ -272,7 +276,10 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
     'buildings',
   )
   const data = Object.entries(groups)
-    .map(([k, a]) => k + ':[' + a.map((x) => JSON.stringify(x)).join(',\n') + ']')
+    .map(
+      ([k, a]) =>
+        (k.includes('-') ? JSON.stringify(k) : k) + ':[' + a.map((x) => JSON.stringify(x)).join(',\n') + ']',
+    )
     .join(',\n')
   writeFileSync(
     'src/oldBlocks.js',

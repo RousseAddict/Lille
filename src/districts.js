@@ -12,6 +12,9 @@ import { leeds } from './leeds.js'
 import { flandresBridge } from './flandresBridge.js'
 import { hauteDeule } from './hauteDeule.js'
 import { riverPort } from './riverPort.js'
+import { lambret } from './lambret.js'
+import { hospital, wards } from './hospital.js'
+import { chuMetro } from './chuMetro.js'
 import { viaduct } from './viaduct.js'
 import { neighbourhood } from './southernStreets.js'
 import { parkQuarter } from './parkQuarter.js'
@@ -43,6 +46,7 @@ import { elevations } from './elevations.js'
 
 export function* districts(roads = []) {
   yield* elevations()
+  yield* wards()
   for (const model of [
     sebastopol,
     siecle,
@@ -50,6 +54,9 @@ export function* districts(roads = []) {
     lebas,
     parkQuarter,
     viaduct,
+    lambret,
+    hospital,
+    chuMetro,
     riverPort,
     hauteDeule,
     leeds,

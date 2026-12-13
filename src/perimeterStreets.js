@@ -171,7 +171,9 @@ function addStreets() {
             : major || name === 'Rue Pierre Legrand'
               ? 3.23
               : 2.39
-      const width = bateliersWidth(name, xy, r)
+      const faubourg = name === 'Rue du Faubourg de Béthune'
+      const oscar = name === 'Avenue Oscar Lambret'
+      const width = faubourg ? 1.91 : oscar ? 3.33 : bateliersWidth(name, xy, r)
       const radii = width
         ? [width, width + (width >= 4 ? 1.18 : 2.37), ROAD]
         : [r, r + (small ? 1.01 : major ? 4.59 : 3.32), small ? SETTS : ROAD]
@@ -191,6 +193,14 @@ function addStreets() {
           x < 4020 &&
           z > -440 &&
           z < 1990
+        const medical =
+          x > -2950 &&
+          x < -1140 &&
+          z > 1954 &&
+          z < 3940 &&
+          (z > 2290 || x < -2140 || oscar || name === 'Place Chasseurs de Driant') &&
+          !(faubourg && x > -2395) &&
+          !(oscar && ((z > 2113 && z < 2300) || (z > 2419 && z < 2540)))
         const west = x < -510 && x > -2360 && z > -48 && z < 1955
         const center = x >= -510 && x < 1060 && z > -60 && z < 2050 && Math.hypot(x, z) > 495
         const north =
@@ -213,7 +223,7 @@ function addStreets() {
           (name === 'Avenue Willy Brandt' && x < 810)
         if (
           square ||
-          !(port || east || west || center || north) ||
+          !(port || east || west || center || north || medical) ||
           // The western slip lane starts less than 5 m from Avenue Churchill.
           (duplicate && name !== 'Boulevard Robert Schuman') ||
           (!dx && !dz) ||

@@ -257,6 +257,13 @@ const fragmentShader = `
         vec2 edge=min(southUV,1.-southUV)*vec2(3072.,1024.);
         base=mix(base,texture2D(dial,vec2(.5+southUV.x*.5,.5-southUV.y*.25)).rgb,smoothstep(0.,48.,min(edge.x,edge.y)));
       }
+      vec2 campus=(p-vec2(-3072.,1536.))/3072.;
+      if(all(greaterThan(campus,vec2(0.)))&&all(lessThan(campus,vec2(1.)))){
+        vec2 edge=min(campus,1.-campus)*3072.;
+        float fade=smoothstep(0.,56.,min(edge.x,edge.y));
+        if(p.x>-2048.)fade*=smoothstep(2400.,2550.,p.y);
+        base=mix(base,texture2D(dial,vec2(.625+campus.x*.375,.25-campus.y*.25)).rgb,fade);
+      }
       if(radius<512.)base=mix(texture2D(old,p*vec2(1.,-1.)/1024.+.5).rgb,base,smoothstep(485.,512.,radius));
       vec2 rail=p-vec2(812.,142.);
       float region=max(abs(rail.x),abs(rail.y));
@@ -579,6 +586,13 @@ export class CityRenderer {
       alpha: false,
     }))
     this.tall = [
+      [-2125, 2969, 49, 30],
+      [-1947, 2963, 49, 32],
+      [-2038, 2985, 36, 30],
+      [-2036, 2874, 35, 42],
+      [-2222, 3236, 40, 44],
+      [-2213, 3349, 40, 40],
+      [-2206, 3479, 30, 38],
       [854, 365, 75, 14],
       [844, 336, 68, 20],
       [824, 378, 68, 20],
@@ -654,6 +668,8 @@ export class CityRenderer {
     for (const key of ['haze', 'ambient', 'sunDir', 'sunColor']) set(key, new THREE.Vector3())
     this.light(2)
     const loader = new THREE.TextureLoader()
+    const campusImage = new Image()
+    campusImage.src = asset('chuOrtho')
     const southImage = new Image()
     southImage.src = asset('southOrtho')
     const westImage = new Image()
@@ -667,6 +683,11 @@ export class CityRenderer {
         image.src = asset(key)
         await image.decode()
         ctx.drawImage(image, x, y, 2048, 2048)
+        western.needsUpdate = true
+      }),
+      // Remaining lower right rectangle, clear of the clock face.
+      campusImage.decode().then(() => {
+        ctx.drawImage(campusImage, 2560, 3072, 1536, 1024)
         western.needsUpdate = true
       }),
       southImage.decode().then(() => {

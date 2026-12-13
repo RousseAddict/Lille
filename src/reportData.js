@@ -17,7 +17,7 @@ function between(value, min, max) {
 }
 
 export function inCity(point) {
-  return point && between(point.x, -4490, 4010) && between(point.z, -1850, 2520) && between(point.y, -50, 350)
+  return point && between(point.x, -4490, 4010) && between(point.z, -1850, 4040) && between(point.y, -50, 350)
 }
 
 function validScene({ point, pose, light }) {

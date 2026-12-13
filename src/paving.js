@@ -303,7 +303,7 @@ const smooth = (a, b, x) => {
 }
 // Lower the orbit floor where there is clearance on the squares and pedestrian lanes.
 export function orbitFloor(x, z) {
-  if (x > 4096 || x < -4608 || z > 2540 || z < -1810) return 31
+  if (x > 4096 || x < -4608 || z > 4060 || z < -1810) return 31
   let clearance = -8
   if (Math.hypot(x, z) > 470 || z > 24)
     for (const seg of nearbyAxes(x, z)) clearance = Math.max(clearance, 4.73 - distanceToAxis(x, z, seg))
@@ -423,7 +423,7 @@ function lights(f, x, z) {
   f.round(x, z, 5.748, 0.437, 0.34, iron, 0.098, 8)
   f.round(x, z, 6.088, 0.066, 0.19, iron, 0.023, 6)
 }
-function path(b, points) {
+function path(b, points, levels) {
   // Mitered joins preserve the kerb width through changes of direction.
   const axis = points.slice(1).map(([x, z], i) => {
     const [u, v] = points[i],
@@ -436,7 +436,11 @@ function path(b, points) {
     const scale = 1 / (1 + p.nx * q.nx + p.nz * q.nz)
     return [(p.nx + q.nx) * scale, (p.nz + q.nz) * scale]
   })
-  const pt = (i, w, y) => [points[i][0] + w * normals[i][0], y, points[i][1] + w * normals[i][1]]
+  const pt = (i, w, y) => [
+    points[i][0] + w * normals[i][0],
+    y + (levels?.[i] ?? 0),
+    points[i][1] + w * normals[i][1],
+  ]
   const band = (a, c, y, col, mat = 0, h = y) => {
     let u = 0
     axis.forEach(({ d }, i) => {
