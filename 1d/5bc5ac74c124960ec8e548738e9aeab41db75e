@@ -1,0 +1,88 @@
+src/streetAxes.js
+  s_82ba2eb54c50cb::t_93873d273a9c99 301,1562
+  s_82ba2eb54c50cb::t_106bb6733d1529 302
+tests/search.js
+  s_82ba2eb54c50cb::t_f3ebef1e2ee472 43-49
+src/bateliers.js
+  s_8649ef590630df::t_c8c3c285bc8ff4 156-164,166-168,170-172,174-181,189-192,194,196-197,199-203,206-222
+  s_82ba2eb54c50cb::t_2d1e37817022a0 1-2
+  s_82ba2eb54c50cb::t_cd9e8921444450 3-7,9-41,44-71,88-108,110-119,121-124,128-150,154-155
+  s_82ba2eb54c50cb::t_926f5faaafab44 8,42-43,72-87,109,120,125-127,151-153,165,169,173,182-188,193,195,198,204-205
+  s_8649ef590630df::t_a838a024f8ae70 223-655
+src/perimeterStreets.js
+  s_82ba2eb54c50cb::t_7f417f78223f45 155,177
+  s_82ba2eb54c50cb::t_bfc82233fbea99 135-144,174-176,188,196-202,217-218
+src/districts.js
+  s_82ba2eb54c50cb::t_2d1e37817022a0 6,56
+  s_82ba2eb54c50cb::t_c9b1b1b1fa5e23 7,55
+tests/meshes.js
+  s_8649ef590630df::t_9dc0454aa1a4db 7,99,112-133,175,192
+  s_8649ef590630df::t_338882436da253 134-174,176-191,193-194,257
+src/signs.js
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 17-20
+scripts/oldTown.mjs
+  s_82ba2eb54c50cb::t_2d1e37817022a0 188,190-191
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 45,155,193
+  s_8649ef590630df::t_14a73a674c817e 192,194,198,215-237
+src/geometry.js
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 33-34
+src/paving.js
+  s_82ba2eb54c50cb::t_5c20dce0415060 38
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 39
+  s_8649ef590630df::t_b548745ef026bc 40-46
+src/elevations.js
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 271-274
+scripts/prepare.mjs
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 557-561
+  s_8649ef590630df::t_d2a066f949f538 562-568
+src/extension.js
+  s_82ba2eb54c50cb::t_7f417f78223f45 3
+src/oldBlocks.js
+  s_82ba2eb54c50cb::t_106bb6733d1529 485-505,509-537,541,546-576,579-679,689-737,784-803,805-808,810-812
+scripts/streets.mjs
+  s_82ba2eb54c50cb::t_7f417f78223f45 160-164,166-178
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 165
+  s_8649ef590630df::t_fc9a6368970dc2 183-184
+README.md
+  s_82ba2eb54c50cb::t_d9dd89822e561f 42,238-246,281,283
+src/tribunal.js
+  s_82ba2eb54c50cb::t_c9b1b1b1fa5e23 27-28,30
+  s_8649ef590630df::t_4ab8fabe400be5 1-26,29,31-32,50-54,56-114,120-126,128-132,138,149-160,166-184,187-199
+  s_82ba2eb54c50cb::t_f330359b711c9d 115-119,127,133-137,139-148,161-165
+  s_82ba2eb54c50cb::t_2d1e37817022a0 33-49,55,185-186
+  s_8649ef590630df::t_54789dd8471862 200-233
+src/render.js
+  s_82ba2eb54c50cb::t_b76e5721e72ac7 377,413-425
+src/oldStreets.js
+  s_82ba2eb54c50cb::t_7f417f78223f45 1,45
+tests/explore.js
+  s_8649ef590630df::t_5903fc2a2d3e6b 37,349-356
+src/viewpointSearch.js
+  s_82ba2eb54c50cb::t_f3ebef1e2ee472 23-28,55
+src/places.js
+  s_8649ef590630df::t_75fbeae03f506f 1790-1866
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1d5bc5ac74c124960ec8e548738e9aeab41db75e",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_8649ef590630df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
