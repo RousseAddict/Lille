@@ -42,6 +42,8 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
     20186831, 34373423, 34373420, 34373425, 34378837, 34366308, 34363982, 34363605, 34363602, 34363166,
     19616278, 34367207, 34367210, 34367206, 11202958,
   ])
+  const nearPalais = (x, z) =>
+    (x > 443 && x < 1190 && z > 144 && z < 850) || (x > 635 && x < 905 && z > -638 && z < -264)
   const nearBasin = (x, z) => x >= -894 && x <= -392 && z >= -228 && z <= 235
   const surroundings = []
   for (const [name, lines] of axes) {
@@ -67,7 +69,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       // An overhead link has no party wall at pavement level.
       if (id === 'batiment.19708564') continue
       const [lon, lat] = poly[0][0]
-      if (lon < 3.027 || lon > 3.078 || lat < 50.614 || lat > 50.651) continue
+      if (lon < 3.027 || lon > 3.081 || lat < 50.614 || lat > 50.651) continue
       const t = simplify(poly[0]).map(({ x, y }) => [x / 10, y / 10])
       if (t.length < 3) continue
       const xs = t.map((a) => a[0]),
@@ -81,6 +83,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
             insideOldTown(x, z) ||
             insideParkQuarter(x, z) ||
             nearPort(x, z) ||
+            nearPalais(x, z) ||
             nearBasin(x, z) ||
             retailArea(x, z) ||
             (x >= -671 && x <= -550 && z >= 351 && z <= 631) ||
@@ -148,6 +151,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
           dist = r
         }
       }
+      const palais = nearPalais(cx, cz)
       const detached = freeStanding.has(+id.slice(9))
       if (detached && !street)
         street = cx > 0 ? 'Place Déliot' : cz < 1500 ? 'Rue des Frères Vaillant' : 'Boulevard de Metz'
@@ -180,13 +184,15 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       const wz = insideWazemmes(cx, cz)
       const theatreArea = theatre.some((row) => row.name === street)
       if (
-        !street ||
+        (!street && !(palais && h >= 8)) ||
         (!detached &&
-          dist > (boulevard || metz || stations ? 30 : park ? 19 : 16) &&
+          !(palais && h >= 8) &&
+          dist > (boulevard || metz || stations || palais ? 30 : park ? 19 : 16) &&
           !/Place|Avenue|Terrasse|Square/.test(street))
       )
         continue
       if (
+        !palais &&
         !stations &&
         !metz &&
         !centre &&
@@ -202,25 +208,27 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       while (d < 11 && blocked(cx - nx * (d + 1), cz - nz * (d + 1))) d++
       if (!d) continue
       const key =
-        (stations
-          ? 'stations'
-          : metz
-            ? 'metz'
-            : centre
-              ? 'centre'
-              : bassee
-                ? 'bassee'
-                : wault
-                  ? 'bassin'
-                  : park
-                    ? cz > 1520 || cx < 0
-                      ? 'southAxis'
-                      : 'park'
-                    : southern
-                      ? wz
-                        ? 'waz'
-                        : 'moulins'
-                      : 'lot') +
+        (palais && !centre
+          ? 'palais'
+          : stations
+            ? 'stations'
+            : metz
+              ? 'metz'
+              : centre
+                ? 'centre'
+                : bassee
+                  ? 'bassee'
+                  : wault
+                    ? 'bassin'
+                    : park
+                      ? cz > 1520 || cx < 0
+                        ? 'southAxis'
+                        : 'park'
+                      : southern
+                        ? wz
+                          ? 'waz'
+                          : 'moulins'
+                        : 'lot') +
         (Math.floor((cx + (bassee || metz || stations ? 2550 : 1580)) / 160) * 32 +
           Math.floor((cz + 1450) / 160))
       const shops =

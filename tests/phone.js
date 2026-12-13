@@ -83,7 +83,7 @@ export async function checkPhone(browser) {
     await page.locator('#progress').waitFor({ state: 'visible' })
     await page.locator('#progress').waitFor({ state: 'hidden' })
     assert(await page.evaluate((doc) => doc === document, original))
-    for (const hash of ['port', 'fives', 'grand']) {
+    for (const hash of ['leeds', 'crowne', 'grandpalais', 'zenith', 'javary', 'port', 'fives', 'grand']) {
       const nextTile = page.waitForResponse((res) => res.url().endsWith('.bin'))
       await page.evaluate((hash) => {
         location.hash = hash

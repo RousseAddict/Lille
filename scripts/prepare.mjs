@@ -553,7 +553,11 @@ for (let i = -4602; i < 4090; i += 6)
     }
     if (leafy >= 5 && !planted(x, z)) {
       if (onRoad(x, z)) continue
-      cell(x, z).push(-1, local(x), local(z), Math.round(65 + random() * 100))
+      const height = Math.round(65 + random() * 100)
+      // The two rows along Dubuisson and the parvis have their own planting.
+      // Keep the random sequence stable beyond the edge of this strip.
+      if (z > 435 && z < 660 && Math.abs(x - 914 - 0.313 * (z - 474)) < 23) continue
+      cell(x, z).push(-1, local(x), local(z), height)
       trees++
     }
   }

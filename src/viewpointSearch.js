@@ -13,6 +13,13 @@ const groups = {
   'La Catho université catholique': 'catho honneur joseph campus',
   'Marché market place de la Nouvelle Aventure': 'halles wazmarche',
   'Porte des Postes place Barthélemy-Dorez': 'dorez portedp postesmetz straspostes',
+  'Hotel Crown Plaza Crowne 335 boulevard de Leeds': 'crowne',
+  'Gare Lille Europe boulevard de Leeds': 'leeds leedsnord crowne cologne',
+  'Lille Grand Palais Zénith Arena Congrexpo congrès': 'grandpalais zenith expositions congrexpo',
+  'Boulevard des Cités Unies': 'grandpalais expositions congrexpo',
+  'Rue Gustave Delory Paul Duez': 'citeadmin',
+  'Rue Saint-Sauveur mairie de Lille': 'laurent debierre',
+  'Pont de Flandres passerelle quais': 'quaisflandres javary',
   'Rue du Pas': 'pas',
   'Nouveau Siècle Poissonceaux': 'pas mendes ruesiecle comptes',
   Arbonnoise: 'ruestations vaillant',
@@ -28,6 +35,7 @@ const groups = {
   Centre: `
     grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse alcide
     nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
+    laurent debierre paulduez tournai citeadmin javary quaisflandres
     mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
     lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
     buisses liberte libertest lebassud stso bistrot cours massena puebla ratisbonne foch dutilleul
@@ -41,7 +49,7 @@ const groups = {
   `,
   Euralille: `
     euralille westfield europe turin eurensemble tripostal brandt barriere pontflandres dondaines
-    cic avenue retour souham mama swam
+    cic avenue retour souham mama swam leeds leedsnord crowne cologne dubuisson grandpalais zenith expositions congrexpo
   `,
   Vauban: `
     vauban catho honneur joseph campus nationaleouest jonction leclerc sacre portails rameau

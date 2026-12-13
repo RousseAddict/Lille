@@ -14,6 +14,16 @@ const labels = [
 ]
 // Shop signs use the lower half beside the clock and both halves beyond the station labels.
 const shops = {
+  palaisLille: ['Lille Grand Palais', 'bold 57px Arial', '#ffffff'],
+  zenith: ['Zénith', 'italic bold 61px Georgia', '#ffffff'],
+  expo: ['EXPOSITIONS', 'bold 48px Arial', '#feffe4'],
+  congres: ['CONGRÈS', 'bold 50px Arial', '#ffffff'],
+  crowne: ['C R O W N E   P L A Z A', 'bold 46px Georgia', '#fff6eb'],
+  crowneTower: ['CROWNE PLAZA', 'bold 52px Georgia', '#982137'],
+  leeds: ['BOULEVARD DE LEEDS', 'bold 49px Arial', '#ffffff'],
+  tournai: ['RUE DE TOURNAI', 'bold 51px Arial', '#ffffff'],
+  javary: ['RUE JAVARY', 'bold 51px Arial', '#ffffff'],
+  dubuisson: ['BD ÉMILE DUBUISSON', 'bold 48px Arial', '#ffffff'],
   vaillant: ['RUE DES FRÈRES VAILLANT', 'bold 47px Arial', '#ffffff'],
   stationsRue: ['RUE DES STATIONS', 'bold 47px Arial', '#ffffff'],
   portSortie: ['PORT FLUVIAL', 'bold 46px Arial', '#ffffff'],

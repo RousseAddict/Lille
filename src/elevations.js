@@ -1,3 +1,4 @@
+import { palaisFront } from './palaisFront.js'
 import { vaillant } from './arbonnoise.js'
 import { facultyFront } from './moulins.js'
 import { residenceFront } from './concorde.js'
@@ -265,6 +266,12 @@ export function* elevations() {
           if (h >= 16 || f.w > 24 || id === 34378837) residenceFront(f, id, h, details)
           else if (!maison(f, id, h, top, depth, details, false))
             southernFront(f, id, h, top, depth, shops, false, details)
+          continue
+        }
+        if (key.startsWith('palais')) {
+          if (h >= 16 || f.w > 19 || f.z < 0) palaisFront(f, id, h, details)
+          else if (h > 8) centreFront(f, id, h, top, depth, details)
+          else southernFront(f, id, h, top, depth, shops, false, details)
           continue
         }
         const massena =

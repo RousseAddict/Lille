@@ -1,5 +1,22 @@
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  34400894,
+  21049486, // Service buildings beside the southern tracks
+  // Congrexpo, Zénith and service volumes
+  40268254,
+  34401005,
+  34400970,
+  34401002,
+  34401004,
+  34400969,
+  34401003,
+  // Boulevard de Leeds, Crowne Plaza and adjoining offices
+  34407237,
+  34407238,
+  34407239,
+  34407240,
+  34407241,
+  34407242,
   19616633, // Rue de Pas, corner pavilion
   20261180, // Cité Marianne
   12536391, // Saint-Antoine and the adjoining courtyard buildings

@@ -181,6 +181,8 @@ for (let { properties: p, geometry: g } of features.values()) {
     .replace(/^Rue Fenelon$/, 'Rue Fénelon')
     .replace(/^Rue de Trevise$/, 'Rue de Trévise')
     .replace(/^rue (Léon Blum|du Professeur Lamaze)$/, 'Rue $1')
+    .replace(/^Boulevard des Cites Unies$/, 'Boulevard des Cités Unies')
+    .replace(/^Rue des Deportes$/, 'Rue des Déportés')
     .replace('Bonte Pollet', 'Bonte-Pollet')
     .replace('Bigo Danel', 'Bigo-Danel')
     .replace('Barthelemy Dorez', 'Barthélemy Dorez')

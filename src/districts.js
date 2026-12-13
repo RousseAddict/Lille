@@ -3,6 +3,9 @@ import { peuple } from './peuple.js'
 import { oldPaving, connectRoads } from './crossings.js'
 import { perimeterStreets } from './perimeterStreets.js'
 import { fives, cail } from './fives.js'
+import { congrexpo } from './congrexpo.js'
+import { leeds } from './leeds.js'
+import { flandresBridge } from './flandresBridge.js'
 import { hauteDeule } from './hauteDeule.js'
 import { riverPort } from './riverPort.js'
 import { viaduct } from './viaduct.js'
@@ -45,6 +48,9 @@ export function* districts(roads = []) {
     viaduct,
     riverPort,
     hauteDeule,
+    leeds,
+    congrexpo,
+    flandresBridge,
     fives,
     cail,
     (b) => oldPaving(b, perimeterStreets, true),

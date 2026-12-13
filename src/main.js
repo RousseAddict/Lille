@@ -323,7 +323,7 @@ toggleViews.addEventListener('touchend', (e) => {
   const end = e.changedTouches[0]
   const dy = end.clientY - swipeStart.clientY
   if (Math.abs(dy) > 20 && Math.abs(dy) > Math.abs(end.clientX - swipeStart.clientX)) {
-    e.preventDefault()
+    if (e.cancelable) e.preventDefault()
     expandViews(dy < 0)
   }
 })

@@ -243,7 +243,17 @@ function rails(f) {
     for (const y of [8, 8.8]) f.box(x, -20.5, y, 0.21, 106, 0.18, iron)
     for (let j = 0; j < 35; j++) beam(f, [x, 8, -73 + j * 3], [x, 8.85, -71.5 + j * 3], 0.095, iron)
   }
-  // Passage above the platforms.
+  // Covered passage aligned to the Rue de Tournai approach.
+  for (const side of sides) {
+    const wall = f.shift(227 + side * 2.09, -20.4, (-side * pi) / 2)
+    for (let j = 0; j < 39; j++) {
+      const x = 3 * j - 57
+      wall.face(x, 0, 9.28, 2.92, 2.57, 0x628192, CURTAIN, 0, 0, 2, 2)
+      wall.box(x + 1.5, 0.066, 8.99, 0.123, 0.166, 3.31, iron)
+      beam(wall, [x - 1.43, 9.07, 0.092], [x + 1.43, 12.22, 0.092], 0.094, silver)
+    }
+    for (const y of [9.09, 12.09]) wall.box(0, 0.13, y, 117, 0.21, 0.18, iron)
+  }
   f.box(227, -20.4, 8.9, 4.15, 117, 3.36, silver, CURTAIN)
   f.box(227, -20.4, 12.23, 4.7, 118, 0.55, alloy, PANEL)
   for (let j = 0; j < 8; j++) f.box(227, 21.75 - j * 14, 0, 5, 3.86, 9, silver, PANEL)

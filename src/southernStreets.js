@@ -1,3 +1,4 @@
+import { palaisStreets } from './palaisStreets.js'
 import { centralLanes } from './centralLanes.js'
 import { axes } from './streetAxes.js'
 import { ROAD, SETTS } from './geometry.js'
@@ -298,7 +299,7 @@ export function insideWazemmes(x, z) {
 
 const trunks =
   /^(Rue (des Postes|de Wazemmes|des Sarrazins|Jules Guesde|d’Arcole|Léon Gambetta|de Solférino|Solférino|Nationale|d’Arras|de Douai|de Mulhouse)|Boulevard (Victor Hugo|Montebello|de la Liberté)|Place de la Nouvelle Aventure)$/
-export const neighbourhood = [...centralLanes]
+export const neighbourhood = [...centralLanes, ...palaisStreets]
 for (const [name, lines] of axes) {
   if (
     /^(Rue des Stations|Rue des Frères Vaillant|Rue d’Antin|Rue de la Tranquillité|Port fluvial · (2ᵉ Avenue|3ᵉ Avenue|10ᵉ Rue))$/.test(

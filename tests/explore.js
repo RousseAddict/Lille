@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 234, 'view selector')
+  assert((await page.locator('.card').count()) === 250, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -329,6 +329,22 @@ export async function explore(page, base, standalone = false) {
     'Passerelle Edmond Ory',
     'Deûle · vers l’Esplanade',
     'Passerelle de la République',
+    'Place et square Augustin-Laurent',
+    'Rue Charles Debierre',
+    'Rue Paul Duez',
+    'Boulevard Émile Dubuisson',
+    'Lille Grand Palais',
+    'Grand Palais · les expositions',
+    'Zénith de Lille',
+    'Congrexpo · vue d’ensemble',
+    'Rue de Tournai',
+    'Ancienne cité administrative',
+    'Rue Javary · pont de Flandres',
+    'Lille-Flandres · les quais',
+    'Boulevard de Leeds',
+    'Crowne Plaza Lille',
+    'Lille-Europe · côté Leeds',
+    'Rue de Cologne et boulevard de Leeds',
     'Porte Royale',
     'Citadelle · place d’armes',
     'Chapelle de la Citadelle',
@@ -344,6 +360,7 @@ export async function explore(page, base, standalone = false) {
     assert((await title()) === label, 'card ' + label)
     if (
       label === 'CIC Nord Ouest' ||
+      label === 'Boulevard de Leeds' ||
       label === 'Rue Léon Trulin' ||
       label === 'Rue Jean Bart' ||
       label === 'Avenue de Dunkerque' ||
