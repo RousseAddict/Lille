@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 260, 'view selector')
+  assert((await page.locator('.card').count()) === 264, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -345,6 +345,10 @@ export async function explore(page, base, standalone = false) {
     'Congrexpo · vue d’ensemble',
     'Rue de Tournai',
     'Ancienne cité administrative',
+    'Cité administrative · côté Zénith',
+    'Paul Duez · face au Grand Palais',
+    'Biotope · siège de la MEL',
+    'Hôtel de Région · parvis',
     'Rue Javary · pont de Flandres',
     'Lille-Flandres · les quais',
     'Boulevard de Leeds',

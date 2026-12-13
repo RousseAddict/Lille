@@ -1,5 +1,12 @@
+import { congressPlots } from './congressPlots.js'
+
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  ...congressPlots.map(([id]) => id),
+  34400999,
+  34400997,
+  34400998, // Cité administrative and the two rotundas
+  21049683, // Biotope
   21052732, // Nouveau palais de justice, rue des Bateliers
   34400894,
   21049486, // Service buildings beside the southern tracks

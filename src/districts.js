@@ -5,6 +5,8 @@ import { perimeterStreets } from './perimeterStreets.js'
 import { fives, cail } from './fives.js'
 import { bateliers } from './bateliers.js'
 import { tribunal } from './tribunal.js'
+import { citeAdministrative } from './citeAdministrative.js'
+import { congressQuarter, biotope } from './congressQuarter.js'
 import { congrexpo } from './congrexpo.js'
 import { leeds } from './leeds.js'
 import { flandresBridge } from './flandresBridge.js'
@@ -52,6 +54,9 @@ export function* districts(roads = []) {
     hauteDeule,
     leeds,
     congrexpo,
+    citeAdministrative,
+    congressQuarter,
+    biotope,
     tribunal,
     bateliers,
     flandresBridge,

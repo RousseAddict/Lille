@@ -14,6 +14,9 @@ const labels = [
 ]
 // Shop signs use the lower half beside the clock and both halves beyond the station labels.
 const shops = {
+  oldCite: ['CITÉ ADMINISTRATIVE', 'bold 49px Arial', '#fff6db'],
+  biotope: ['MÉTROPOLE EUROPÉENNE DE LILLE', 'bold 49px Arial', '#f4f3ed'],
+  region: ['Région Hauts-de-France', 'bold 49px Arial', '#ffffff'],
   tribunalLille: ['PALAIS DE JUSTICE', 'bold 49px Arial', '#f5f4ed'],
   bateliers: ['RUE DES BATELIERS', 'bold 49px Arial', '#ffffff'],
   landGandhi: ['Jardin Gandhi', 'bold 52px Arial', '#ffffff'],

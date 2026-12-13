@@ -19,7 +19,10 @@ const groups = {
   'Gare Lille Europe boulevard de Leeds': 'leeds leedsnord crowne hilton cologne',
   'Lille Grand Palais Zénith Arena Congrexpo congrès': 'grandpalais zenith expositions congrexpo',
   'Boulevard des Cités Unies': 'grandpalais expositions congrexpo',
-  'Rue Gustave Delory Paul Duez': 'citeadmin',
+  'Rue Gustave Delory Paul Duez': 'citeadmin citezenith facepalais',
+  'Palais des congrès Dubuisson': 'grandpalais citezenith facepalais biotope',
+  'Métropole Européenne de Lille MEL': 'biotope',
+  'Conseil régional Hauts de France': 'hautsdefrance',
   'Rue Saint-Sauveur mairie de Lille': 'laurent debierre',
   'Pont de Flandres passerelle quais': 'quaisflandres javary',
   'Tribunal judiciaire de Lille OMA nouveau palais de justice': 'tribunal parvisjustice toitjustice',
@@ -43,7 +46,7 @@ const groups = {
   Centre: `
     grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse bronze alcide
     nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
-    laurent debierre paulduez tournai citeadmin javary quaisflandres
+    laurent debierre paulduez tournai citeadmin citezenith facepalais biotope hautsdefrance javary quaisflandres
     mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
     lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
     buisses liberte libertest lebassud stso bistrot cours massena puebla ratisbonne foch dutilleul

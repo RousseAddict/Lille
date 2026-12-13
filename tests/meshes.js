@@ -17,6 +17,7 @@ import { oldBlocks } from '../src/oldBlocks.js'
 import { waterBlocks } from '../src/waterBlocks.js'
 import { southBlocks } from '../src/southBlocks.js'
 import { extension, boulevards } from '../src/routes.js'
+import { congressPlots } from '../src/congressPlots.js'
 import { dedicated } from '../src/extension.js'
 import { westBlocks } from '../src/westBlocks.js'
 import { blocks } from '../src/blocks.js'
@@ -271,7 +272,18 @@ for (const [prefix, minimum] of [
   const plots = Object.entries(oldBlocks)
     .filter(([key]) => key.startsWith(prefix))
     .flatMap(([, rows]) => rows)
-  assert(new Set(plots.map((row) => row[0])).size >= minimum, prefix + ' street frontage coverage')
+  const surveyed = new Set(plots.map(([id]) => id))
+  if (prefix === 'palais') {
+    for (const [id] of congressPlots) {
+      assert(dedicated.includes(id))
+      surveyed.add(id)
+    }
+    for (const id of [34400999, 34400997, 34400998, 21049683]) {
+      assert(dedicated.includes(id))
+      surveyed.add(id)
+    }
+  }
+  assert(surveyed.size >= minimum, prefix + ' street frontage coverage')
 }
 for (const name of [
   'Rue des Canonniers',
