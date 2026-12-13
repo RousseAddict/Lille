@@ -104,32 +104,44 @@
           <i data-icon="RotateCcw"></i>
         </button>
       </aside>
-      <section class="focus" aria-label="Current viewpoint">
-        <div class="location">
-          <i data-icon="MapPin"></i><span id="nearby" hidden></span><span id="coordinates"></span>
-        </div>
-        <h1 aria-live="polite">Grand’Place</h1>
-        <div class="tourbar">
-          <button id="tour"><i data-icon="Play"></i>Play tour</button>
-          <button
-            id="allPlaces"
-            class="glass round"
-            aria-label="All viewpoints"
-            title="All viewpoints (G) · Search (/)"
-            aria-keyshortcuts="G / Control+k Meta+k"
-            aria-haspopup="dialog"
-          >
-            <i data-icon="LayoutGrid"></i>
-          </button>
-          <button class="glass round" id="prev" title="Previous view" aria-label="Previous view">
-            <i data-icon="ChevronLeft"></i>
-          </button>
-          <button class="glass round" id="next" title="Next view" aria-label="Next view">
-            <i data-icon="ChevronRight"></i>
-          </button>
-        </div>
-      </section>
-      <nav id="places" aria-label="Viewpoints"></nav>
+      <div id="viewPanel">
+        <section class="focus" aria-label="Current viewpoint">
+          <div class="location">
+            <i data-icon="MapPin"></i><span id="nearby" hidden></span><span id="coordinates"></span>
+          </div>
+          <div class="viewHeading">
+            <h1 aria-live="polite">Grand’Place</h1>
+            <button
+              id="toggleViews"
+              aria-label="Show viewpoint controls"
+              aria-expanded="false"
+              aria-controls="places tour prev next"
+            >
+              <i data-icon="ChevronDown"></i>
+            </button>
+          </div>
+          <div class="tourbar">
+            <button id="tour"><i data-icon="Play"></i>Play tour</button>
+            <button
+              id="allPlaces"
+              class="glass round"
+              aria-label="All viewpoints"
+              title="All viewpoints (G) · Search (/)"
+              aria-keyshortcuts="G / Control+k Meta+k"
+              aria-haspopup="dialog"
+            >
+              <i data-icon="LayoutGrid"></i><i data-icon="Search"></i>
+            </button>
+            <button class="glass round" id="prev" title="Previous view" aria-label="Previous view">
+              <i data-icon="ChevronLeft"></i>
+            </button>
+            <button class="glass round" id="next" title="Next view" aria-label="Next view">
+              <i data-icon="ChevronRight"></i>
+            </button>
+          </div>
+        </section>
+        <nav id="places" aria-label="Viewpoints"></nav>
+      </div>
       <button class="attribution" id="credit" title="Data sources and credits">
         © IGN · BD TOPO &amp; BD ORTHO
       </button>

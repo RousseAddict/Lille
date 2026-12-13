@@ -615,32 +615,12 @@ a {
   .actions {
     gap: 6px;
   }
-  .focus {
-    bottom: calc(var(--bottom) + 111px);
-    left: var(--pad);
-  }
-  .focus h1 {
-    font-size: clamp(34px, 9.6vw, 48px);
-    margin: 4px 0 14px;
-  }
   .location {
     font-size: 10px;
     gap: 5px;
   }
   .location svg {
     height: 13px;
-  }
-  nav {
-    left: 0;
-    right: 0;
-    max-width: none;
-    margin: 0;
-    padding: 6px var(--pad) 7px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 12px;
-    scroll-snap-type: x proximity;
-    scroll-padding: var(--pad);
   }
   .card {
     width: 99px;
@@ -682,16 +662,6 @@ a {
     width: max-content;
     max-width: 86vw;
   }
-  .shade {
-    background: linear-gradient(
-      180deg,
-      #12141b8c 0,
-      transparent 19%,
-      transparent 53%,
-      #0b0c10bf 88%,
-      #0b0c10d9 100%
-    );
-  }
 }
 @media (max-width: 370px) {
   :root {
@@ -699,9 +669,6 @@ a {
   }
   #light #time {
     display: none;
-  }
-  .focus h1 {
-    font-size: 31px;
   }
 }
 @media (max-height: 640px) {
@@ -775,9 +742,6 @@ a {
   }
 }
 @media (max-width: 610px) and (max-height: 640px) {
-  .focus {
-    bottom: 103px;
-  }
   .card {
     width: 75px;
   }
@@ -790,10 +754,18 @@ a {
     transition: none !important;
   }
 }
-.clear main :is(.shade, header, aside, .focus, nav, .attribution) {
+.clear main :is(.shade, header, aside, #viewPanel, .attribution) {
   visibility: hidden;
 }
 
+#viewPanel,
+.viewHeading {
+  display: contents;
+}
+#toggleViews,
+#allPlaces svg:last-child {
+  display: none;
+}
 #allPlaces svg {
   width: 19px;
   height: 19px;
@@ -1003,11 +975,6 @@ a {
     max-width: 56vw;
   }
 }
-@media (max-width: 720px) and (orientation: landscape) {
-  nav {
-    max-width: 52vw;
-  }
-}
 #streetNames {
   position: absolute;
   inset: 0;
@@ -1126,5 +1093,150 @@ a {
   }
   #nearby {
     font-size: 12px;
+  }
+}
+
+@media (max-width: 720px), (max-width: 1024px) and (max-height: 540px) {
+  .shade {
+    background: linear-gradient(#12141b80, transparent 19%, transparent 76%, #0b0c1080);
+  }
+  #viewPanel {
+    display: grid;
+    position: absolute;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    max-width: 500px;
+    margin: auto;
+    padding: 6px;
+    gap: 6px;
+    border: 1px solid #ffffff38;
+    border-radius: 24px;
+    background: rgba(26, 26, 28, 0.83);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 4px 16px #0003;
+  }
+  .focus {
+    position: static;
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    align-items: center;
+    gap: 6px;
+  }
+  .viewHeading {
+    display: flex;
+    align-items: center;
+    position: relative;
+    grid-column: 1 / 3;
+    grid-row: 1;
+    min-height: 44px;
+    padding: 3px 0 3px 41px;
+  }
+  .focus h1 {
+    margin: 0;
+    font-size: clamp(20px, 5.8vw, 24px);
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+  #toggleViews {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: flex-start;
+    padding-left: 9px;
+    color: var(--gold);
+    border-radius: 18px;
+    touch-action: pan-x;
+  }
+  #toggleViews svg {
+    transition: transform 0.2s;
+  }
+  #toggleViews[aria-expanded='false'] svg {
+    transform: rotate(180deg);
+  }
+  .tourbar {
+    display: contents;
+  }
+  .tourbar .round {
+    width: 44px;
+    height: 44px;
+    background: #ffffff12;
+  }
+  #allPlaces {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  #allPlaces svg:first-child {
+    display: none;
+  }
+  #allPlaces svg:last-child {
+    display: block;
+  }
+  .location {
+    grid-column: 1 / -1;
+    margin: 0 8px 3px;
+  }
+  #tour {
+    justify-self: start;
+    height: 44px;
+  }
+  #places {
+    position: relative;
+    inset: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 6px;
+    margin: 0;
+    gap: 9px;
+    scroll-padding: 6px;
+    scroll-snap-type: x proximity;
+  }
+  #viewPanel:not(.expanded) :is(#places, #tour, #prev, #next, .location:has(#nearby[hidden])) {
+    display: none;
+  }
+}
+@media (max-width: 720px) and (min-height: 541px) {
+  main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #viewPanel {
+    grid-row: 2;
+    position: relative;
+    inset: auto;
+    width: calc(100% - 24px);
+    margin-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+  aside {
+    position: relative;
+    inset: auto;
+    transform: none;
+    align-self: center;
+    margin: 0 var(--pad) 0 auto;
+  }
+  main:has(#viewPanel.expanded) aside {
+    margin-top: 76px;
+    gap: 6px;
+  }
+}
+@media (max-width: 1024px) and (max-height: 540px) {
+  #viewPanel {
+    right: max(64px, env(safe-area-inset-right));
+  }
+}
+@media (min-width: 550px) and (max-width: 1024px) and (max-height: 540px) {
+  #viewPanel.expanded {
+    max-width: none;
+    grid-template-columns: minmax(236px, 42%) minmax(0, 1fr);
+    align-items: center;
+  }
+  #viewPanel .focus h1 {
+    font-size: 20px;
+  }
+  #places .card {
+    width: 94px;
   }
 }

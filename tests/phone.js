@@ -29,6 +29,24 @@ export async function checkPhone(browser) {
     const initial = await angle()
     const session = await page.context().newCDPSession(page)
     const touch = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
+    const toggle = page.locator('#toggleViews')
+    const strip = page.locator('#places')
+    const swipe = async (dy) => {
+      const rect = await toggle.boundingBox()
+      const x = Math.round(rect.x + rect.width / 2)
+      const y = Math.round(rect.y + rect.height / 2)
+      await touch('touchStart', [{ x, y }])
+      await touch('touchMove', [{ x, y: y + dy }])
+      await touch('touchEnd', [])
+    }
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert(await strip.isHidden())
+    await swipe(-55)
+    await strip.waitFor({ state: 'visible' })
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    await swipe(55)
+    await strip.waitFor({ state: 'hidden' })
+    assert.equal(await angle(), initial, 'swiping the title does not rotate the map')
     await touch('touchStart', [{ x: 150, y: 300 }])
     for (let x = 160; x <= 230; x += 10) await touch('touchMove', [{ x, y: 310 }])
     await touch('touchEnd', [])
@@ -47,6 +65,15 @@ export async function checkPhone(browser) {
     assert.deepEqual(await search.boundingBox(), field, 'search stays above scrolling results')
     await result.tap()
     assert.equal(await page.locator('h1').textContent(), 'Porte de Gand')
+    assert(await strip.isHidden(), 'search keeps the panel collapsed')
+    await toggle.tap()
+    await page.waitForFunction(() => {
+      const card = document.querySelector('#places [aria-current="true"]').getBoundingClientRect()
+      const strip = document.getElementById('places').getBoundingClientRect()
+      return card.width && card.left >= strip.left && card.right <= strip.right
+    })
+    await toggle.tap()
+    assert(await strip.isHidden())
     const original = await page.evaluateHandle(() => document)
     await canvas.evaluate((el) => {
       const ext = el.getContext('webgl2').getExtension('WEBGL_lose_context')
@@ -68,6 +95,12 @@ export async function checkPhone(browser) {
       () => document.getElementById('city').width > document.getElementById('city').height,
     )
     await page.waitForLoadState('networkidle')
+    await toggle.tap()
+    await page.locator('#places button[title="Boulevard Carnot · rue de la Clef"]').tap()
+    const title = await page.locator('h1').boundingBox()
+    assert(title.x + title.width <= (await strip.boundingBox()).x, 'landscape title clears thumbnails')
+    await page.locator('#next').tap()
+    assert.equal(await page.locator('h1').textContent(), 'Boulevard Carnot · rue des Arts')
     await page.evaluate(() => {
       const next = document.getElementById('next')
       for (let i = 0; i < 120; i++) next.click()

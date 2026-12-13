@@ -264,8 +264,6 @@ function fadeEdges() {
   nav.classList.toggle('more-right', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 3)
 }
 $('places').addEventListener('scroll', fadeEdges, { passive: true })
-window.addEventListener('resize', fadeEdges)
-fadeEdges()
 $('places').addEventListener(
   'wheel',
   (e) => {
@@ -276,19 +274,48 @@ $('places').addEventListener(
   },
   { passive: false },
 )
+function centerCard(behavior) {
+  const card = cards[active]
+  const nav = $('places')
+  if (nav.scrollWidth > nav.clientWidth) {
+    nav.scrollTo({
+      left: card.offsetLeft - (nav.clientWidth - card.clientWidth) / 2,
+      behavior,
+    })
+  }
+}
+new ResizeObserver(() => {
+  centerCard('instant')
+  fadeEdges()
+}).observe($('places'))
+
+const toggleViews = $('toggleViews')
+function expandViews(open) {
+  $('viewPanel').classList.toggle('expanded', open)
+  toggleViews.setAttribute('aria-expanded', String(open))
+  toggleViews.setAttribute('aria-label', open ? 'Hide viewpoint controls' : 'Show viewpoint controls')
+}
+toggleViews.onclick = () => expandViews(toggleViews.getAttribute('aria-expanded') !== 'true')
+let swipeStart
+toggleViews.addEventListener('touchstart', (e) => {
+  swipeStart = e.touches.length === 1 ? e.touches[0] : null
+})
+toggleViews.addEventListener('touchend', (e) => {
+  if (!swipeStart) return
+  const end = e.changedTouches[0]
+  const dy = end.clientY - swipeStart.clientY
+  if (Math.abs(dy) > 20 && Math.abs(dy) > Math.abs(end.clientX - swipeStart.clientX)) {
+    e.preventDefault()
+    expandViews(dy < 0)
+  }
+})
+
 function select(i, free = false) {
   active = i
   tiles.forEach((tile, j) => tile.setAttribute('aria-current', String(!free && i === j)))
   document.querySelector('h1').textContent = free ? 'Lille' : places[i].title
   cards.forEach((card, j) => card.setAttribute('aria-current', String(!free && i === j)))
-  if (!free && $('places').scrollWidth > $('places').clientWidth) {
-    const card = cards[i],
-      nav = $('places')
-    nav.scrollTo({
-      left: card.offsetLeft - (nav.clientWidth - card.clientWidth) / 2,
-      behavior: reduced.matches ? 'instant' : 'smooth',
-    })
-  }
+  if (!free) centerCard(reduced.matches ? 'instant' : 'smooth')
 }
 // WebKit limits history writes. Keep navigation immediate and share the last view in a burst.
 let linkTimer, lastLink = -Infinity

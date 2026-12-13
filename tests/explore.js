@@ -24,7 +24,10 @@ export async function explore(page, base, standalone = false) {
   const click = (id) => page.locator('#' + id).click()
   const coords = () => page.locator('#coordinates').textContent()
   const angle = () => page.locator('#needle').evaluate((node) => node.style.transform)
-  const ready = () => page.locator('#progress[hidden]').waitFor({ state: 'attached', timeout: 15000 })
+  const ready = async () => {
+    await page.locator('#progress[hidden]').waitFor({ state: 'attached', timeout: 15000 })
+    if (await page.locator('#toggleViews[aria-expanded="false"]').isVisible()) await click('toggleViews')
+  }
   const entry = standalone ? 'file://' + base + '/Lille.html' : await serveSite(page, base)
   await page.setViewportSize(standalone ? { width: 390, height: 844 } : { width: 1400, height: 900 })
   await page.goto(entry)
