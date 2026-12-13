@@ -152,11 +152,12 @@ export function fascia(f, name, x, z, y, w, h, vertical = false) {
     f.b.quad(pos(-1, 0), pos(-1, 1), pos(1, 1), pos(1, 0), 0xffffff, LETTERS, u, v + 1 / 64, 0.2, -1 / 64)
   } else f.face(x, z, y, w, h, 0xffffff, LETTERS, u, v, 0.2, 1 / 64)
 }
-export function signs() {
+export function signs(scale = 1) {
   const bitmap = document.createElement('canvas')
-  bitmap.width = 2560
-  bitmap.height = 2048
+  bitmap.width = 2560 * scale
+  bitmap.height = 2048 * scale
   const c = bitmap.getContext('2d')
+  c.scale(scale, scale)
   c.textAlign = 'center'
   c.textBaseline = 'middle'
   for (const [i, [text, font, color]] of labels.entries()) {

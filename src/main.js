@@ -51,7 +51,10 @@ const icons = {
   Scan,
 }
 const icon = (definition) => createElement(definition, { 'aria-hidden': 'true' })
-const asset = (file) => globalThis.localFiles?.[file] ?? './assets/' + file + '.webp'
+const mobile = !globalThis.localFiles && (
+  matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) < 1024)
+)
+const asset = (file) => globalThis.localFiles?.[file] ?? (mobile ? './mobile/' : './assets/') + file + '.webp'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
 const rad = Math.PI / 180
@@ -105,9 +108,16 @@ function requestDraw() {
     requestAnimationFrame(frame)
   }
 }
+let lastFrame = -Infinity
 function frame(now) {
   dirty = false
   if (!ready) return
+  // Coalesce high-frequency touch events on 60 and 120 Hz displays.
+  if (mobile && now - lastFrame < 32) {
+    requestDraw()
+    return
+  }
+  lastFrame = now
   if (flying) {
     const { from, to, time, duration, arc } = flying
     const t = clamp((now - time) / duration, 0, 1)
@@ -166,6 +176,7 @@ const cards = places.map((place, i) => {
   button.className = 'card'
   button.title = place.title
   const image = new Image()
+  if (mobile) image.loading = 'lazy'
   image.alt = ''
   image.draggable = false
   image.src = asset(place.file)
@@ -478,22 +489,36 @@ window.addEventListener('hashchange', () => go(linkedPlace()))
 select(active)
 chooseLight(light)
 try {
-  city = new CityRenderer(canvas)
+  city = new CityRenderer(canvas, { mobile, asset, pose, requestDraw })
   city.resize()
-  await city.ready
-  ready = true
-  frame(performance.now())
-  $('poster').hidden = true
-  $('progress').hidden = true
+  let loaded = false
+  function show() {
+    if (!loaded || city.renderer.getContext().isContextLost()) return
+    ready = true
+    frame(performance.now())
+    $('poster').hidden = true
+    $('progress').hidden = true
+  }
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
     stopTour()
+    pointers.clear()
     ready = false
     $('poster').hidden = false
     $('progress').hidden = false
     $('progress').textContent = 'Restoring the 3D view…'
   })
-  canvas.addEventListener('webglcontextrestored', () => location.reload())
+  canvas.addEventListener('webglcontextrestored', () => {
+    city.shadowCenter = null
+    if (city.districtMap) {
+      city.districtMap.dispose()
+      city.captureDistrict()
+    }
+    show()
+  })
+  await city.ready
+  loaded = true
+  show()
 } catch (err) {
   console.error(err)
   canvas.hidden = true

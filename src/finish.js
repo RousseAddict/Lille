@@ -37,8 +37,11 @@ void main(){
   vec3 p=unproject(uv0);
   vec3 ray=mat3(viewInv)*normalize(p);
   float depth=-p.z;
+  #ifndef MOBILE
   float ao=occlusion(p);
+  #endif
   vec3 color=texture2D(imageMap,uv0).rgb;
+  #ifndef MOBILE
   float blur=smoothstep(focus*1.35,focus*3.2,depth);
   if(blur>0. || depth<focus*.68){
     vec2 offset=pixel*(blur+.86*(1.-smoothstep(focus*.28,focus*.68,depth)));
@@ -46,6 +49,7 @@ void main(){
       texture2D(imageMap,uv0+offset*vec2(1.,-1.)).rgb+texture2D(imageMap,uv0+offset*vec2(-1.,1.)).rgb);
   }
   color*=mix(ao,1.,smoothstep(310.,1300.,depth));
+  #endif
   if(depth>1900.){
     vec2 skyUV=vec2(atan(ray.x,-ray.z)/3.141593+.5,.12+1.52*ray.y);
     // The mirrored panorama wraps across the atan seam when facing south.
@@ -63,7 +67,7 @@ void main(){
 }`
 
 export class Finish {
-  constructor(uniforms, samples) {
+  constructor(uniforms, samples, mobile) {
     const depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType)
     this.target = new THREE.WebGLRenderTarget(1, 1, { depthTexture, samples })
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
@@ -87,6 +91,7 @@ export class Finish {
         depthTest: false,
         depthWrite: false,
         vertexShader: 'varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        defines: mobile ? { MOBILE: 1 } : {},
         fragmentShader: shader,
       }),
     )

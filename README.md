@@ -22,7 +22,15 @@ npm run build
 npm run dev
 ```
 
+On machines with a system installation of libvips, use `SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm ci` to install Sharp’s prebuilt binaries.
+
 The development server uses `http://127.0.0.1:5173`. Use `PORT` to change the port. Re-run the build after editing HTML or static assets. The build produces both the static website and the single file. Run `npx playwright install chromium` once and then `npm test` to check both outputs using Playwright.
+
+## Phones and tablets
+
+The hosted site streams nearby geometry from `mobile/` on touch devices. Keep this directory with the rest of the build. The first buildings appear before the skyline finishes loading. Moving to another neighbourhood can briefly show the aerial map while new buildings arrive. Desktop and standalone builds use the full city model.
+
+The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate tiles for large surfaces and close-up details. The [loader](src/mobile.js) retains at most 40 MiB of uncompressed tile geometry and fetches up to four tiles at once. Textures, GPU copies and temporary downloads use additional memory. The mobile renderer also reduces shadow resolution and omits multisampling, screen-space ambient occlusion, depth blur and additional reflection passes.
 
 ## Exploring
 

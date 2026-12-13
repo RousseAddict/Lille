@@ -31,9 +31,9 @@ function indexAxes() {
 // A two-metre grid avoids raycasting the entire city for each pin during a drag.
 function occluders(scene) {
   const heights = new Uint8Array(4352 * 2304)
-  for (let mesh of scene.children) {
+  function add(mesh) {
     const g = mesh.geometry
-    if (!g?.attributes.ink || !g.index) continue
+    if (!g?.attributes.ink || !g.index) return
     const p = g.attributes.position.array,
       idx = g.index.array
     for (let j = 0; j < idx.length; j += 3) {
@@ -56,6 +56,9 @@ function occluders(scene) {
       }
     }
   }
+  for (const mesh of scene.children) add(mesh)
+  // Heights are static even when the corresponding phone tile is evicted.
+  scene.addEventListener('childadded', ({ child }) => add(child))
   function cell(x, z) {
     return Math.floor((x + 4608) / 2) + Math.floor((z + 2048) / 2) * 4352
   }

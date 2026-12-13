@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import { devices } from 'playwright'
+import { serveSite } from './explore.js'
+
+export async function checkPhone(browser) {
+  const page = await browser.newPage({ ...devices['iPhone 13'], reducedMotion: 'reduce' })
+  const errors = []
+  const requests = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (req) => requests.push(new URL(req.url()).pathname))
+  page.on('response', (res) => {
+    if (!res.ok()) errors.push(res.url())
+  })
+  try {
+    const url = await serveSite(page, process.cwd())
+    await page.goto(url + '#rihour')
+    await page.locator('#progress[hidden]').waitFor({ state: 'attached' })
+    assert.equal(await page.locator('h1').textContent(), 'Place Rihour')
+    const canvas = page.locator('#city')
+    assert(await canvas.evaluate((el) => el.width * el.height <= 650000))
+    assert(requests.includes('/Lille/mobile/tiles.json'))
+    assert(requests.some((path) => path.endsWith('.bin')))
+    assert(!requests.some((path) => path.includes('/assets/') || path.endsWith('/worker.js')))
+
+    const angle = () => page.locator('#needle').evaluate((el) => el.style.transform)
+    const initial = await angle()
+    const session = await page.context().newCDPSession(page)
+    const touch = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
+    await touch('touchStart', [{ x: 150, y: 300 }])
+    for (let x = 160; x <= 230; x += 10) await touch('touchMove', [{ x, y: 310 }])
+    await touch('touchEnd', [])
+    await page.waitForFunction(
+      (start) => document.getElementById('needle').style.transform !== start,
+      initial,
+    )
+    for (const hash of ['port', 'fives', 'grand']) {
+      const nextTile = page.waitForResponse((res) => res.url().endsWith('.bin'))
+      await page.evaluate((hash) => {
+        location.hash = hash
+      }, hash)
+      await nextTile
+    }
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.waitForFunction(
+      () => document.getElementById('city').width > document.getElementById('city').height,
+    )
+    await page.waitForLoadState('networkidle')
+    assert(await canvas.evaluate((el) => !el.getContext('webgl2').isContextLost()))
+    assert.deepEqual(errors, [])
+    console.log('Phone model, touch navigation and rotation passed')
+  } finally {
+    await page.close()
+  }
+}

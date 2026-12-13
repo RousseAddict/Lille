@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { standalone } from './scripts/standalone.js'
 import { context } from 'esbuild'
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -14,6 +15,7 @@ const notices = [
 writeFileSync('dist/NOTICES.txt', notices.map((path) => readFileSync(path, 'utf8')).join('\n\n'))
 
 const dev = process.argv.includes('--serve')
+execFileSync(process.execPath, ['scripts/mobile.mjs'], { stdio: 'inherit' })
 const project = await context({
   entryPoints: ['src/main.js', 'src/worker.js'],
   bundle: true,

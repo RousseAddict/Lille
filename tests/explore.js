@@ -1,3 +1,15 @@
+export async function serveSite(page, base) {
+  const site = new URL('http://lille.test/Lille/')
+  await page.route('http://lille.test/**', (route) => {
+    const { pathname } = new URL(route.request().url())
+    if (!pathname.startsWith(site.pathname)) return route.fulfill({ status: 404 })
+    const path = pathname.slice(site.pathname.length) || 'index.html'
+    if (!/^[\w./-]+$/.test(path) || path.includes('..')) return route.abort()
+    return route.fulfill({ path: base + '/dist/' + path })
+  })
+  return site.href
+}
+
 // Exercise both the file build and the same paths a static host will serve.
 export async function explore(page, base, standalone = false) {
   const problems = []
@@ -13,16 +25,7 @@ export async function explore(page, base, standalone = false) {
   const coords = () => page.locator('#coordinates').textContent()
   const angle = () => page.locator('#needle').evaluate((node) => node.style.transform)
   const ready = () => page.locator('#progress[hidden]').waitFor({ state: 'attached', timeout: 15000 })
-  const site = new URL('http://lille.test/Lille/')
-  const entry = standalone ? 'file://' + base + '/Lille.html' : site.href
-  if (!standalone)
-    await page.route('http://lille.test/**', (route) => {
-      const { pathname } = new URL(route.request().url())
-      if (!pathname.startsWith(site.pathname)) return route.fulfill({ status: 404 })
-      const path = pathname.slice(site.pathname.length) || 'index.html'
-      if (!/^[\w./-]+$/.test(path) || path.includes('..')) return route.abort()
-      return route.fulfill({ path: base + '/dist/' + path })
-    })
+  const entry = standalone ? 'file://' + base + '/Lille.html' : await serveSite(page, base)
   await page.setViewportSize(standalone ? { width: 390, height: 844 } : { width: 1400, height: 900 })
   await page.goto(entry)
   await ready()

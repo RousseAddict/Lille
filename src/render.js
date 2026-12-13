@@ -1,3 +1,4 @@
+import { MobileCity } from './mobile.js'
 import { StreetRelief } from './streetRelief.js'
 import { districts } from './districts.js'
 import { civicDistrict } from './civic.js'
@@ -144,6 +145,9 @@ const fragmentShader = `
     vec2 skyUV=vec2(atan(ray.x,-ray.z)/3.141593+.5,.114+max(ray.y,0.)*1.52);
     vec3 clouds=textureLod(sky,skyUV,2.).rgb;
     clouds=mix(haze,clouds,smoothstep(-.055,.075,ray.y));
+    #ifdef MOBILE
+    return clouds;
+    #else
     vec3 hit=world;
     float travel=3.,top=0.;
     if(dist<680. && mirror<=0.){
@@ -169,6 +173,7 @@ const fragmentShader = `
       town=mix(facade,facade*vec3(.34,.41,.48),frame);
     }
     return mix(town,clouds,.08+.35*smoothstep(90.,400.,travel));
+    #endif
   }
   void main(){
     vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
@@ -505,7 +510,9 @@ const fragmentShader = `
       float riffle=sin(p.y*31.+sin(p.x*12.)+wind)+.66*sin(p.x*19.+wind);
       vec2 drift=vec2(.0019*wind,.0028*wind+.0031*riffle);
       vec3 reflected=haze*.86;
+      #ifndef MOBILE
       if(mirror>0.)reflected=texture2D(heights,gl_FragCoord.xy*waterPixel+drift).rgb;
+      #endif
       result=mix(result,reflected*vec3(.81,.94,.94),mirror*(.36+.44*fresnel))+.011*riffle;
     }
     if(mirror<0.){gl_FragColor=vec4(result,1.);return;}
@@ -518,11 +525,11 @@ const fragmentShader = `
   }`
 
 export class CityRenderer {
-  constructor(canvas) {
+  constructor(canvas, { mobile, asset, pose, requestDraw }) {
     const renderer = (this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: false,
-      powerPreference: 'high-performance',
+      powerPreference: mobile ? 'low-power' : 'high-performance',
       alpha: false,
     }))
     this.tall = [
@@ -562,7 +569,7 @@ export class CityRenderer {
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color()
     const small = Math.min(innerWidth, innerHeight) < 680
-    const size = small ? 2048 : 4096
+    const size = mobile ? 1024 : small ? 2048 : 4096
     this.size = size
     const depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedIntType)
     depthTexture.compareFunction = THREE.LessEqualCompare
@@ -582,14 +589,15 @@ export class CityRenderer {
     set('sunMatrix', new THREE.Matrix4())
     // Share the dial sampler with the western aerial tile on 16-sampler GPUs.
     const inset = document.createElement('canvas')
-    inset.width = 4096
-    inset.height = 4096
+    const scale = mobile ? 0.375 : 1
+    inset.width = inset.height = 4096 * scale
     const ctx = inset.getContext('2d')
+    ctx.scale(scale, scale)
     ctx.drawImage(clockMap().image, 2048, 3072)
     const western = new THREE.CanvasTexture(inset)
     western.anisotropy = 4
     set('dial', western)
-    set('signmap', signs())
+    set('signmap', signs(mobile ? 0.5 : 1))
     set('warmth', 1)
     set('blue', 0)
     set('zoom', 200)
@@ -597,16 +605,16 @@ export class CityRenderer {
     this.light(2)
     const loader = new THREE.TextureLoader()
     const southImage = new Image()
-    southImage.src = globalThis.localFiles?.southOrtho ?? './assets/southOrtho.webp'
+    southImage.src = asset('southOrtho')
     const westImage = new Image()
-    westImage.src = globalThis.localFiles?.westOrtho ?? './assets/westOrtho.webp'
+    westImage.src = asset('westOrtho')
     const promises = [
       ...[
         ['portOrtho', 2048, 0],
         ['fivesOrtho', 0, 2048],
       ].map(async ([key, x, y]) => {
         const image = new Image()
-        image.src = globalThis.localFiles?.[key] ?? './assets/' + key + '.webp'
+        image.src = asset(key)
         await image.decode()
         ctx.drawImage(image, x, y, 2048, 2048)
         western.needsUpdate = true
@@ -637,7 +645,7 @@ export class CityRenderer {
       promises.push(
         new Promise((resolve, reject) => {
           const tex = loader.load(
-            globalThis.localFiles?.[file] ?? './assets/' + file + '.webp',
+            asset(file),
             (texture) => {
               if (small && texture.image.width > 3000) {
                 const image = document.createElement('canvas')
@@ -650,7 +658,7 @@ export class CityRenderer {
             undefined,
             reject,
           )
-          tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+          tex.anisotropy = Math.min(mobile ? 2 : 8, renderer.capabilities.getMaxAnisotropy())
           if (key === 'sky') tex.wrapS = THREE.MirroredRepeatWrapping
           set(key, tex)
         }),
@@ -659,11 +667,11 @@ export class CityRenderer {
     // WebGL 2 guarantees 16 fragment samplers. Share one across the six
     // equal-sized architectural sheets and keep the original pixel density.
     const atlas = document.createElement('canvas')
-    const width = Math.min(1254, Math.floor(renderer.capabilities.maxTextureSize / 3))
+    const width = Math.min(mobile ? 512 : 1254, Math.floor(renderer.capabilities.maxTextureSize / 3))
     atlas.width = 3 * width
     atlas.height = 2 * width
     const maps = new THREE.CanvasTexture(atlas)
-    maps.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+    maps.anisotropy = Math.min(mobile ? 2 : 8, renderer.capabilities.getMaxAnisotropy())
     set('quartier', maps)
     for (const [i, file] of [
       'quartier',
@@ -674,7 +682,7 @@ export class CityRenderer {
       'esquermes',
     ].entries()) {
       const img = new Image()
-      img.src = globalThis.localFiles?.[file] ?? './assets/' + file + '.webp'
+      img.src = asset(file)
       promises.push(
         img.decode().then(() => {
           atlas.getContext('2d').drawImage(img, (i % 3) * width, Math.floor(i / 3) * width, width, width)
@@ -685,6 +693,7 @@ export class CityRenderer {
     this.material = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
+      defines: mobile ? { MOBILE: 1 } : {},
       uniforms: uni,
       side: THREE.DoubleSide,
     })
@@ -698,13 +707,19 @@ export class CityRenderer {
     const base = new Batch()
     new Frame(base).slab(0, 0, -0.04, 12288, 12288, 0xffffff, GROUND)
     this.ground = this.add(base.finish())
+    this.finish = new Finish(uni, mobile ? 0 : Math.min(small ? 2 : 4, renderer.capabilities.maxSamples), mobile)
+    this.streetDetails = []
+    if (mobile) {
+      this.mobile = new MobileCity(this, requestDraw)
+      this.ready = Promise.all([...promises, this.mobile.start(pose)])
+      return
+    }
     this.add(paving())
     this.add(landmarks())
     for (const batch of downtown()) this.add(batch)
     for (const batch of quarters()) this.add(batch)
     for (const batch of civicDistrict()) this.add(batch)
     this.relief = new StreetRelief(this, small)
-    this.streetDetails = []
     for (const batch of districts()) {
       const mesh = this.add(batch)
       if (batch.distantCount) this.streetDetails.push([mesh.geometry, batch.distantCount])
@@ -727,7 +742,6 @@ export class CityRenderer {
         }
       }),
     )
-    this.finish = new Finish(uni, Math.min(small ? 2 : 4, renderer.capabilities.maxSamples))
     this.ready = Promise.all(promises).then(() => this.captureDistrict())
   }
   captureDistrict() {
@@ -839,10 +853,9 @@ export class CityRenderer {
   }
   resize() {
     this.camera.aspect = innerWidth / innerHeight
-    this.renderer.setPixelRatio(
-      Math.min(devicePixelRatio, 2, Math.sqrt(4100000 / (innerWidth * innerHeight))),
-    )
-    this.renderer.setSize(innerWidth, innerHeight, false)
+    const pixels = this.mobile ? 650000 : 4100000
+    const ratio = Math.min(devicePixelRatio, this.mobile ? 1.5 : 2, Math.sqrt(pixels / (innerWidth * innerHeight)))
+    this.renderer.setDrawingBufferSize(innerWidth, innerHeight, ratio)
     this.camera.updateProjectionMatrix()
   }
   draw({ x, z, y, angle, pitch, d }) {
@@ -889,7 +902,8 @@ export class CityRenderer {
       const distance = Math.hypot(center.x - cx, center.z - cz, altitude - center.y) - radius
       geometry.setDrawRange(0, distance < 335 ? Infinity : coarse)
     }
-    this.relief.update(cx, cz, altitude)
+    if (this.mobile) this.mobile.update(x, z, d)
+    else this.relief.update(cx, cz, altitude)
     camera.position.set(cx, altitude, cz)
     camera.lookAt(x, y, z)
     camera.updateMatrixWorld()
