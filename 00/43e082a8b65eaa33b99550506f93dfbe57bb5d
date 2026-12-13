@@ -1,0 +1,68 @@
+src/touch.js
+  s_01565a6e946772::t_cebf0ff1f18a96 1,8-12,40-41,60
+tests/run.js
+  s_01565a6e946772::t_2d6b317f2acd8a 2
+tests/phone.js
+  s_01565a6e946772::t_3343d33c117621 53-57,80,83-84,97-101,109-146
+  s_01565a6e946772::t_f88369a4a61306 102-108,147-151
+src/navigation.js
+  s_01565a6e946772::t_9732a3c770c313 10,14-22,26,35,37-38
+  s_01565a6e946772::t_f6534c85730df4 50
+  s_5707f770e3da90::t_086d84c5b59874 1-9,11-13,23-25,27-34,36,39-49,51-75
+tests/navigation.js
+  s_5707f770e3da90::t_b935440cf02b80 1-21,23,25-29,31-71
+  s_01565a6e946772::t_8da70262faf405 22,24,30
+tests/explore.js
+  s_01565a6e946772::t_2d6b317f2acd8a 68-69,74,78-80
+  s_01565a6e946772::t_7afebc92877187 81
+src/main.js
+  s_01565a6e946772::t_692321ae0a1309 141,148-151,200-201,461,483-485,508-518,523,526,530-532,537-540,556,558-559,565,572-573,603-608,610-621
+  s_5707f770e3da90::t_15ef33b5a80bfd 1,145,177-181,415-416,418-422,425-426,437-442,455,460,462-466,468-479,481-482,490-492,494-505,519-522,524-525,527-529,533-536,541-548,550-552,555,557,560-564,566-571,574-588,593-598
+  s_8649ef590630df::t_d861014ad996cf 194,202,506,599,811
+README.md
+  s_01565a6e946772::t_2d6b317f2acd8a 33-35,46-47,50
+index.html
+  s_2f159cd5eeac95::t_f09c3ab2cb2bd7 24,75,195,198,201,204,210-211
+public/style.css
+  s_2f159cd5eeac95::t_1ddc9380de031f 49-50,53-54,57-58,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0043e082a8b65eaa33b99550506f93dfbe57bb5d",
+  "prompts": {},
+  "sessions": {
+    "s_01565a6e946772": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26fff-e61a-76f2-baec-ec4e3829bd8f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_2f159cd5eeac95": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26d3d-caa0-7c00-a25c-10a2175bf11f",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_5707f770e3da90": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26fff-e61a-76f2-baec-ec4e3829bd8f",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_8649ef590630df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
