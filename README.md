@@ -30,6 +30,10 @@ The development server uses `http://127.0.0.1:5173`. Use `PORT` to change the po
 
 On a phone, tap the viewpoint name or swipe up on it to show the thumbnails, tour controls and navigation arrows. Tap the name again or swipe down to collapse the panel. The magnifying glass opens the searchable gallery in either state.
 
+Drag one finger to orbit in 3D or move the map in 2D. Drag two fingers to pan and pinch to zoom. The side controls fade out during a gesture and return 1.5 seconds after you lift your fingers. Tap the map to bring them back immediately.
+
+Tap **…** for lighting, reset, touch instructions and fullscreen where available. The menu and gesture guide use French when the browser language is French and English otherwise. The flag opens the report tool directly.
+
 The hosted site streams nearby geometry from `mobile/` on touch devices. Keep this directory with the rest of the build. The first buildings appear before the skyline finishes loading. Moving to another neighbourhood can briefly show the aerial map while new buildings arrive. Desktop and standalone builds use the full city model.
 
 The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate tiles for large surfaces and close-up details. The [loader](src/mobile.js) retains at most 40 MiB of uncompressed tile geometry and fetches up to four tiles at once. Textures, GPU copies and temporary downloads use additional memory. The mobile renderer also reduces shadow resolution and omits multisampling, screen-space ambient occlusion, depth blur and additional reflection passes.
@@ -40,7 +44,7 @@ The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate 
 - Drag to orbit and tilt. Pan with right-drag, Shift-drag, two fingers or the arrow keys.
 - Zoom with the wheel, pinch, or + and −. Double-click to focus on a surface.
 - Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 260 views. The tour visits them in sequence.
-- Search the gallery with **/**, **Ctrl K** or **⌘ K**. On touch screens, open the grid and tap the search field. Try `sacre coeur`, `gare` or `vieux lille`. The search matches saved viewpoints by name, alias or neighborhood and works offline. Press **Enter** to open the first match or **Escape** to clear the search, then **Escape** again to close the gallery.
+- Search the gallery with **/**, **Ctrl K** or **⌘ K**. On touch screens, tap the magnifying glass and then the search field. Try `sacre coeur`, `gare` or `vieux lille`. The search matches saved viewpoints by name, alias or neighborhood and works offline. Press **Enter** to open the first match or **Escape** to clear the search, then **Escape** again to close the gallery.
 - The compass faces north. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
 - Use V to hide the interface for an unobstructed view. Escape restores it. H opens the controls. F toggles fullscreen where the browser supports it.
 

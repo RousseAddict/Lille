@@ -1,8 +1,10 @@
 import { reportControls } from './report.js'
 import { coordinates, readScene } from './reportData.js'
 import { streetNames } from './streetNames.js'
+import { compact, initGuide, french } from './touch.js'
 import {
   createElement,
+  Ellipsis,
   Flag,
   ChevronDown,
   CircleQuestionMark,
@@ -37,6 +39,7 @@ import { searchViewpoints } from './viewpointSearch.js'
 const $ = (id) => document.getElementById(id)
 const canvas = $('city')
 const icons = {
+  Ellipsis,
   Flag,
   ChevronDown,
   CircleHelp: CircleQuestionMark,
@@ -179,8 +182,9 @@ function frame(now) {
   $('needle').style.transform = 'rotate(' + pose.angle + 'rad)'
   const top = isOverhead()
   $('top').textContent = top ? '3D' : '2D'
-  $('top').title = top ? 'Perspective view (M)' : 'Overhead view (M)'
-  $('top').setAttribute('aria-label', top ? 'Perspective view' : 'Overhead view')
+  const viewLabel = top ? 'Perspective view' : 'Overhead view'
+  $('top').title = viewLabel + (compact.matches ? '' : ' (M)')
+  $('top').setAttribute('aria-label', viewLabel)
   $('in').disabled = pose.d < nearLimit + 0.001
   $('out').disabled = pose.d >= 2349.999
   if (flying || tour) requestDraw()
@@ -446,20 +450,40 @@ $('reset').onclick = () => go(active)
 $('home').onclick = () => go(0)
 
 const pointers = new Map()
+const mapControls = document.querySelector('aside')
+let restoreTimer
+let dragging = false
+function showMapControls() {
+  clearTimeout(restoreTimer)
+  mapControls.inert = false
+}
+window.addEventListener('blur', showMapControls)
+
 function gesture() {
   const [p, q] = pointers.values()
   return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, size: Math.hypot(q.x - p.x, q.y - p.y) }
 }
 canvas.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'touch') document.body.classList.remove('clear')
+  if (e.pointerType === 'touch') {
+    document.body.classList.remove('clear')
+    clearTimeout(restoreTimer)
+  } else showMapControls()
   canvas.setPointerCapture(e.pointerId)
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.button !== 0 || e.shiftKey })
+  const { clientX: x, clientY: y } = e
+  pointers.set(e.pointerId, { x, y, startX: x, startY: y, pan: e.button !== 0 || e.shiftKey })
   takeControl()
 })
 canvas.addEventListener('pointermove', (e) => {
   const p = pointers.get(e.pointerId)
   if (!p) return
   const before = pointers.size === 2 ? gesture() : null
+  if (
+    e.pointerType === 'touch' && !dragging &&
+    (before || Math.hypot(e.clientX - p.startX, e.clientY - p.startY) > 6)
+  ) {
+    dragging = true
+    mapControls.inert = true
+  }
   const dx = e.clientX - p.x,
     dy = e.clientY - p.y
   p.x = e.clientX
@@ -475,8 +499,14 @@ canvas.addEventListener('pointermove', (e) => {
   }
   requestDraw()
 })
-for (const event of ['lostpointercapture', 'pointerup', 'pointercancel'])
-  canvas.addEventListener(event, (e) => pointers.delete(e.pointerId))
+for (const event of ['lostpointercapture', 'pointerup', 'pointercancel']) {
+  canvas.addEventListener(event, (e) => {
+    if (!pointers.delete(e.pointerId) || pointers.size) return
+    if (dragging && event === 'pointerup') restoreTimer = setTimeout(showMapControls, 1500)
+    else showMapControls()
+    dragging = false
+  })
+}
 canvas.addEventListener('contextmenu', (e) => e.preventDefault())
 canvas.addEventListener(
   'wheel',
@@ -499,9 +529,9 @@ canvas.addEventListener('dblclick', (e) => {
 const suns = [Sunrise, Sun, Sunset, Moon]
 function chooseLight(i) {
   light = i
-  $('time').textContent = lights[i].label
+  $('time').textContent = lightName(i)
   $('sun').replaceChildren(icon(suns[i]))
-  $('light').setAttribute('aria-label', 'Lighting, ' + lights[i].label)
+  $('light').setAttribute('aria-label', (compact.matches && french ? 'Éclairage, ' : 'Lighting, ') + lightName(i))
   Array.from($('times').children).forEach((btn, j) => {
     btn.setAttribute('aria-pressed', String(i === j))
     btn.lastChild.style.visibility = i === j ? 'visible' : 'hidden'
@@ -511,30 +541,50 @@ function chooseLight(i) {
     requestDraw()
   }
 }
-function menu(open) {
+function lightingMenu(open) {
   $('times').hidden = !open
   $('light').setAttribute('aria-expanded', String(open))
 }
-lights.forEach(({ label }, i) => {
+function lightName(i) {
+  return compact.matches && french ? ['Matin', 'Plein jour', 'Heure dorée', 'Heure bleue'][i] : lights[i].label
+}
+function setOptions(open) {
+  lightingMenu(false)
+  $('more').setAttribute('aria-expanded', String(open))
+  $('options').hidden = compact.matches && !open
+}
+function closeOptions() {
+  setOptions(false)
+  if (compact.matches) $('more').focus()
+}
+$('more').onclick = () => setOptions($('options').hidden)
+$('resetOption').onclick = () => {
+  closeOptions()
+  go(active)
+}
+lights.forEach((_, i) => {
   const option = document.createElement('button')
-  option.append(icon(suns[i]), label, icon(Check))
+  const name = document.createElement('span')
+  option.append(icon(suns[i]), name, icon(Check))
   option.onclick = () => {
     chooseLight(i)
-    menu(false)
-    $('light').focus()
+    closeOptions()
+    if (!compact.matches) $('light').focus()
   }
   $('times').append(option)
 })
-$('light').onclick = () => menu($('times').hidden)
-document.addEventListener('pointerdown', (e) => {
-  if (!e.target.closest('.lighting')) menu(false)
-})
-document.addEventListener('focusin', (e) => {
-  if (!e.target.closest('.lighting')) menu(false)
-})
+$('light').onclick = () => lightingMenu($('times').hidden)
+for (const event of ['pointerdown', 'focusin']) {
+  document.addEventListener(event, (e) => {
+    if (!e.target.closest('#more, #options')) setOptions(false)
+    else if (!compact.matches && !e.target.closest('.lighting')) lightingMenu(false)
+  })
+}
 $('help').onclick = $('credit').onclick = () => {
   stopTour()
+  if (!$('options').hidden) closeOptions()
   $('guide').showModal()
+  $('guide').scrollTop = 0
 }
 $('close').onclick = () => $('guide').close()
 for (const dialog of [$('guide'), gallery])
@@ -545,6 +595,7 @@ for (const dialog of [$('guide'), gallery])
   }
 $('expand').hidden = !document.fullscreenEnabled
 $('expand').onclick = async () => {
+  closeOptions()
   try {
     if (document.fullscreenElement) await document.exitFullscreen()
     else await document.documentElement.requestFullscreen()
@@ -552,15 +603,40 @@ $('expand').onclick = async () => {
     $('expand').hidden = true
   }
 }
-document.addEventListener('fullscreenchange', () => {
-  const fullscreen = !!document.fullscreenElement
-  $('expand').replaceChildren(icon(fullscreen ? Minimize : Maximize))
-  $('expand').setAttribute('aria-label', fullscreen ? 'Exit fullscreen' : 'Fullscreen')
-  $('expand').title = fullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'
-})
+function updateFullscreen() {
+  const full = !!document.fullscreenElement
+  const label = compact.matches && french
+    ? (full ? 'Quitter le plein écran' : 'Plein écran')
+    : (full ? 'Exit fullscreen' : 'Fullscreen')
+  $('expand').querySelector('svg').replaceWith(icon(full ? Minimize : Maximize))
+  $('expand').querySelector('span').textContent = label
+  $('expand').setAttribute('aria-label', label)
+  $('expand').title = label + (compact.matches ? '' : ' (F)')
+}
+document.addEventListener('fullscreenchange', updateFullscreen)
+
+const updateGuide = initGuide()
+function updateControls() {
+  document.body.classList.toggle('compact', compact.matches)
+  setOptions(false)
+  showMapControls()
+  updateGuide()
+  Array.from($('times').children).forEach((option, i) => {
+    option.querySelector('span').textContent = lightName(i)
+  })
+  updateFullscreen()
+  chooseLight(light)
+}
+compact.addEventListener('change', updateControls)
 document.addEventListener('keydown', (e) => {
+  showMapControls()
   if (e.isComposing || e.altKey || $('guide').open || $('reportDialog').open) return
   const key = e.key.toLowerCase()
+  if (key === 'escape' && compact.matches && !$('options').hidden) {
+    e.preventDefault()
+    closeOptions()
+    return
+  }
   const modified = e.metaKey || e.ctrlKey
   const searchShortcut = modified ? key === 'k' && !e.shiftKey : key === '/' && e.target !== query
   if (searchShortcut) {
@@ -586,7 +662,7 @@ document.addEventListener('keydown', (e) => {
     '-': () => zoom(1.25),
     escape: () => {
       reports.dismiss()
-      menu(false)
+      lightingMenu(false)
       stopTour()
     },
     arrowright: () => pan(-60, 0),
@@ -620,7 +696,7 @@ function openScene() {
 }
 window.addEventListener('hashchange', openScene)
 select(active)
-chooseLight(light)
+updateControls()
 if (location.hash.startsWith('#report=')) openScene()
 try {
   city = new CityRenderer(canvas, { mobile, asset, pose, requestDraw })
@@ -638,6 +714,8 @@ try {
     e.preventDefault()
     stopTour()
     pointers.clear()
+    dragging = false
+    showMapControls()
     $('report').disabled = true
     ready = false
     city.releaseContext()
@@ -658,5 +736,5 @@ try {
   $('progress').classList.add('error')
   $('progress').textContent =
     '3D could not start. Reload in a browser with WebGL 2 and hardware acceleration enabled.'
-  document.querySelectorAll('button:not(#help,#credit,#close)').forEach((el) => (el.disabled = true))
+  document.querySelectorAll('button:not(#help,#more,#credit,#close)').forEach((el) => (el.disabled = true))
 }

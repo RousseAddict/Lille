@@ -51,23 +51,24 @@
             aria-keyshortcuts="P" aria-pressed="false" disabled>
             <i data-icon="Flag"></i><span>Report</span>
           </button>
-          <div class="lighting">
-            <button class="glass" id="light" aria-expanded="false" aria-controls="times">
-              <span id="sun"></span><span id="time"></span><i data-icon="ChevronDown"></i>
+          <button class="glass round" id="more" aria-label="More options" aria-expanded="false" aria-controls="options">
+            <i data-icon="Ellipsis"></i>
+          </button>
+          <div id="options">
+            <div class="lighting">
+              <button class="glass" id="light" aria-expanded="false" aria-controls="times">
+                <span id="sun"></span><span id="time"></span><i data-icon="ChevronDown"></i>
+              </button>
+              <div class="glass" id="times" aria-label="Lighting" hidden></div>
+            </div>
+            <button id="resetOption"><i data-icon="RotateCcw"></i><span>Reset view</span></button>
+            <button class="glass round" id="help" aria-label="Controls and credits" title="Controls and credits (H)">
+              <i data-icon="CircleHelp"></i><span>Touch controls</span>
             </button>
-            <div class="glass" id="times" aria-label="Lighting" hidden></div>
+            <button class="glass round" id="expand" title="Fullscreen (F)" aria-label="Fullscreen">
+              <i data-icon="Maximize"></i><span>Fullscreen</span>
+            </button>
           </div>
-          <button
-            class="glass round"
-            id="help"
-            aria-label="Controls and credits"
-            title="Controls and credits (H)"
-          >
-            <i data-icon="CircleHelp"></i>
-          </button>
-          <button class="glass round" id="expand" title="Fullscreen (F)" aria-label="Fullscreen">
-            <i data-icon="Maximize"></i>
-          </button>
         </div>
       </header>
       <aside aria-label="Map controls">
@@ -184,45 +185,52 @@
       <textarea id="reportText" readonly hidden aria-label="Report text"></textarea>
     </dialog>
     <dialog id="guide" class="glass" aria-labelledby="guide-title">
-      <button class="round" id="close" aria-label="Close"><i data-icon="X"></i></button>
-      <h2 id="guide-title">Explore Lille</h2>
-      <div class="row">
-        <i data-icon="Orbit"></i><strong>Orbit &amp; tilt</strong><span>Drag · Q or E to rotate</span>
+      <div class="guideHeader">
+        <button class="round" id="close" aria-label="Close"><i data-icon="X"></i></button>
+        <h2 id="guide-title">Explore Lille</h2>
       </div>
-      <div class="row">
-        <i data-icon="Move"></i><strong>Pan</strong><span>Right-drag · Two fingers · Arrow keys</span>
+      <div id="touchGuide" hidden></div>
+      <div id="desktopGuide">
+        <div class="row">
+          <i data-icon="Orbit"></i><strong>Orbit &amp; tilt</strong><span>Drag · Q or E to rotate</span>
+        </div>
+        <div class="row">
+          <i data-icon="Move"></i><strong>Pan</strong><span>Right-drag · Two fingers · Arrow keys</span>
+        </div>
+        <div class="row">
+          <i data-icon="ZoomIn"></i><strong>Zoom</strong><span>Scroll · Pinch · + or −</span>
+        </div>
+        <div class="row">
+          <i data-icon="Scan"></i><strong>Focus</strong><span>Double-click a location</span>
+        </div>
+        <div class="row">
+          <i data-icon="RotateCcw"></i><strong>Reset</strong><span>R for this view · Home for Grand’Place</span>
+        </div>
+        <p>
+          Press L or select the map pin to show street names. Press G to browse viewpoints or / to search.
+          Ctrl K or ⌘ K also opens search. Press Enter to open the first match and Escape to clear the search.
+          Select the flag or press P to report a problem at a point on the map.
+          Drag the scene at any time to take control. Press V to hide or show the controls.
+        </p>
       </div>
-      <div class="row">
-        <i data-icon="ZoomIn"></i><strong>Zoom</strong><span>Scroll · Pinch · + or −</span>
-      </div>
-      <div class="row">
-        <i data-icon="Scan"></i><strong>Focus</strong><span>Double-click a location</span>
-      </div>
-      <div class="row">
-        <i data-icon="RotateCcw"></i><strong>Reset</strong><span>R for this view · Home for Grand’Place</span>
-      </div>
-      <p>
-        Press L or select the map pin to show street names. Press G to browse viewpoints or / to search.
-        Ctrl K or ⌘ K also opens search. Press Enter to open the first match and Escape to clear the search.
-        Select the flag or press P to report a problem at a point on the map.
-        Drag the scene at any time to take control. Press V to hide or show the controls.
-      </p>
-      <h3>About the model</h3>
-      <p>
+      <h3 data-fr="À propos du modèle">About the model</h3>
+      <p data-fr="Cette reconstitution couvre le centre de Lille, une partie d’Esquermes et le sud de Wazemmes. Les emprises des bâtiments, leurs hauteurs et les images aériennes proviennent de l’IGN. Les toits, façades, monuments, arbres et détails des rues sont approximatifs. L’éclairage est simulé.">
         This reconstruction covers central Lille, with extensions into Esquermes and south of Wazemmes.
         Building footprints, heights and aerial imagery come from IGN. Roof shapes, façades, landmarks, trees
         and street details are approximations. Lighting is simulated.
       </p>
       <p class="source">
-        © IGN · <a href="https://geoservices.ign.fr/bdtopo" target="_blank" rel="noopener">BD TOPO®</a> and
-        <a href="https://geoservices.ign.fr/bdortho" target="_blank" rel="noopener">BD ORTHO®</a>, accessed
-        December 2026 under the
+        © IGN · <a href="https://geoservices.ign.fr/bdtopo" target="_blank" rel="noopener">BD TOPO®</a>
+        <span data-fr="et">and</span>
+        <a href="https://geoservices.ign.fr/bdortho" target="_blank" rel="noopener">BD ORTHO®</a>,
+        <span data-fr="consultées en décembre 2026 sous la">accessed December 2026 under the</span>
         <a
           href="https://github.com/etalab/licence-ouverte/blob/master/open-licence.md"
           target="_blank"
           rel="noopener"
+          data-fr="Licence Ouverte 2.0"
           >Open Licence 2.0</a
-        >. Rendered with Three.js.
+        >. <span data-fr="Rendu avec Three.js.">Rendered with Three.js.</span>
       </p>
     </dialog>
     <dialog class="glass" id="gallery" aria-labelledby="galleryTitle">

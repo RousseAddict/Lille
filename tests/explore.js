@@ -82,13 +82,18 @@ export async function explore(page, base, standalone = false) {
   await page.keyboard.press('r')
   await page.waitForTimeout(160)
   assert(initial === (await coords()), 'reset')
+  const compact = await page.locator('#more').isVisible()
   for (const label of ['Morning', 'Daylight', 'Blue hour', 'Golden hour']) {
+    if (compact) await click('more')
     await click('light')
     await page.locator('#times').getByRole('button', { name: label }).click()
     assert((await page.locator('#time').textContent()) === label, 'lighting ' + label)
   }
+  if (compact) await click('more')
   await click('help')
   assert(await page.locator('#guide').isVisible(), 'help')
+  assert((await page.locator('#touchGuide').isVisible()) === compact, 'touch help on compact screens')
+  assert((await page.locator('#desktopGuide').isVisible()) !== compact, 'desktop help on large screens')
   await page.keyboard.press('Escape')
   await click('tour')
   await page.waitForTimeout(180)

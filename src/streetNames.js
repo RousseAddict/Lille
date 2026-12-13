@@ -111,7 +111,7 @@ export function streetNames(layer, button, redraw) {
     for (const pin of nodes) pin.hidden = true
     layer.hidden = !on
     button.setAttribute('aria-pressed', String(on))
-    button.title = (on ? 'Hide' : 'Show') + ' street names (L)'
+    button.title = (on ? 'Hide' : 'Show') + ' street names' + (document.body.classList.contains('compact') ? '' : ' (L)')
   }
   try {
     set(localStorage.getItem('lille.names') === 'on')

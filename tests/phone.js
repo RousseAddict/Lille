@@ -3,7 +3,7 @@ import { devices } from 'playwright'
 import { serveSite } from './explore.js'
 
 export async function checkPhone(browser) {
-  const page = await browser.newPage({ ...devices['iPhone 13'], reducedMotion: 'reduce' })
+  const page = await browser.newPage({ ...devices['iPhone 13'], locale: 'fr-CA', reducedMotion: 'reduce' })
   const errors = []
   const requests = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -24,6 +24,29 @@ export async function checkPhone(browser) {
     assert(requests.includes('/Lille/mobile/tiles.json'))
     assert(requests.some((path) => path.endsWith('.bin')))
     assert(!requests.some((path) => path.includes('/assets/') || path.endsWith('/worker.js')))
+
+    const more = page.locator('#more')
+    const tools = page.locator('#options')
+    const controls = page.locator('aside')
+    assert(await more.isVisible() && await tools.isHidden() && await page.locator('#report').isVisible())
+    await more.tap()
+    await page.locator('#light').tap()
+    await page.locator('#times button').first().tap()
+    assert.equal(await page.locator('#time').textContent(), 'Matin')
+    assert(await tools.isHidden())
+    await more.tap()
+    await page.locator('#light').tap()
+    await page.locator('#help').tap()
+    assert(await page.locator('#touchGuide').isVisible())
+    assert.match(await page.locator('#guide').innerText(), /deux doigts/)
+    assert.doesNotMatch(await page.locator('#guide').innerText(), /Press |Ctrl|click|Right-drag|Arrow keys/)
+    await page.locator('#guide').evaluate((el) => (el.scrollTop = el.scrollHeight))
+    assert((await page.locator('#close').boundingBox()).y > 0, 'close stays reachable after scrolling')
+    await page.locator('#close').tap()
+    assert(await tools.isHidden())
+    await more.tap()
+    await page.touchscreen.tap(110, 425)
+    assert(await tools.isHidden() && await controls.isVisible())
 
     const angle = () => page.locator('#needle').evaluate((el) => el.style.transform)
     const initial = await angle()
@@ -49,11 +72,25 @@ export async function checkPhone(browser) {
     assert.equal(await angle(), initial, 'swiping the title does not rotate the map')
     await touch('touchStart', [{ x: 150, y: 300 }])
     for (let x = 160; x <= 230; x += 10) await touch('touchMove', [{ x, y: 310 }])
+    assert(await controls.isHidden(), 'one-finger orbit hides side controls')
+    assert(await page.locator('#allPlaces').isVisible() && await more.isVisible())
     await touch('touchEnd', [])
     await page.waitForFunction(
       (start) => document.getElementById('needle').style.transform !== start,
       initial,
     )
+    await page.touchscreen.tap(150, 300)
+    assert(await controls.isVisible(), 'tap brings controls back')
+    await touch('touchStart', [{ id: 1, x: 90, y: 320 }, { id: 2, x: 210, y: 320 }])
+    await touch('touchMove', [{ id: 1, x: 60, y: 350 }, { id: 2, x: 270, y: 350 }])
+    assert(await controls.isHidden(), 'pinch hides side controls')
+    await touch('touchEnd', [])
+    assert(await controls.isHidden(), 'controls stay hidden briefly after the gesture')
+    await controls.waitFor({ state: 'visible', timeout: 4000 })
+    await touch('touchStart', [{ x: 100, y: 310 }])
+    await touch('touchMove', [{ x: 130, y: 330 }])
+    await touch('touchCancel', [])
+    assert(await controls.isVisible(), 'cancelled gesture restores controls')
     await page.locator('#allPlaces').tap()
     const search = page.getByRole('searchbox')
     assert(await search.evaluate((el) => document.activeElement !== el), 'browse without the keyboard')
@@ -95,6 +132,9 @@ export async function checkPhone(browser) {
       () => document.getElementById('city').width > document.getElementById('city').height,
     )
     await page.waitForLoadState('networkidle')
+    await more.tap()
+    await page.locator('#resetOption').tap()
+    assert(await tools.isHidden(), 'landscape reset closes the menu')
     await toggle.tap()
     await page.locator('#places button[title="Boulevard Carnot · rue de la Clef"]').tap()
     const title = await page.locator('h1').boundingBox()
