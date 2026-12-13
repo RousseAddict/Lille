@@ -1,0 +1,64 @@
+src/render.js
+  s_82ba2eb54c50cb::t_714ea3e3f796e6 582-585
+tests/search.js
+  s_82ba2eb54c50cb::t_714ea3e3f796e6 34-36
+src/extension.js
+  s_82ba2eb54c50cb::t_900b2b62dc9b04 1-2,5-7
+  s_8649ef590630df::t_ef8d5e8708a389 8-9
+src/congressQuarter.js
+  s_82ba2eb54c50cb::t_83fb2957a925e6 1-6,8-19,35-74,76-119
+  s_82ba2eb54c50cb::t_714ea3e3f796e6 7,20-34,75
+  s_8649ef590630df::t_4b139e614f95f3 120-167
+tests/explore.js
+  s_82ba2eb54c50cb::t_851593ebb93be5 37,348-351
+src/palaisFront.js
+  s_82ba2eb54c50cb::t_900b2b62dc9b04 9,11,13,15,17-18,23-25,38,41,47
+src/congressPlots.js
+  s_8649ef590630df::t_9339a9671f6a99 1-56
+src/viewpointSearch.js
+  s_82ba2eb54c50cb::t_714ea3e3f796e6 22-25,49
+README.md
+  s_82ba2eb54c50cb::t_339af9b73e0594 46,198-200,247,290
+src/districts.js
+  s_82ba2eb54c50cb::t_900b2b62dc9b04 8-9,57-59
+src/signs.js
+  s_82ba2eb54c50cb::t_900b2b62dc9b04 17-19
+tests/meshes.js
+  s_82ba2eb54c50cb::t_900b2b62dc9b04 20,275-286
+src/pavilions.js
+  s_8649ef590630df::t_1de702b511d253 1-113
+  s_8649ef590630df::t_b57d9187b5ce27 114-149
+src/citeAdministrative.js
+  s_82ba2eb54c50cb::t_900b2b62dc9b04 105
+  s_82ba2eb54c50cb::t_714ea3e3f796e6 99
+  s_8649ef590630df::t_7a4d176edbbc8a 1-98,100-104,106-130
+  s_8649ef590630df::t_6fb7deb79121e5 131-207
+src/places.js
+  s_82ba2eb54c50cb::t_7fa86717f25939 1748-1783
+src/oldBlocks.js
+  s_8649ef590630df::t_bc526f7d9ea65f 4472,4487-4497,4506,6212,6359,6437,6458
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8d803ff63e11c5fb0f39b43f5f39b4ef9bd35d0d",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_8649ef590630df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
