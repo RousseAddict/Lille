@@ -25,9 +25,11 @@ import {
   Sunset,
   Moon,
   Check,
+  Search,
 } from 'lucide'
 import { CityRenderer, lights } from './render.js'
 import { places } from './places.js'
+import { searchViewpoints } from './viewpointSearch.js'
 
 const $ = (id) => document.getElementById(id)
 const canvas = $('city')
@@ -49,6 +51,7 @@ const icons = {
   Move,
   ZoomIn,
   Scan,
+  Search,
 }
 const icon = (definition) => createElement(definition, { 'aria-hidden': 'true' })
 const mobile = !globalThis.localFiles && (
@@ -188,6 +191,8 @@ const cards = places.map((place, i) => {
   return button
 })
 const gallery = $('gallery')
+const query = $('viewQuery')
+const locations = $('locations')
 const tiles = places.map((place, index) => {
   const view = document.createElement('button')
   const photo = cards[index].querySelector('img').cloneNode()
@@ -196,15 +201,62 @@ const tiles = places.map((place, index) => {
     gallery.close()
     go(index)
   }
-  $('locations').append(view)
   return view
 })
-$('allPlaces').onclick = () => {
-  stopTour()
-  gallery.showModal()
-  tiles[active].focus()
-  tiles[active].scrollIntoView({ block: 'nearest' })
+
+function filterGallery() {
+  const searching = !!query.value.trim()
+  const results = searching ? searchViewpoints(query.value).map((i) => tiles[i]) : tiles
+  const count = results.length
+  locations.replaceChildren(...results)
+  locations.scrollTop = 0
+  $('clearQuery').hidden = !query.value
+  $('enterHint').hidden = !searching || !count
+  const unit = searching ? 'result' : 'viewpoint'
+  $('resultCount').textContent = count ? count + ' ' + unit + (count === 1 ? '' : 's') : 'No viewpoints found'
+  $('noResults').hidden = count > 0
 }
+
+// The on-screen keyboard can cover part of the layout viewport.
+function fitGallery() {
+  if (gallery.open && window.visualViewport)
+    gallery.style.setProperty('--visible-height', window.visualViewport.height + 'px')
+}
+window.visualViewport?.addEventListener('resize', fitGallery)
+
+function openGallery(search = false) {
+  if (!gallery.open) {
+    stopTour()
+    query.value = ''
+    filterGallery()
+    gallery.showModal()
+    fitGallery()
+  }
+  if (search) {
+    query.focus()
+    query.select()
+  } else {
+    tiles[active].focus()
+    tiles[active].scrollIntoView({ block: 'nearest' })
+  }
+}
+$('allPlaces').onclick = () => openGallery()
+query.oninput = filterGallery
+$('clearQuery').onclick = () => {
+  query.value = ''
+  filterGallery()
+  query.focus()
+}
+gallery.addEventListener('keydown', (e) => {
+  if (e.isComposing) return
+  if (e.key === 'Escape' && query.value) {
+    e.preventDefault()
+    $('clearQuery').click()
+  } else if (e.key === 'Enter' && e.target === query && query.value.trim()) {
+    e.preventDefault()
+    locations.firstElementChild?.click()
+  }
+})
 $('dismiss').onclick = () => gallery.close()
 function fadeEdges() {
   const nav = $('places')
@@ -459,8 +511,16 @@ document.addEventListener('fullscreenchange', () => {
   $('expand').title = fullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'
 })
 document.addEventListener('keydown', (e) => {
-  if (e.altKey || e.metaKey || e.ctrlKey || $('guide').open || gallery.open) return
+  if (e.isComposing || e.altKey || $('guide').open) return
   const key = e.key.toLowerCase()
+  const modified = e.metaKey || e.ctrlKey
+  const searchShortcut = modified ? key === 'k' && !e.shiftKey : key === '/' && e.target !== query
+  if (searchShortcut) {
+    e.preventDefault()
+    openGallery(true)
+    return
+  }
+  if (modified || gallery.open || e.defaultPrevented) return
   if (key === 'escape') document.body.classList.remove('clear')
   const action = {
     v: () => document.body.classList.toggle('clear'),

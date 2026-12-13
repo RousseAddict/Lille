@@ -36,6 +36,17 @@ export async function checkPhone(browser) {
       (start) => document.getElementById('needle').style.transform !== start,
       initial,
     )
+    await page.locator('#allPlaces').tap()
+    const search = page.getByRole('searchbox')
+    assert(await search.evaluate((el) => document.activeElement !== el), 'browse without the keyboard')
+    await search.tap()
+    await search.fill('vieux lille')
+    const field = await search.boundingBox()
+    const result = page.locator('#locations').getByRole('button', { name: 'Porte de Gand' })
+    await result.scrollIntoViewIfNeeded()
+    assert.deepEqual(await search.boundingBox(), field, 'search stays above scrolling results')
+    await result.tap()
+    assert.equal(await page.locator('h1').textContent(), 'Porte de Gand')
     const original = await page.evaluateHandle(() => document)
     await canvas.evaluate((el) => {
       const ext = el.getContext('webgl2').getExtension('WEBGL_lose_context')

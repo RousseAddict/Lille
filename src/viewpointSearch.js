@@ -1,0 +1,101 @@
+import { places } from './places.js'
+
+// Use the same stable IDs as the shared links, independent of the tour order.
+const groups = {
+  'Grand’Place': 'grand bourse deesse voix furet alcide',
+  'Place du Général de Gaulle': 'grand',
+  'Place du Théâtre': 'opera parvis bourse carlton dome',
+  'Gares de Lille trains stations SNCF': 'flandres europe turin',
+  'Gare Saint-Sauveur St-So': 'stso bistrot cours',
+  'Hôtel de Ville mairie beffroi': 'mairie salengro',
+  'Cathédrale cathedral': 'treille jardins',
+  'Musée museum': 'musee mhn comtesse',
+  'La Catho université catholique': 'catho honneur joseph campus',
+  'Marché market place de la Nouvelle Aventure': 'halles wazmarche',
+  'Porte des Postes place Barthélemy-Dorez': 'dorez portedp',
+  'Rue des Canonniers': 'canonniers carnot avenue',
+  'Quai du Wault': 'wault bassin minimes arrierequai daubenton',
+  'Vue aérienne ensemble overview': 'panorama',
+  'Centre': `
+    grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse alcide
+    nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
+    mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
+    lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
+    buisses liberte libertest lebassud stso bistrot cours massena puebla ratisbonne foch dutilleul
+    neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire
+  `,
+  'Vieux-Lille old town': `
+    vieux treille jardins oignons monnaie comtesse angleterre gand bettignies chaussee esquermoise
+    meert royale wault bassin minimes facade deule napoleon champ catherine basse rousseau doudin
+    royalenord standre princesse ruesaintandre voltaire concert sucres pontneuf peuple justice
+    gilles tours portegand ruedebris arrierequai
+  `,
+  'Euralille': `
+    euralille westfield europe turin eurensemble tripostal brandt barriere pontflandres dondaines
+    cic avenue retour souham mama swam
+  `,
+  'Vauban': `
+    vauban catho honneur joseph campus nationaleouest jonction leclerc sacre portails rameau
+    rotonde avila birdwood
+  `,
+  'Esquermes': `
+    bigo cormontaigne isly islynord tacq desmoulins bonte bonte29 maisons bonteouest moselle
+    basseerue oriels musset delavigne bdmoselle market
+  `,
+  'Wazemmes': `
+    gambetta halles wazmarche wazeglise sarrazins folie quartierwaz meuniers artois guesde postes
+    montebello mmonte lycee
+  `,
+  'Moulins': 'bdstrasbourg febvrier portearras arras douai moulins portedouai victor wazrue versparc',
+  'Citadelle': 'porteroyale parade chapelle arcades citadelle',
+  'Port de Lille': 'port terminal portique darse dunkerque quaiport portfluvial',
+  'Fives': 'fives caulier notredamefives prieure mairiefives placefives legrand lannoy longpot',
+  'Fives Cail': 'fivescail passagecail verriere chaud',
+}
+
+function normalize(text) {
+  return text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replaceAll('œ', 'oe')
+    .replaceAll('æ', 'ae')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+}
+
+// Index both “Grand Place” and “GrandPlace” without changing the displayed spelling.
+function variants(text) {
+  return normalize(text + ' ' + text.replace(/[’'‑-]/g, ''))
+}
+
+const keywords = new Map()
+for (const [group, files] of Object.entries(groups)) {
+  const terms = variants(group)
+  for (const file of files.trim().split(/\s+/)) keywords.set(file, (keywords.get(file) ?? '') + ' ' + terms)
+}
+
+const index = places.map(({ title, label, file }, id) => {
+  const names = variants(title + ' ' + label)
+  const text = names + (keywords.get(file) ?? '')
+  return { id, title: normalize(title), label: normalize(label), names, text }
+})
+
+export function searchViewpoints(query) {
+  const phrase = normalize(query)
+  if (!phrase) return query.trim() ? [] : index.map((view) => view.id)
+  const terms = phrase.split(' ')
+  const matches = (text) => terms.every((term) => text.includes(term))
+  const results = []
+  for (const view of index) {
+    if (!matches(view.text)) continue
+    let rank = 5
+    if (view.title === phrase) rank = 0
+    else if (view.label === phrase) rank = 1
+    else if (view.title.startsWith(phrase + ' ')) rank = 2
+    else if (view.title.startsWith(phrase)) rank = 3
+    else if (matches(view.names)) rank = 4
+    results.push({ id: view.id, rank })
+  }
+  return results.sort((a, b) => a.rank - b.rank).map((view) => view.id)
+}

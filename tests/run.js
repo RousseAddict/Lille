@@ -1,4 +1,5 @@
 import './meshes.js'
+import './search.js'
 import { checkPhone } from './phone.js'
 import { chromium } from 'playwright'
 import { explore } from './explore.js'

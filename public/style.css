@@ -806,12 +806,89 @@ a {
 #gallery[open] {
   display: flex;
   flex-direction: column;
+  margin: 6dvh auto auto;
+  max-height: min(88dvh, calc(var(--visible-height, 100dvh) - 8dvh));
   overflow: hidden;
+}
+#galleryTitle {
+  margin: 0 48px 18px 3px;
 }
 #dismiss {
   position: absolute;
   top: 19px;
   right: 18px;
+}
+.viewSearch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin: 0 3px;
+  padding-left: 14px;
+  border: 1px solid #ffffff38;
+  background: #ffffff0d;
+  border-radius: 13px;
+}
+.viewSearch:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px #ffd19024;
+}
+.viewSearch > svg {
+  width: 19px;
+  height: 19px;
+  color: var(--gold);
+  flex: none;
+}
+#viewQuery {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  caret-color: var(--gold);
+}
+#viewQuery::placeholder {
+  color: #c4c2c0;
+}
+#viewQuery::-webkit-search-cancel-button {
+  display: none;
+}
+.viewSearch kbd {
+  margin-right: 12px;
+  padding: 2px 7px;
+  border: 1px solid #ffffff38;
+  border-radius: 5px;
+  color: #d8d6d2;
+}
+.viewSearch:focus-within kbd,
+#viewQuery:not(:placeholder-shown) ~ kbd {
+  display: none;
+}
+#clearQuery {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+#clearQuery:hover {
+  background: #ffffff14;
+}
+.resultInfo {
+  margin: 14px 4px 9px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #c4c2c0;
+}
+#resultCount {
+  color: var(--gold);
+}
+#noResults {
+  margin: 0 4px;
 }
 #locations {
   overflow-y: auto;
@@ -821,10 +898,14 @@ a {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
+#locations:empty {
+  display: none;
+}
 #locations button {
   display: flex;
   justify-content: flex-start;
   text-align: left;
+  overflow-wrap: anywhere;
   gap: 9px;
   font-size: 13px;
   font-weight: 550;
@@ -837,11 +918,17 @@ a {
 #locations button:hover {
   background: #ffffff20;
 }
+#locations button:focus-visible,
+#clearQuery:focus-visible {
+  outline-offset: -2px;
+}
 #locations button[aria-current='true'] {
   color: var(--gold);
   border-color: var(--gold);
 }
 #locations img {
+  flex: none;
+  background: #ffffff0d;
   border-radius: 6px;
   width: 57px;
   aspect-ratio: 1.08;
@@ -852,12 +939,19 @@ a {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (pointer: coarse), (max-width: 694px) {
+  .viewSearch kbd,
+  #enterHint {
+    display: none;
+  }
+}
 @media (max-width: 694px) {
   #locations {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
   #locations button {
+    min-height: 49px;
     font-size: 12px;
     gap: 7px;
   }
@@ -869,11 +963,39 @@ a {
   }
   #galleryTitle {
     font-size: 27px;
-    margin: 5px 0 21px;
+    margin: 5px 40px 16px 3px;
+  }
+  .viewSearch {
+    gap: 7px;
+    padding-left: 10px;
+  }
+  #viewQuery::placeholder {
+    font-size: 14px;
   }
   #dismiss {
     top: 13px;
     right: 12px;
+  }
+}
+@media (max-width: 370px) {
+  #locations {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 500px) {
+  #gallery {
+    padding: 12px 16px;
+  }
+  #galleryTitle {
+    font-size: 25px;
+    margin-bottom: 10px;
+  }
+  #dismiss {
+    top: 8px;
+    right: 15px;
+  }
+  .resultInfo {
+    margin: 8px 4px 4px;
   }
 }
 @media (min-width: 721px) and (max-width: 940px) {

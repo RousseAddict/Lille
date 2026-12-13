@@ -38,6 +38,7 @@ The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate 
 - Drag to orbit and tilt. Pan with right-drag, Shift-drag, two fingers or the arrow keys.
 - Zoom with the wheel, pinch, or + and −. Double-click to focus on a surface.
 - Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 210 views. The tour visits them in sequence.
+- Search the gallery with **/**, **Ctrl K** or **⌘ K**. On touch screens, open the grid and tap the search field. Try `sacre coeur`, `gare` or `vieux lille`. The search matches saved viewpoints by name, alias or neighborhood and works offline. Press **Enter** to open the first match or **Escape** to clear the search, then **Escape** again to close the gallery.
 - The compass faces north. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
 - Use V to hide the interface for an unobstructed view. Escape restores it. H opens the controls. F toggles fullscreen where the browser supports it.
 

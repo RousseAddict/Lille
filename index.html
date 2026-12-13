@@ -115,7 +115,8 @@
             id="allPlaces"
             class="glass round"
             aria-label="All viewpoints"
-            title="All viewpoints (G)"
+            title="All viewpoints (G) · Search (/)"
+            aria-keyshortcuts="G / Control+k Meta+k"
             aria-haspopup="dialog"
           >
             <i data-icon="LayoutGrid"></i>
@@ -154,7 +155,8 @@
         <i data-icon="RotateCcw"></i><strong>Reset</strong><span>R for this view · Home for Grand’Place</span>
       </div>
       <p>
-        Press L or select the map pin to show street names. Press G to browse all viewpoints or play the tour.
+        Press L or select the map pin to show street names. Press G to browse viewpoints or / to search.
+        Ctrl K or ⌘ K also opens search. Press Enter to open the first match and Escape to clear the search.
         Drag the scene at any time to take control. Press V to hide or show the controls.
       </p>
       <h3>About the model</h3>
@@ -178,7 +180,27 @@
     <dialog class="glass" id="gallery" aria-labelledby="galleryTitle">
       <button class="round" id="dismiss" aria-label="Close"><i data-icon="X"></i></button>
       <h2 id="galleryTitle">All viewpoints</h2>
+      <div class="viewSearch">
+        <i data-icon="Search"></i>
+        <input
+          id="viewQuery"
+          type="search"
+          aria-label="Search viewpoints"
+          aria-controls="locations"
+          placeholder="Find a place or neighborhood"
+          enterkeyhint="search"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd aria-hidden="true">/</kbd>
+        <button id="clearQuery" aria-label="Clear search" hidden><i data-icon="X"></i></button>
+      </div>
+      <div class="resultInfo">
+        <span id="resultCount" role="status"></span>
+        <span id="enterHint" hidden>Enter to open the first result</span>
+      </div>
       <div id="locations"></div>
+      <p id="noResults" hidden>Try a different name or neighborhood.</p>
     </dialog>
     <script type="module" src="./main.js"></script>
   </body>
