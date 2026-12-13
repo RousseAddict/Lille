@@ -1,0 +1,27 @@
+reports/worker.js
+  s_edc18fb3ec3909::t_0d42dcde519efa 5-8,13,71,74-79,81-85
+tests/reports.js
+  s_edc18fb3ec3909::t_9c09d142a6862f 63,71,80,127-154,157
+reports/README.md
+  s_edc18fb3ec3909::t_0d42dcde519efa 20
+src/report.js
+  s_edc18fb3ec3909::t_0d42dcde519efa 268-279
+tests/reportBrowser.js
+  s_edc18fb3ec3909::t_9c09d142a6862f 25-35,98-105,112,114,133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c85ff0c7365787e52d12196acc44a881a40fd4f3",
+  "prompts": {},
+  "sessions": {
+    "s_edc18fb3ec3909": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26d3d-caa0-7c00-a25c-10a2175bf11f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
