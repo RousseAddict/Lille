@@ -1,5 +1,6 @@
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  19708564, // La Voix du Nord, elevated link above Rue Saint-Nicolas
   // Palais Rameau et chapelle du lycée Thérèse-d’Avila
   34397017,
   34398414,

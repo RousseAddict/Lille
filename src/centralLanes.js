@@ -1,5 +1,6 @@
 import { axes } from './streetAxes.js'
-import { ROAD, SETTS } from './geometry.js'
+import { sash } from './stonework.js'
+import { Frame, ROAD, SETTS, ZINC } from './geometry.js'
 
 // Keep the shared coordinates of Rue Neuve, Place Saint-Nicolas and Rue de Béthune.
 // Further south Jean Sans Peur continues through the junction at Ratisbonne.
@@ -52,5 +53,30 @@ for (const [name, lines] of axes) {
       group: 'retail',
       radii: pedestrian ? [2.26, 5.81, SETTS] : [name === 'Rue du Molinel' ? 3.62 : 2.54, 6.75, ROAD],
     })
+  }
+}
+
+// BD TOPO gives 5.7 m of structure at a roof elevation 13 m above
+// grade. The orthophoto shows a single narrow span between the two blocks.
+export function passerelle(b) {
+  const f = new Frame(b, 90.38, 118.79, -0.666)
+  const w = 3.72,
+    d = 6.81,
+    h = 7.3
+  const metal = 0x4d5457
+  f.box(0, 0, h, w, d, 0.32, metal)
+  f.box(0, 0, h + 0.31, w - 0.18, d, 5.2, 0xbdbeb7)
+  f.box(0, 0, 12.5, w + 0.16, d, 0.5, 0x838b90, ZINC)
+  for (let i = -3; i <= 3; i++) f.box(i * 0.52, 0, 13, 0.044, d, 0.041, 0xaabcbd)
+  for (const s of [-1, 1]) {
+    const g = f.shift((s * w) / 2, 0, (-s * Math.PI) / 2)
+    for (const y of [7.67, 10.12]) {
+      sash(g, 0, 0.027, y + 0.24, 5.71, 1.91, 0x364955, 0xd7d5cc, 7, 2)
+      for (let i = -3; i <= 3; i++) g.box(i * 0.918, 0.063, y + 0.11, 0.092, 0.184, 2.21, metal)
+      g.box(0, 0.03, y - 0.05, d, 0.32, 0.19, metal)
+    }
+    g.box(0, 0.03, 12.35, d, 0.38, 0.23, metal)
+    for (const u of [-2.97, 2.97]) g.box(u, 0.015, 7.02, 0.45, 0.38, 5.66, 0xbcb5a8)
+    f.box(s * 1.38, 0, h - 0.055, 0.083, 5.39, 0.06, 0xffe6ab)
   }
 }

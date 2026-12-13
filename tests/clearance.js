@@ -86,6 +86,10 @@ export function verifyClearance() {
   const blocked = junctions.filter((j) => j.covered)
   const trees = roads.filter((l) => l.trunks)
   const covered = roads.filter((l) => l.hits)
+  assert(
+    !covered.some((l) => l.name === 'Rue Saint-Nicolas'),
+    'The elevated link must leave Rue Saint-Nicolas open',
+  )
   console.log('Clearance audit', {
     junctions: junctions.length,
     blocked: blocked.length,

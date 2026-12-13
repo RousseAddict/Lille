@@ -18,6 +18,7 @@ import { bonte } from './bonte.js'
 import { canonniers, nationaleWest, esquermes } from './streetsWest.js'
 import { rameau, avila } from './rameau.js'
 import { squares } from './squares.js'
+import { passerelle } from './centralLanes.js'
 import { market } from './moselle.js'
 import { souham } from './souham.js'
 import { cic } from './canonniers.js'
@@ -62,6 +63,7 @@ export function* districts(roads = []) {
     souham,
     market,
     squares,
+    passerelle,
     rameau,
     avila,
     canonniers,

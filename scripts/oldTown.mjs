@@ -57,6 +57,8 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
   }
   for (const { id, geometry, properties: p } of buildings.values())
     for (const poly of geometry.coordinates) {
+      // An overhead link has no party wall at pavement level.
+      if (id === 'batiment.19708564') continue
       const [lon, lat] = poly[0][0]
       if (lon < 3.027 || lon > 3.078 || lat < 50.614 || lat > 50.651) continue
       const t = simplify(poly[0]).map(({ x, y }) => [x / 10, y / 10])
