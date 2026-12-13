@@ -1,0 +1,61 @@
+package.json
+  s_82ba2eb54c50cb::t_51f53ed2998362 18-19
+tests/phone.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1-54
+README.md
+  s_82ba2eb54c50cb::t_51f53ed2998362 25-26,29-34
+tests/explore.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1-12,28
+src/buildings.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1-238
+src/render.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1,148-150,176,513,515,528,532,572,592-593,595,600,608,610,617,648,661,670,674,685,696,710-716,856-858,905-906
+src/mobile.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1-109
+src/worker.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1,3-6
+src/main.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 54-57,111,115-120,179,492,494-501,505,511-521
+.github/workflows/pages.yml
+  s_82ba2eb54c50cb::t_51f53ed2998362 29
+tests/mobile.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1-73
+src/finish.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 40,42,44,52,70,94
+build.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 1,18
+scripts/mobile.mjs
+  s_82ba2eb54c50cb::t_51f53ed2998362 1-122
+src/streetNames.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 34,36,59-61
+tests/run.js
+  s_82ba2eb54c50cb::t_51f53ed2998362 2,5,8
+package-lock.json
+  s_edc18fb3ec3909::t_096a4ddb7234cb 16-17,20-23,25,27-31,38-40,46,55-57,63,72-74,80,89-91,97,101-102,114,123-125,131,140-142,148,157-159,165,174-176,182,191-193,199,208-210,216,225-227,233,242-244,250,259-261,267,276-278,284,293-295,301,310-312,318,327-329,335,344-346,352,361-363,369,378-380,386,395-397,403,412-414,420,429-431,437,446-448,454,463-465,471,473-476,481,483-489,491,497,499-1029,1033-1034,1038-1039,1053,1057-1058,1066-1075,1077-1124,1129-1138
+src/signs.js
+  s_82ba2eb54c50cb::t_674034fb273dd6 155,157-158,160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "087399e47438a6a1ce7427b1e1a710b6ed0fe373",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_edc18fb3ec3909": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26d3d-caa0-7c00-a25c-10a2175bf11f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
