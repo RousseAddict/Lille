@@ -1,0 +1,48 @@
+public/style.css
+  s_01565a6e946772::t_c31c103cd06303 1198-1211,1213,1216-1223,1225-1229,1242
+  s_01565a6e946772::t_1aa572ebd3b6d9 1214-1215
+  s_01565a6e946772::t_aac514e058f5bf 757,761-768,1098-1197,1212,1224,1230-1241
+src/main.js
+  s_01565a6e946772::t_2fb092d7c3ba91 277-310
+  s_01565a6e946772::t_814a57a87303fa 311-312,318
+tests/phone.js
+  s_01565a6e946772::t_b3f40626491f30 32-49,68-76,98-103
+index.html
+  s_5707f770e3da90::t_8ea029afaf20bc 107-144
+README.md
+  s_8649ef590630df::t_1ab4cd64deba8b 31-32
+tests/explore.js
+  s_8649ef590630df::t_899d6ba76395f5 27-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "77987ee30ae90c61cf9b0d44dd258d55e0bc37eb",
+  "prompts": {},
+  "sessions": {
+    "s_01565a6e946772": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26fff-e61a-76f2-baec-ec4e3829bd8f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_5707f770e3da90": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26fff-e61a-76f2-baec-ec4e3829bd8f",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_8649ef590630df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
