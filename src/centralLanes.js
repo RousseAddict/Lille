@@ -34,18 +34,29 @@ const names = new Set([
   'Rue du Court Debout',
   'Rue du Palais Rihour',
   'Rue du Vert Bois',
-  'Rue des 2 Epees',
+  'Rue des Deux Épées',
+  'Rue de Pas',
+  'Rue du Nouveau Siècle',
+  'Rue des Poissonceaux',
+  'Place Pierre Mendès France',
+  'Rue Saint-Étienne',
+  'Rue Chambre des Comptes',
+  'Rue Thiers',
+  'Place Maurice Schumann',
+  'Rue des Bouchers',
+  'Cour du Mulet',
+  'Cour du Pourpoint d’Or',
 ])
 export const centralLanes = []
 for (const [name, lines] of axes) {
   if (!names.has(name)) continue
   const pedestrian =
-    /Neuve|Nicolas|Sec-Arembault|Tanneurs|Détournée|Parvis|Vieille Comedie|Rivierette|Fosses|Rihour/.test(
+    /Neuve|Nicolas|Sec-Arembault|Tanneurs|Détournée|Parvis|Vieille Comedie|Rivierette|Fosses|Rihour|Poissonceaux|Nouveau Siècle|Mendès|Cour du|Deux Épées/.test(
       name,
     )
   for (const [, ...xy] of lines) {
     const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
-    if (points.some(([x, z]) => x < -635 || x > 490 || z < -12 || z > 780)) continue
+    if (points.some(([x, z]) => x < -635 || x > 490 || z < -195 || z > 780)) continue
     if (name === 'Rue Pierre Mauroy' && points[0][1] > 390) continue
     centralLanes.push({
       name,

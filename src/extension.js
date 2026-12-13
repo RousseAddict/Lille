@@ -1,5 +1,11 @@
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  19616633, // Rue de Pas, corner pavilion
+  20261180, // Cité Marianne
+  12536391, // Saint-Antoine and the adjoining courtyard buildings
+  17604659,
+  11295509, // Novalille, Rue Alain de Lille
+  11295508,
   19708564, // La Voix du Nord, elevated link above Rue Saint-Nicolas
   // Palais Rameau et chapelle du lycée Thérèse-d’Avila
   34397017,

@@ -32,9 +32,16 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
     },
   ]
   const insideParkQuarter = (x, z) => x >= 60 && x < 705 && z >= 850 && z < 1542
-  const retailArea = (x, z) => x > -648 && x < 492 && z > -24 && z < 786
+  const retailArea = (x, z) =>
+    x > -648 && x < 492 && (z > -24 || (x < -68 && x > -440 && z > -194)) && z < 786
   const retailNames = new Set(centralLanes.map((s) => s.name))
-  const nearPort = (x, z) => x >= -2550 && x <= -1515 && z > 690 && z < 1860
+  const nearPort = (x, z) => x >= -2550 && x <= -1515 && z > 690 && z < 2190
+  // Detached blocks set back behind gardens need elevations on all sides.
+  const freeStanding = new Set([
+    34372146, 34372142, 34398263, 34398194, 34398192, 34398182, 34372139, 34376410, 34376382, 34373424,
+    20186831, 34373423, 34373420, 34373425, 34378837, 34366308, 34363982, 34363605, 34363602, 34363166,
+    19616278, 34367207, 34367210, 34367206, 11202958,
+  ])
   const nearBasin = (x, z) => x >= -894 && x <= -392 && z >= -228 && z <= 235
   const surroundings = []
   for (const [name, lines] of axes) {
@@ -141,6 +148,18 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
           dist = r
         }
       }
+      const detached = freeStanding.has(+id.slice(9))
+      if (detached && !street)
+        street = cx > 0 ? 'Place Déliot' : cz < 1500 ? 'Rue des Frères Vaillant' : 'Boulevard de Metz'
+      const stations = /^(Rue des Stations|Rue des Frères Vaillant|Rue de la Tranquillité|Rue d’Antin)$/.test(
+        street,
+      )
+      const metz =
+        cx >= -2450 &&
+        cx < -1020 &&
+        cz > 1670 &&
+        cz < 2180 &&
+        (cz > 1805 + 0.195 * (cx + 2100) || /Metz|Verhaeren|Beethoven|Tacq|Lamaze|Léon Blum/.test(street))
       const boulevard = street === 'Boulevard Carnot'
       const park = street in parkCorridors
       const centre = retailArea(cx, cz) && retailNames.has(street)
@@ -162,10 +181,14 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       const theatreArea = theatre.some((row) => row.name === street)
       if (
         !street ||
-        (dist > (boulevard ? 30 : park ? 19 : 16) && !/Place|Avenue|Terrasse|Square/.test(street))
+        (!detached &&
+          dist > (boulevard || metz || stations ? 30 : park ? 19 : 16) &&
+          !/Place|Avenue|Terrasse|Square/.test(street))
       )
         continue
       if (
+        !stations &&
+        !metz &&
         !centre &&
         !bassee &&
         !wault &&
@@ -179,22 +202,27 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       while (d < 11 && blocked(cx - nx * (d + 1), cz - nz * (d + 1))) d++
       if (!d) continue
       const key =
-        (centre
-          ? 'centre'
-          : bassee
-            ? 'bassee'
-            : wault
-              ? 'bassin'
-              : park
-                ? cz > 1520 || cx < 0
-                  ? 'southAxis'
-                  : 'park'
-                : southern
-                  ? wz
-                    ? 'waz'
-                    : 'moulins'
-                  : 'lot') +
-        (Math.floor((cx + (bassee ? 2550 : 1580)) / 160) * 32 + Math.floor((cz + 1450) / 160))
+        (stations
+          ? 'stations'
+          : metz
+            ? 'metz'
+            : centre
+              ? 'centre'
+              : bassee
+                ? 'bassee'
+                : wault
+                  ? 'bassin'
+                  : park
+                    ? cz > 1520 || cx < 0
+                      ? 'southAxis'
+                      : 'park'
+                    : southern
+                      ? wz
+                        ? 'waz'
+                        : 'moulins'
+                      : 'lot') +
+        (Math.floor((cx + (bassee || metz || stations ? 2550 : 1580)) / 160) * 32 +
+          Math.floor((cz + 1450) / 160))
       const shops =
         /Masséna|Faisan|Puebla|Meuniers|Littre|Racine|Marché|Artois|Fontenoy|Postes|Gambetta|Sarrazins|Guesde|Arras|Douai|Strasbourg/.test(
           street,

@@ -17,6 +17,7 @@ import {
 import { tile, lights } from './paving.js'
 import { print } from './downtown.js'
 import { fascia } from './signs.js'
+import { terrace, bench } from './promenades.js'
 import { travellers } from './street.js'
 
 const pi = Math.PI,
@@ -127,9 +128,23 @@ export function sebastopol(b) {
 }
 
 export function siecle(b) {
+  // The small freestanding pavilion at the bend in Rue de Pas.
+  const kiosk = new Frame(b, -188.4, -24.6, 0.47)
+  kiosk.box(0, 0, 0, 5.28, 4.23, 3.98, 0x737879, ZINC)
+  for (const a of [0, pi / 2, pi, (3 * pi) / 2]) {
+    const front = kiosk.shift(0, 0, a)
+    const d = a % pi === 0 ? 2.12 : 2.65,
+      w = a % pi === 0 ? 5.28 : 4.23
+    front.face(0, d + 0.025, 0.51, w - 0.46, 2.63, 0x61707a, CURTAIN, 0, 0, 5, 1)
+    front.box(0, d, 3.16, w + 0.17, 0.46, 0.46, iron)
+    for (let i = -2; i <= 2; i++) front.box((i * (w - 0.2)) / 5, d + 0.06, 0.32, 0.091, 0.128, 2.92, 0xdec7a2)
+  }
+  kiosk.box(0, 0, 3.96, 5.74, 4.68, 2.82, 0x6b737e, SLATE, 2.14, 0.48)
+  kiosk.box(0, 0, 6.77, 2.28, 0.56, 0.19, iron)
+  tile(kiosk, -1.13, 2, 0.039, 38, 22, 0xb4ab9c, SETTS)
   const f = new Frame(b, -232, 2, -0.665),
     random = rng(135)
-  tile(f, 0, 6, 0.035, 105, 98, 0xb3a899, SETTS)
+  tile(f, 0, 6, 0.035, 129, 104, 0xb3a899, SETTS)
   tile(f, 0, 46, 0.052, 87, 23, 0xbeb6a7, FLAGS)
   for (let j = -7; j <= 7; j++) tile(f, 5.8 * j, 45, 0.066, 0.32, 24, 0x857b6d, SETTS)
   f.round(0, 0, 0, 36.8, 20.77, stone, 36.8, 96, LIMESTONE)
@@ -137,6 +152,17 @@ export function siecle(b) {
   f.round(0, 0, 21.23, 26.4, 3.22, zinc, 26.4, 96, ZINC)
   f.round(0, 0, 24.45, 26.6, 2.75, zinc, 4.5, 96, ZINC)
   f.round(0, 0, 27.2, 4.58, 0.44, stone, 4.1, 48)
+  // Recessed shopfronts and the pavement wrapping around to Rue de Pas.
+  for (const i of [-28, -23, -18, -13, -8, 10, 16]) {
+    const g = f.shift(0, 0, (i * pi) / 48)
+    const h = g.shift(0, 41.38)
+    if (i === -18 || i === 10) terrace(h, 4, i > 0 ? 0x415248 : 0xa23421)
+    else {
+      bench(h.shift(-1, 0, Math.PI))
+      lights(h, 1, 0)
+    }
+    travellers(h.shift(0, 1.95), 4, 6, 1.52, 373 + i, 0.115, false)
+  }
   const count = 96
   for (let i = 0; i < count; i++) {
     const g = f.shift(0, 0, (2 * pi * i) / count)
@@ -145,6 +171,12 @@ export function siecle(b) {
       h = 21.3 + (i > 25 && i < 69 ? 0 : 3.14)
     g.box(0, base - 0.54, 4.12, w + 0.1, 1.14, h - 4.12, 0xe5ded0, LIMESTONE)
     g.face(0, base - 0.19, 0, w, 4.32, white, CURTAIN, 0, 0, 2, 1)
+    if (i > 9 && i < 88) {
+      g.box(0, base + 0.11, 3.56, w + 0.049, 0.92, 0.45, 0x3a3d40)
+      g.face(0, base - 0.105, 0.31, w - 0.27, 0.079, 0xd1c9b9)
+      g.box(0, base - 0.098, 0.15, 0.08, 0.126, 3.46, iron)
+      if (i % 5 === 2) g.box(0, base + 0.52, 3.37, w, 1.58, 0.163, 0x877c6c)
+    }
     for (let y = 4.68; y < h - 0.96; y += 3.14) {
       g.face(0, base + 0.06, y, w, 1.95, 0xe4ebf1, CURTAIN, 0, 0, 2, 1)
       g.box(0, base + 0.073, y - 0.11, w + 0.055, 0.27, 0.13, stone)

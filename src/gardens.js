@@ -2,6 +2,9 @@
 // describe planted interiors, excluding the pavements along each street.
 // Name, east, south, bearing, width, depth, garden feature.
 export const gardens = [
+  ['Square Édouard Lalo', -1700, 1977, 0.28, 25, 38, 'play'],
+  ['Square Albert Samain', -1515, 2021, 0.215, 114, 26, 'avenue'],
+  ['Square Paul Cézanne', -1331, 2057, 0.21, 26, 31, 'lawn'],
   ['Square Dutilleul', -563, 62, 0.789, 125, 38, 'pool'],
   ['Square Foch', -451, 171, 0.789, 140, 39, 'statue'],
   ['Square du Maréchal Birdwood', -1172, 802, -0.6, 56, 52, 'lawn'],

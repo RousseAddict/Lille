@@ -34,6 +34,7 @@ export const oldStreets = []
 for (let [name, lines] of axes)
   for (let line of lines) {
     if (!/^(Rue |Place |Avenue |Cour |Passage |Terrasse |Square |Impasse |Allée |Quai )/.test(name)) continue
+    if (name === 'Rue des Poissonceaux' || name === 'Rue des Bouchers') continue
     let points = []
     function emit() {
       if (points.length > 1)

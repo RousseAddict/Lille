@@ -361,11 +361,8 @@ function tacq(b) {
   const r = rng(4845)
   for (const [i, line] of [
     [
-      [-2069, 1791],
-      [-2053, 1800],
       [-2038, 1807],
       [-2019, 1817],
-      [-1982, 1834],
     ],
     [
       [-2008, 1780],
@@ -430,4 +427,70 @@ function tacq(b) {
     tree(new Frame(b, x, z), 0, 0, 5.35 + r() * 3.26, r)
   stripes(new Frame(b, -2008, 1780, 2.147), -4.66, 4.13, 0.227)
   marker(f, 'isly', -8, -6.72)
+}
+
+// Connect the industrial estate's smaller circle to the two mouths on
+// the west side of the long wooded island at the end of Rue de la Bassée.
+export function portAccess(b) {
+  const r = rng(717)
+  const loop = [
+    [-2479, 1493],
+    [-2492, 1497],
+    [-2501, 1504],
+    [-2510, 1518],
+    [-2517, 1544],
+    [-2518, 1565],
+    [-2516, 1582],
+    [-2511, 1603],
+    [-2498, 1617],
+    [-2478, 1624],
+    [-2460, 1621],
+    [-2441, 1602],
+    [-2432, 1578],
+    [-2428, 1551],
+    [-2433, 1515],
+    [-2446, 1500],
+    [-2465, 1492],
+    [-2479, 1493],
+  ]
+  const edge = path(b, loop)
+  edge.band(-5.9, -4.78, 0.21, 0x968e7f, SETTS)
+  edge.band(-6.27, -5.9, 0.27, stone, FLAGS)
+  const f = new Frame(b, -2473, 1556)
+  for (let j = -2; j <= 2; j++)
+    for (let i = -3; i <= 3; i++) {
+      if (Math.hypot(i * 0.35, j * 0.39) > 1) continue
+      const x = i * 9 + r() * 4,
+        z = j * 18 + r() * 7
+      f.round(x, z, 0.087, 6.3, 0.12, 0x637544, 6, 11)
+      tree(f, x, z, 10 + r() * 9, r)
+    }
+  const hub = new Frame(b, -2570, 1498)
+  hub.round(0, 0, 0.085, 17.74, 0.143, stone, 17.74, 54)
+  hub.round(0, 0, 0.225, 17.25, 0.064, 0x77864b, 17.25, 54)
+  for (let i = -2; i <= 2; i++) tree(hub, -9, i * 5, 4.53 + r() * 3.8, r)
+  for (let [x, z, a, key] of [
+    [-2392, 1560, -0.59, 'portSortie'],
+    [-2455, 1588, 2.48, 'versBassee'],
+    [-2536, 1536, -2.61, 'portSortie'],
+    [-1015, 2077, 0.18, 'versMetz'],
+    [-2409, 1610, 0.19, 'versMetz'],
+  ]) {
+    const g = new Frame(b, x, z, a - Math.PI / 2)
+    for (let s of sides) g.round(s * 1.21, 0, 0.06, 0.061, 3.03, 0x777775, 0.06, 8)
+    g.box(0, 0, 2.27, 3.5, 0.11, 0.87, white)
+    g.face(0, 0.079, 2.32, 3.4, 0.77, 0x285754)
+    fascia(g, key, -0.26, 0.103, 2.41, 2.66, 0.55)
+    for (let s of sides) beam(g, [1.22, 2.52 + s * 0.17, 0.133], [1.45, 2.52, 0.133], 0.054, white)
+  }
+  for (const [x, z, a] of [
+    [-2490, 1504, -0.4],
+    [-2509, 1571, 1.52],
+    [-2440, 1573, -1.32],
+    [-2442, 1526, 1.31],
+    [-2564, 1509, 0.52],
+  ]) {
+    const g = new Frame(b, x, z, a)
+    lamp(g, 0, 0, 0.097, 8.3)
+  }
 }

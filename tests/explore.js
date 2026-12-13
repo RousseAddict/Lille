@@ -31,7 +31,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 210, 'view selector')
+  assert((await page.locator('.card').count()) === 234, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -302,6 +302,30 @@ export async function explore(page, base, standalone = false) {
     'Rue Jean Sans Peur',
     'Square Morisson',
     'Rue de l’Hôpital Militaire',
+    'Rue de Pas',
+    'Place Pierre Mendès France',
+    'Rue du Nouveau Siècle',
+    'Rue Chambre des Comptes',
+    'Rue des Stations',
+    'Rue des Frères Vaillant',
+    'Leclerc · les façades Art déco',
+    'La Bassée · entrée du Port Fluvial',
+    'Boulevard de Metz · Concorde',
+    'Boulevard de Metz · square Albert Samain',
+    'Porte des Postes · depuis Metz',
+    'Boulevard de Strasbourg · depuis la Porte des Postes',
+    'Cité Marianne',
+    'Boulevard de Strasbourg · Saint-Antoine',
+    'Boulevard de Strasbourg · les deux rives',
+    'Faculté de droit · place Déliot',
+    'Campus Moulins · parvis Guy Debeyre',
+    'Rue Alain de Lille',
+    'Novalille · les jardins',
+    'Pont Léon Jouhaux',
+    'Deûle · bifurcation de la Citadelle',
+    'Passerelle Edmond Ory',
+    'Deûle · vers l’Esplanade',
+    'Passerelle de la République',
     'Porte Royale',
     'Citadelle · place d’armes',
     'Chapelle de la Citadelle',

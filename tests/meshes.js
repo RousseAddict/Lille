@@ -1,3 +1,4 @@
+import { arms, bodies } from '../src/portMap.js'
 import './junctions.js'
 import { esplanade } from '../src/deule.js'
 import { waterfront } from '../src/waterfront.js'
@@ -55,6 +56,18 @@ assert.equal(
     Object.keys(waterBlocks).length +
     Object.keys(oldBlocks).length,
 )
+// Every clipped reach must meet its neighbour on a complete edge.
+function sharedBank(a, b) {
+  const edges = new Set(b.map((p, i) => p.join() + '/' + b[(i + 1) % b.length].join()))
+  return a.some((p, i) => edges.has(a[(i + 1) % a.length].join() + '/' + p.join()))
+}
+for (const [a, b] of [
+  [arms[0], bodies[0]],
+  [arms[1], bodies[3]],
+  [arms[0], arms[1]],
+  [arms[0], arms[2]],
+])
+  assert(sharedBank(a, b), 'Deûle reaches should share both bank endpoints')
 // Snap the successive road segments together at the surveyed junctions.
 const { leclerc, jardin, bigo, isly, desmoulins, bonte, canonniers } = extension
 assert.deepEqual(boulevards.vauban.at(-1), leclerc[0])
@@ -80,7 +93,7 @@ for (const [i, key] of [
 for (const rows of [westBlocks, southBlocks, waterBlocks, oldBlocks].flatMap(Object.values)) {
   for (const [id] of rows) assert(!dedicated.includes(id), 'Overlapping façade on building ' + id)
 }
-for (const id of [34373521, 34374375, 34371520, 34403532]) {
+for (const id of [34373521, 34374375, 34371520, 34403532, 20261180, 12536391, 17604659, 11295508, 11295509]) {
   assert(dedicated.includes(id), 'The city tiles must omit custom building ' + id)
 }
 // Compare actual centre lines, including split carriageways. Compare multisets
@@ -93,6 +106,18 @@ function segments(lines) {
     .sort()
 }
 for (const [name, extra] of [
+  ['Rue de Pas'],
+  ['Rue du Nouveau Siècle'],
+  ['Rue des Poissonceaux'],
+  ['Rue Saint-Étienne'],
+  ['Place Pierre Mendès France'],
+  ['Rue des Frères Vaillant'],
+  ['Rue des Stations'],
+  ['Rue d’Antin'],
+  ['Rue Alain de Lille'],
+  ['Place Déliot'],
+  ['Port fluvial · 10ᵉ Rue'],
+  ['Port fluvial · 3ᵉ Avenue'],
   ['Rue Saint-Nicolas'],
   ['Rue du Sec-Arembault'],
   ['Rue de l’Hôpital Militaire'],
@@ -117,8 +142,10 @@ for (const [name, extra] of [
 const local = neighbourhood.filter((road) => road.points.some(([x, z]) => insideWazemmes(x, z)))
 assert(new Set(local.map((road) => road.name)).size >= 160)
 for (const [prefix, minimum] of [
+  ['metz', 90],
+  ['stations', 275],
   ['park', 250],
-  ['centre', 520],
+  ['centre', 650],
   ['bassee', 455],
   ['bassin', 95],
   ['waz', 3000],

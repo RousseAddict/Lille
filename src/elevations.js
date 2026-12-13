@@ -1,3 +1,6 @@
+import { vaillant } from './arbonnoise.js'
+import { facultyFront } from './moulins.js'
+import { residenceFront } from './concorde.js'
 import { maison } from './maisons.js'
 import { southernFront } from './southernFronts.js'
 import { parkElevation } from './parkQuarter.js'
@@ -253,6 +256,17 @@ export function* elevations() {
       for (const [id, x, z, u, v, h, top, depth, shops] of rows) {
         if (id === 34368297 || dedicated.includes(id)) continue
         const f = street(b, [x, z], [u, v])
+        if (facultyFront(f, id, h) || vaillant(f, id, h, details)) continue
+        if (
+          key.startsWith('metz') ||
+          key.startsWith('stations') ||
+          [34378837, 17604663, 34367170, 34367174].includes(id)
+        ) {
+          if (h >= 16 || f.w > 24 || id === 34378837) residenceFront(f, id, h, details)
+          else if (!maison(f, id, h, top, depth, details, false))
+            southernFront(f, id, h, top, depth, shops, false, details)
+          continue
+        }
         const massena =
           source === oldBlocks &&
           f.z > 360 &&

@@ -274,6 +274,19 @@ export function porte(b) {
   ring(30.9, 31.21, 0.273, SETTS, 0x887e70)
   ring(31.21, 31.36, 0.279, FLAGS, pale)
   ring(44.9, 45.32, 0.28, FLAGS, stone, [-2.274, -1.159, -0.51, 0.121, 1.59, 2.263, 3.09, 3.397])
+  // Yield triangles face traffic entering from the divided boulevards.
+  for (const [x, z, a] of [
+    [-1000, 2098, -0.14],
+    [-907, 2100, Math.PI + 0.074],
+    [-984, 2059, 0.846],
+    [-930, 2054, 2.11],
+  ]) {
+    const lane = new Frame(b, x, z, a)
+    for (let i = -3; i <= 3; i++) {
+      const v = i * 0.705
+      b.tri(lane.p(-0.14, 0.287, v - 0.24), lane.p(-0.14, 0.287, v + 0.24), lane.p(-0.82, 0.287, v), pale)
+    }
+  }
   ring(38.04, 38.61, 0.261, ROAD, 0x66615d)
 
   f.round(0, 0, 0.26, 30.94, 0.157, pale, 30.94, 96)
@@ -375,7 +388,7 @@ export function porte(b) {
   metro(new Frame(b, -1008, 2062, 0.878), 'dorez')
   metro(new Frame(b, -935, 2042, -1.042), 'dorez')
   for (let [x, z] of [
-    [-1010, 2097],
+    [-1010, 2104],
     [-1011, 2067],
     [-896, 2114],
     [-912, 2134],
@@ -405,9 +418,13 @@ function streetsAroundDorez(b) {
     [
       [
         [-993, 2099],
+        [-999, 2098],
+        [-1003, 2097],
         [-1005, 2097],
+        [-1039, 2090],
         [-1058, 2086],
         [-1122, 2072],
+        [-1165, 2064],
         [-1179, 2061],
       ],
       2.79,
@@ -439,8 +456,8 @@ function streetsAroundDorez(b) {
       [
         [-1119, 2193],
         [-960, 2186],
-        [-829, 2179],
-        [-683, 2183],
+        [-829, 2205],
+        [-683, 2217],
       ],
       11.83,
     ],

@@ -441,6 +441,9 @@ const axes = Object.values({
   }),
 )
 function planted(x, z) {
+  if (x > -902 && x < -680 && Math.abs(z - 2103 - (x + 876) * 0.09) < 14) return true
+  // Preserve the walkway from Place Déliot to the two campus entrances.
+  if (x > 316 && x < 386 && Math.abs(z - 1941 + 0.448 * (x - 349)) < 19) return true
   if (plantedGarden(x, z) || (x > 536 && x < 598 && z > -169 && z < -79)) return true
   if (
     (x > 1610 && x < 1700 && z > 25 && z < 83) ||

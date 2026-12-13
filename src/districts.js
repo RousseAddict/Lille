@@ -3,6 +3,7 @@ import { peuple } from './peuple.js'
 import { oldPaving, connectRoads } from './crossings.js'
 import { perimeterStreets } from './perimeterStreets.js'
 import { fives, cail } from './fives.js'
+import { hauteDeule } from './hauteDeule.js'
 import { riverPort } from './riverPort.js'
 import { viaduct } from './viaduct.js'
 import { neighbourhood } from './southernStreets.js'
@@ -15,10 +16,12 @@ import { saintSauveur } from './saintSauveur.js'
 import { quartier, montebello, porte, victor } from './south.js'
 import { halles, saints, folie } from './wazemmes.js'
 import { bonte } from './bonte.js'
-import { canonniers, nationaleWest, esquermes } from './streetsWest.js'
+import { canonniers, nationaleWest, esquermes, portAccess } from './streetsWest.js'
 import { rameau, avila } from './rameau.js'
 import { squares } from './squares.js'
 import { passerelle } from './centralLanes.js'
+import { deliot, novalille } from './moulins.js'
+import { marianne, saintAntoine } from './strasbourg.js'
 import { market } from './moselle.js'
 import { souham } from './souham.js'
 import { cic } from './canonniers.js'
@@ -41,6 +44,7 @@ export function* districts(roads = []) {
     parkQuarter,
     viaduct,
     riverPort,
+    hauteDeule,
     fives,
     cail,
     (b) => oldPaving(b, perimeterStreets, true),
@@ -62,6 +66,10 @@ export function* districts(roads = []) {
     cic,
     souham,
     market,
+    deliot,
+    novalille,
+    marianne,
+    saintAntoine,
     squares,
     passerelle,
     rameau,
@@ -69,6 +77,7 @@ export function* districts(roads = []) {
     canonniers,
     nationaleWest,
     esquermes,
+    portAccess,
     bonte,
     quartier,
     halles,

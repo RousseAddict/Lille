@@ -12,17 +12,26 @@ const groups = {
   'Musée museum': 'musee mhn comtesse',
   'La Catho université catholique': 'catho honneur joseph campus',
   'Marché market place de la Nouvelle Aventure': 'halles wazmarche',
-  'Porte des Postes place Barthélemy-Dorez': 'dorez portedp',
+  'Porte des Postes place Barthélemy-Dorez': 'dorez portedp postesmetz straspostes',
+  'Rue du Pas': 'pas',
+  'Nouveau Siècle Poissonceaux': 'pas mendes ruesiecle comptes',
+  Arbonnoise: 'ruestations vaillant',
+  'Porte de Douai': 'droit deliot alain novalille portedouai',
+  'Faculté juridique université de Lille Le Blan': 'droit deliot',
+  'Boulevard de Metz Moselle': 'concorde metz postesmetz accesport',
+  'Port fluvial': 'accesport jouhaux bras',
+  'Deûle Citadelle': 'jouhaux bras ory soubise hautedeule',
+  'Boulevard de Strasbourg': 'marianne padoue strasvue straspostes',
   'Rue des Canonniers': 'canonniers carnot avenue',
   'Quai du Wault': 'wault bassin minimes arrierequai daubenton',
   'Vue aérienne ensemble overview': 'panorama',
-  'Centre': `
+  Centre: `
     grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse alcide
     nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
     mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
     lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
     buisses liberte libertest lebassud stso bistrot cours massena puebla ratisbonne foch dutilleul
-    neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire
+    neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire pas mendes ruesiecle comptes
   `,
   'Vieux-Lille old town': `
     vieux treille jardins oignons monnaie comtesse angleterre gand bettignies chaussee esquermoise
@@ -30,26 +39,27 @@ const groups = {
     royalenord standre princesse ruesaintandre voltaire concert sucres pontneuf peuple justice
     gilles tours portegand ruedebris arrierequai
   `,
-  'Euralille': `
+  Euralille: `
     euralille westfield europe turin eurensemble tripostal brandt barriere pontflandres dondaines
     cic avenue retour souham mama swam
   `,
-  'Vauban': `
+  Vauban: `
     vauban catho honneur joseph campus nationaleouest jonction leclerc sacre portails rameau
     rotonde avila birdwood
   `,
-  'Esquermes': `
+  Esquermes: `
     bigo cormontaigne isly islynord tacq desmoulins bonte bonte29 maisons bonteouest moselle
-    basseerue oriels musset delavigne bdmoselle market
+    basseerue oriels musset delavigne bdmoselle market ruestations vaillant deco accesport
   `,
-  'Wazemmes': `
+  Wazemmes: `
     gambetta halles wazmarche wazeglise sarrazins folie quartierwaz meuniers artois guesde postes
     montebello mmonte lycee
   `,
-  'Moulins': 'bdstrasbourg febvrier portearras arras douai moulins portedouai victor wazrue versparc',
-  'Citadelle': 'porteroyale parade chapelle arcades citadelle',
+  Moulins:
+    'bdstrasbourg droit deliot alain novalille febvrier portearras arras douai moulins portedouai victor wazrue versparc',
+  Citadelle: 'porteroyale parade chapelle arcades citadelle',
   'Port de Lille': 'port terminal portique darse dunkerque quaiport portfluvial',
-  'Fives': 'fives caulier notredamefives prieure mairiefives placefives legrand lannoy longpot',
+  Fives: 'fives caulier notredamefives prieure mairiefives placefives legrand lannoy longpot',
   'Fives Cail': 'fivescail passagecail verriere chaud',
 }
 

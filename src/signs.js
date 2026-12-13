@@ -14,6 +14,18 @@ const labels = [
 ]
 // Shop signs use the lower half beside the clock and both halves beyond the station labels.
 const shops = {
+  vaillant: ['RUE DES FRÈRES VAILLANT', 'bold 47px Arial', '#ffffff'],
+  stationsRue: ['RUE DES STATIONS', 'bold 47px Arial', '#ffffff'],
+  portSortie: ['PORT FLUVIAL', 'bold 46px Arial', '#ffffff'],
+  versMetz: ['BD DE METZ', 'bold 46px Arial', '#ffffff'],
+  versBassee: ['RUE DE LA BASSÉE', 'bold 46px Arial', '#ffffff'],
+  faculte: ['FACULTÉ DE DROIT  •  UNIVERSITÉ DE LILLE', 'bold 47px Arial', '#ffffff'],
+  buDroit: ['BIBLIOTHÈQUE UNIVERSITAIRE', 'bold 49px Arial', '#ffefdc'],
+  univLille: ['Université de Lille', 'bold 48px Arial', '#ffffff'],
+  rueAlain: ['RUE ALAIN DE LILLE', 'bold 47px Arial', '#ffffff'],
+  citeMarianne: ['CITÉ ADMINISTRATIVE MARIANNE', 'bold 46px Arial', '#f8f7ec'],
+  strasbourgSud: ['BOULEVARD DE STRASBOURG', 'bold 47px Arial', '#ffffff'],
+  antoine: ['SAINT-ANTOINE DE PADOUE', 'bold 46px Arial', '#fffbee'],
   market: ['market', 'bold 56px Arial', '#ffffff'],
   boucherie: ['LA BOUCHERIE', 'bold 50px Arial', '#ffded3'],
   marketDrive: ['D R I V E', 'bold 51px Arial', '#ffffff'],

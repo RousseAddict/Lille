@@ -66,6 +66,8 @@ export function parkQuarter(b) {
         f.box(x, curb - s * 0.26, 0.259, 0.688, 0.369, 0.02, iron)
         for (let i = -2; i <= 2; i++) tile(f, x + 0.111 * i, curb - s * 0.26, 0.284, 0.051, 0.354, 0x999385)
       }
+      // There is no room for a second row of trees in the narrow median.
+      if ((name === 'strasbourg' && s > 0) || (name === 'strasbourgSud' && s < 0)) continue
       if (parkSide || length < 14) continue
       for (let x = start + 7.46; x < stop - 4; x += 25.16) {
         lamp(f, x, s * (r + 1.09), 0.144, 6.71)

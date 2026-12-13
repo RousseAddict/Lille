@@ -259,6 +259,8 @@ export const southernAxes = [
     6.21,
     [
       [-992, 2084],
+      [-1001, 2084],
+      [-1002, 2084],
       [-1012, 2083],
       [-1061, 2073],
       [-1120, 2061],
@@ -298,15 +300,72 @@ const trunks =
   /^(Rue (des Postes|de Wazemmes|des Sarrazins|Jules Guesde|d’Arcole|Léon Gambetta|de Solférino|Solférino|Nationale|d’Arras|de Douai|de Mulhouse)|Boulevard (Victor Hugo|Montebello|de la Liberté)|Place de la Nouvelle Aventure)$/
 export const neighbourhood = [...centralLanes]
 for (const [name, lines] of axes) {
+  if (
+    /^(Rue des Stations|Rue des Frères Vaillant|Rue d’Antin|Rue de la Tranquillité|Port fluvial · (2ᵉ Avenue|3ᵉ Avenue|10ᵉ Rue))$/.test(
+      name,
+    )
+  ) {
+    for (const [, ...xy] of lines) {
+      const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
+      const port = name.startsWith('Port')
+      neighbourhood.push({
+        name,
+        points,
+        radii: port
+          ? [3.58, 6.52, ROAD]
+          : name === 'Rue des Stations'
+            ? [3.03, 5.92, ROAD]
+            : [2.51, 5.27, ROAD],
+      })
+    }
+    continue
+  }
+  if (name === 'Boulevard de Metz') {
+    for (const [, ...xy] of lines) {
+      // Porte Dorez already supplies the inbound lane at the interchange.
+      const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
+      if (xy[0] >= -1003 || xy[0] === -1058) continue
+      if (xy[0] === -1222) points.length = 3
+      if (xy[0] === -1190) points.length = 2
+      const access = points.some(([x, z]) => z > 1990 + (x + 1580) * 0.21)
+      neighbourhood.push({ name, points, radii: access ? [2.64, 5.45, ROAD] : [3.52, 7.31, ROAD] })
+    }
+    continue
+  }
+  if (
+    /^(Avenue (Beethoven|Verhaeren)|Square (Albert Samain|Édouard Lalo|Frédéric Chopin)|Rue (du Professeur Lamaze|Léon Blum)|Allée Arc-en-Ciel)$/i.test(
+      name,
+    )
+  ) {
+    for (const [rank, ...xy] of lines) {
+      if (xy[0] > -1000 || xy[1] < 1700 || (xy[0] === -2030 && xy[1] === 1845)) continue
+      const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
+      neighbourhood.push({
+        name,
+        points,
+        radii: rank === 0 ? [1.62, 2.42, SETTS] : rank === 2 ? [3.69, 7.3, ROAD] : [2.38, 5.3, ROAD],
+      })
+    }
+    continue
+  }
   if (!/^(Rue |Impasse |Place |Boulevard |Avenue |Allée |Cour |Cité |Passage |Square |Parvis )/.test(name))
     continue
   if (
-    /Boulevard (de Strasbourg|de Belfort|d’Alsace|de la Liberté|de Metz)|Rue (de Thumesnil|de Cambrai|de Maubeuge|Jean Bart|Gosselet|Malus|de Bruxelles|de la Bascule)|Place Fernig|Place Jacques Febvrier/.test(
+    /Boulevard (de Strasbourg|de Belfort|d’Alsace|de la Liberté)|Rue (de Thumesnil|de Cambrai|de Maubeuge|Jean Bart|Gosselet|Malus|de Bruxelles|de la Bascule)|Place Fernig|Place Jacques Febvrier/.test(
       name,
     )
   )
     continue
   if (name === 'Rue Jean Sans Peur') continue
+  if (name === 'Parvis Guy Debeyre') {
+    for (const [, ...xy] of lines)
+      neighbourhood.push({
+        name,
+        points: Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2)),
+        radii: [1.6, 3.65, SETTS],
+      })
+    continue
+  }
   // Keep the two carriageways and the slip roads as separate IGN lines.
   if (name === 'Boulevard de la Moselle') {
     for (const [, ...xy] of lines) {

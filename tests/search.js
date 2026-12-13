@@ -3,7 +3,10 @@ import { places } from '../src/places.js'
 import { searchViewpoints } from '../src/viewpointSearch.js'
 
 const files = (query) => searchViewpoints(query).map((i) => places[i].file)
-assert.deepEqual(files('  '), places.map((p) => p.file))
+assert.deepEqual(
+  files('  '),
+  places.map((p) => p.file),
+)
 for (const [i, place] of places.entries()) {
   assert.equal(searchViewpoints(place.title)[0], i, place.title)
   assert(searchViewpoints(place.label).includes(i), place.label)
@@ -23,5 +26,10 @@ assert.deepEqual(files('gare de lille flandres'), ['flandres'])
 for (const id of ['grand', 'bourse', 'deesse']) assert(files('grand place').includes(id))
 assert.deepEqual(files('oignons vieux lille'), ['oignons'])
 assert.deepEqual(files('vauban catho chapelle'), ['joseph'])
+assert.equal(files('rue du pas')[0], 'pas')
+assert.equal(files('rue des stations')[0], 'ruestations')
+assert(files('faculte juridique').includes('droit'))
+assert(files('porte de douai').includes('novalille'))
+assert(files('deule citadelle').includes('bras'))
 assert.deepEqual(files('gare inconnue'), [])
 console.log('Viewpoint names, aliases and neighborhoods passed')
