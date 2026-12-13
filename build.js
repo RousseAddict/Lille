@@ -1,0 +1,38 @@
+import { standalone } from './scripts/standalone.js'
+import { context } from 'esbuild'
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+mkdirSync('dist', { recursive: true })
+cpSync('public', 'dist', { recursive: true })
+cpSync('index.html', 'dist/index.html')
+const notices = [
+  'node_modules/three/LICENSE',
+  'node_modules/lucide/LICENSE',
+  'public/fonts/dm-sans.txt',
+  'public/fonts/source-serif-4.txt',
+]
+writeFileSync('dist/NOTICES.txt', notices.map((path) => readFileSync(path, 'utf8')).join('\n\n'))
+
+const dev = process.argv.includes('--serve')
+const project = await context({
+  entryPoints: ['src/main.js', 'src/worker.js'],
+  bundle: true,
+  format: 'esm',
+  outdir: 'dist',
+  minify: !dev,
+  sourcemap: dev ? 'inline' : false,
+  target: ['es2022'],
+})
+await project.rebuild()
+if (dev) {
+  const { port } = await project.serve({
+    servedir: 'dist',
+    host: '127.0.0.1',
+    port: Number(process.env.PORT || 5173),
+  })
+  console.log('Lille is ready at http://127.0.0.1:' + port)
+} else {
+  await project.dispose()
+  standalone()
+  console.log('Built dist/ and Lille.html')
+}

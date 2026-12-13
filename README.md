@@ -1,0 +1,231 @@
+# Lille in 3D
+
+Explore Lille in a browser with WebGL 2 enabled. The build produces a static website in `dist/` and a standalone `Lille.html` file. Open the standalone file directly to explore offline.
+
+## GitHub Pages
+
+1. In [Settings → Pages](https://github.com/RousseAddict/Lille/settings/pages), choose **GitHub Actions** as the source under **Build and deployment**.
+2. Push `main` to GitHub with `git push -u origin main`. If you pushed before enabling Pages, open [Deploy Lille to GitHub Pages](https://github.com/RousseAddict/Lille/actions/workflows/pages.yml) and select **Run workflow** on `main`.
+3. After the deployment succeeds, open [Lille in 3D](https://rousseaddict.github.io/Lille/) or link directly to a view such as [Place Rihour](https://rousseaddict.github.io/Lille/#rihour).
+
+The [workflow](.github/workflows/pages.yml) rebuilds and publishes only `dist/` on each push to `main`. Keep the generated site, standalone HTML and ZIP archive out of Git.
+
+## Website
+
+Serve the contents of `dist/` together, either at the root of a static web server or in a subdirectory. Keep `assets/lille.bin` as a binary file. It contains a gzip stream that the worker decompresses. The website requires no map key, runtime CDN or application server.
+
+To build from source, install Node.js 22 and run the following in the project directory.
+
+```sh
+npm ci
+npm run build
+npm run dev
+```
+
+The development server uses `http://127.0.0.1:5173`. Use `PORT` to change the port. Re-run the build after editing HTML or static assets. The build produces both the static website and the single file. Run `npx playwright install chromium` once and then `npm test` to check both outputs using Playwright.
+
+## Exploring
+
+- Press **L** or select the map pin above **2D** to show street names. [View the overlay](Lille-Street-Names.jpg). The name beside the coordinates is the named street or square nearest the camera target. It can differ from the saved viewpoint title, especially at a junction or in a park. On phones it replaces the coordinates. The gold label marks the most central visible candidate. Use **M** for a wider view from above. The browser remembers the setting when storage is available.
+- Drag to orbit and tilt. Pan with right-drag, Shift-drag, two fingers or the arrow keys.
+- Zoom with the wheel, pinch, or + and −. Double-click to focus on a surface.
+- Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all views. The tour visits them in sequence.
+- The compass faces north. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
+- Use V to hide the interface for an unobstructed view. Escape restores it. H opens the controls. F toggles fullscreen where the browser supports it.
+
+## Grand’Place and Place du Théâtre
+
+[Preview the four close-ups](Lille-GrandPlace.jpg). The website updates the address when you select a viewpoint. You can link to a specific location by appending its fragment to the website URL.
+
+| View | Fragment | Model details |
+| --- | --- | --- |
+| Hôtel Carlton | `#carlton` | Curved corner, projecting balconies, round windows, ribbed dome and the view down rue Faidherbe |
+| La Voix du Nord | `#voix` | Stepped gable, carved panels, projecting sign, summit figures and the clock and staircases of the Théâtre du Nord |
+| Le Furet du Nord | `#furet` | Two connected shopfronts, red projecting signs, the Hôtel Bellevue and its ironwork |
+| Vieille Bourse | `#bourse` | Four entrance portals, central courtyard, red dormer windows and octagonal lantern |
+
+Start at Grand’Place for an overview of the Colonne de la Déesse, then orbit to see the surrounding streets. Select Morning to illuminate the bookstore façades. The [downtown models](src/downtown.js) use local coordinates aligned to IGN plots. [Data preparation](scripts/prepare.mjs) trims deep building plots so their rear wings remain behind the custom street façades. The [other landmarks](src/landmarks.js) include the exchange, fountain, chamber of commerce and opera house.
+
+## From the Déesse to Rihour and Vieux-Lille
+
+[Preview the eight views](Lille-Rihour.jpg). Select **La Déesse** to look past the fountain towards the arch. Choose **Galerie Alcide** for a closer view through the passage to rue des Débris Saint-Étienne.
+
+| View | Fragment | Model details |
+| --- | --- | --- |
+| La Déesse | `#deesse` | Fountain, bronze figure, stone courses and paving grid |
+| Galerie Alcide | `#alcide` | Open arch, columns, vaulted passage, suspended sign and shop windows |
+| Rue Esquermoise | `#esquermoise` | Curved corner at the junction with rue Basse, brick and stone façades, bollards and setts |
+| Maison Méert | `#meert` | Dark shopfront, gilded detailing, balcony and street sign |
+| Rue Royale | `#royale` | Street entrance, narrow townhouses, brick paving and raised sidewalks |
+| Rue Nationale | `#nationale` | Opening block, corner buildings, wide roadway, crossing and drains |
+| Place Rihour | `#rihour` | Restaurant terraces, awnings, glass métro pyramid, kiosk and patterned paving |
+| Palais Rihour | `#palais` | Gothic windows, buttresses, spire and simplified reliefs on the memorial |
+
+The [street models](src/quarters.js) follow [430 frontage segments](src/plots.js) along IGN plots. These include multiple faces of corner buildings. The [ground renderer](src/paving.js) follows the road alignments and adds raised curbs, drainage grates, planting beds, exposed soil and paving bands. Stone and brick patterns use dimensions in metres, with variations in surface wear, joints, colour and reflected light. Zoom in near Méert for the transition from small stone setts to larger sidewalk slabs.
+
+## Rue Nationale, Rue de Béthune and the civic landmarks
+
+[See the twelve views](Lille-Centre.jpg). Follow Rue Nationale southwest from the square to the Sacré-Cœur, or jump directly to the pedestrian street and Place de la République. Press **V** to see the ground at the foot of each building. Choose **Morning** for the courtyard of the Préfecture and **Golden hour** for the museum façade.
+
+| View | Fragment | Model details |
+| --- | --- | --- |
+| Printemps Lille | `#printemps` | Metal cladding, raised lettering, blade signs, canopy, fashion windows and rooftop parking |
+| Place de Strasbourg | `#strasbourg` | Six approaches, planted islands, crossing stripes and corner façades |
+| Rue Nationale · Solférino | `#solferino` | Approach to the intersection with the church on the right |
+| Église du Sacré-Cœur | `#sacre` | Nave, transept, chevet, flying buttresses, octagonal lantern and openwork spire |
+| Portails du Sacré-Cœur | `#portails` | Three pointed archways, stone mouldings, rose window and flanking turrets |
+| Rue de Béthune | `#bethune` | Pedestrian street with pale arcs in the paving, hanging flowers and glass storefronts |
+| Cinéma UGC | `#ugc` | Cinema front, blue signs and banners, illustrated poster panels and shop windows |
+| Place de la République | `#republique` | View across the museum, fountain, amphitheatre and Préfecture |
+| Palais des Beaux-Arts | `#musee` | Seven-door arcade, sculpted upper façade, corner domes and glazed roof |
+| Préfecture du Nord | `#prefecture` | Twin wings, central clock pavilion, flag and wrought-iron gates |
+| Mairie de Lille | `#mairie` | Brick-and-stone municipal complex, belfry, courtyards and roof gables |
+| Place Roger-Salengro | `#salengro` | Arched entrance, cylindrical stair tower, flags and gardens |
+
+The [civic models](src/civic.js) share a local coordinate frame across Place de la République. The rue Nationale extension, the façades around Place de Strasbourg, Rue Solférino and Rue de Béthune add 211 street-facing segments. Some adjacent plots share a single façade. Commercial displays, movie posters, planting and the sculpture in the fountain are illustrative. The stepped métro plaza is modelled above the level terrain and has no underground access. The model does not track current retail tenants or temporary works.
+
+## Stations and Euralille
+
+[Preview the station district views](Lille-stations.jpg).
+
+| View | Fragment | Model details |
+| --- | --- | --- |
+| Lille-Flandres | `#flandres` | Nine-arch stone entrance, clock, pediments, arcades, steel trusses, paired banks of skylights, platforms and trains |
+| Lille-Europe | `#europe` | Ribbed station roof, glass concourse, Tour de Lille and Tour Lilleurope spanning the rails |
+| Euralille | `#euralille` | Triangular shopping centre, five roof towers, glazed hotel, Pont Le Corbusier and plaza |
+
+The tour pulls back over the roof of Lille-Flandres. Select Vieux-Lille to see the cathedral’s marble screen and detached campanile. The Hôtel de Ville belfry is southeast of the centre. Choose Blue hour to see the station halls and towers light up.
+
+## Vieux-Lille
+
+[Preview the old town](Lille-Vieux-Lille.jpg). Start at `#vieux` for the roofscape. Press **G** to choose a street. **V** hides the controls so you can see the paving and ground-floor shops.
+
+| View | Fragment | Details |
+| --- | --- | --- |
+| Notre-Dame de la Treille | `#treille` | Marble screen, rose window, campanile and forecourt |
+| Les jardins de la Treille | `#jardins` | Cathedral lancets, garden walls and colored houses behind Rue de la Monnaie |
+| Place aux Oignons | `#oignons` | Small window bays, tiled roofs, timber doors, planters and café tables |
+| Rue de la Monnaie | `#monnaie` | Setts, lamps, narrow plots and stone lintels |
+| Hospice Comtesse | `#comtesse` | Dark arched portal with paneled doors and a fanlight |
+| Rue d’Angleterre | `#angleterre` | Street linking Rue Royale and Rue de la Monnaie |
+| Rue de Gand | `#gand` | Restaurant façades, awnings and terraces |
+| Place Louise de Bettignies | `#bettignies` | Paving, parasols and corner buildings |
+| Rue Grande-Chaussée | `#chaussee` | Shopfronts, dormers and projecting balconies |
+
+## From Le Nouveau Siècle to Parc Jean-Baptiste Lebas
+
+[Preview the districts](Lille-Quartiers.jpg). Compare `#republique` for the full square with `#beauxarts` looking toward the museum over the métro entrance.
+
+| View | Fragment | Details |
+| --- | --- | --- |
+| Le Nouveau Siècle | `#siecle` | Curved perimeter, office windows, auditorium roof and entrance canopy |
+| République · Beaux-Arts | `#beauxarts` | Perimeter blocks, garden paths, curved corner, fountain and stepped seating |
+| Rue Solférino | `#solfe` | Tree-lined carriageway, separated cycle lanes and shopfronts |
+| Théâtre Sébastopol | `#sebasto` | Brick side bays, stonework, arched windows and steps |
+| Place Sébastopol | `#marche` | Aerial view across the market square toward the theatre and Rue Solférino |
+| Place Philippe-Lebon | `#lebon` | Saint-Michel bell tower and crossing dome |
+| Parc Jean-Baptiste Lebas | `#lebas` | Tree avenues, lawns and Saint-Sauveur forecourt |
+| Portes du parc Lebas | `#grilles` | Red ironwork and north entrance |
+| Allée Jean-Baptiste Lebas | `#allee` | Central footpath, seating, red lamps and intersecting paths |
+
+[The additional plots](src/blocks.js) contain 1,578 oriented segments across 934 IGN building IDs, including multiple sides of the same building. [The façade models](src/elevations.js) use frontage width and height to lay out bays, floors and roof details. [Street and landscape models](src/promenades.js) follow [local routes](src/routes.js). The [theatre, concert hall and Saint-Michel](src/auditoriums.js) use dedicated geometry. Individual windows, shops, landscaping, small structures and temporary installations at Saint-Sauveur are artistic reconstructions. Coverage varies on side streets and in inner courtyards.
+
+## Rue Faidherbe and the two stations
+
+[Preview the station approaches](Lille-stations.jpg). From the Opéra, follow Rue Faidherbe to the clock on Lille-Flandres. With the station in front of you, turn left past the métro and bus shelters. The brick end wall and vertical red sign mark the Tripostal. The shopping centre has separate façades on Avenue Willy Brandt and the Lille-Europe side.
+
+| View | Fragment | Model details |
+| --- | --- | --- |
+| Rue Faidherbe | `#faidherbe` and `#approche` | Views in both directions along the paved carriageway, past stone balconies, projecting bays, cafés and shopfronts |
+| Place de la Gare | `#brasseries` | Hôtel Chagnot and Les 3 Brasseurs |
+| Église Saint-Maurice | `#maurice` | Five parallel roofs, polygonal apses, buttresses and openwork spire |
+| Place des Buisses | `#buisses` | Station arcade, buses, métro exits and glass shelters |
+| Le Tripostal | `#tripostal` and `#brandt` | End wall, ribbon windows, tube lettering, red frames and exterior stairs |
+| Euralille | `#westfield` | Recessed Flandres entrance, glazed corner, lettering, soffit and shops |
+
+## Liberté, Vauban and the university
+
+[Preview the boulevards and university](Lille-Boulevards.jpg). Choose `#liberte` and `#libertest` for the two approaches to Boulevard de la Liberté. Follow `#vauban` past Rue Solférino to the [university model](src/university.js). Use `#catho` for the view through the gates, `#honneur` for the triple portals, clock gable and turrets, `#joseph` for the chapel and `#campus` to see both wings around the lawn. Morning light reaches the east-facing stonework.
+
+The [street data](src/avenues.js) add 911 exterior wall segments across 472 distinct mapped buildings. The model uses the dimensions of each plot and the available height data. The arrangement of windows, individual shop interiors seen through glass, street furniture and planting are interpretations. The [two boulevards](src/boulevards.js) use [mapped centre lines](src/routes.js) and include cycle tracks, pedestrian crossings, granite kerbs and tree pits.
+
+## Beyond Lille-Europe
+
+[Preview the eastern district](Lille-Euralille.jpg). Choose `#barriere` for the hotel entrance or `#pontflandres` for the glazed point of the casino. Switch to **Blue hour** to see the blue lighting on the hotel. Use `#dondaines` for the paths beside the park, `#turin` to look back at the station towers, and `#eurensemble` for the district from above. The [eastern models](src/dondaines.js) include the theatre roof, terraces and [25 neighbouring office and residential footprints](src/east.js). The geometry and visible streets represent selected blocks on this side of the station. The model simplifies underpasses and the changes in grade around the railway.
+
+## From the CIC to Rue des Canonniers
+
+[Preview the bank, road and bridge](Lille-Canonniers.jpg). Use `#cic` to face the glazed entrance of CIC Nord Ouest. The view at `#avenue` shows the two carriageways and the intersection with Rue des Canonniers. Look back toward the bank from the bridge at `#retour`. Follow `#canonniers` and `#carnot` to see the street north of Place Saint-Hubert.
+
+## From Vauban to Esquermes
+
+[Preview the western route](Lille-Esquermes.jpg). The last stretch of Rue Nationale (`#nationaleouest`) and Boulevard Vauban meet at Place du Maréchal-Leclerc (`#jonction`, `#leclerc`). Take Boulevard Bigo-Danel (`#bigo`) through `#cormontaigne` to Rue d’Isly (`#isly`, `#islynord`). The view at `#tacq` shows the split at Place Antoine-Tacq.
+
+[Preview Rue Bonte-Pollet](Lille-Bonte-Pollet.jpg). Reach the street via Rue Camille Desmoulins (`#desmoulins`). At `#bonte`, look through the Rue de la Bassée crossing. Select **Morning** to light the brickwork of [the corner house and its neighbours](src/bonte.js) at `#bonte29` and `#maisons`. The other end of the street appears at `#bonteouest` and `#moselle`.
+
+The [street frontage data](src/westBlocks.js) includes 1,366 exterior edges from 588 building footprints across these areas. The [street models](src/streetsWest.js) use simplified IGN road alignments. The [CIC model](src/canonniers.js) and the Bonte-Pollet corner use individual geometry. Most of the other façades combine measured plot widths and estimated heights with repeated architectural elements. Doors, window spacing, landscaping, lane markings and parked vehicles are artistic reconstructions.
+
+## Wazemmes and the southern boulevards
+
+[Visit the market](Lille-Wazemmes.jpg) from Rue Léon Gambetta (`#gambetta`). Visit the covered market (`#halles`), see the outdoor stalls on Place de la Nouvelle Aventure (`#wazmarche`) and look across the square at Saint-Pierre-Saint-Paul (`#wazeglise`). The stalls depict a market day. The side streets include Rue des Sarrazins (`#sarrazins`), Rue Jules Guesde (`#guesde`), Rue des Postes (`#postes`) and Rue de Wazemmes (`#wazrue`).
+
+[Follow the southern boulevards](Lille-Montebello.jpg) from Place Cormontaigne down Boulevard Montebello (`#montebello`), past the métro entrance (`#mmonte`) and the lycée (`#lycee`). The roundabout at Porte des Postes has two views, `#dorez` from above and `#portedp` at the skylights. Boulevard Victor Hugo (`#victor`, `#versparc`) leads to the south gate at Parc Jean-Baptiste Lebas (`#lebassud`).
+
+The [new frontage data](src/southBlocks.js) covers 2,452 exterior edges of 1,374 buildings. [Wazemmes](src/wazemmes.js) and the [southern boulevards](src/south.js) add landmark geometry. Street widths, façades, market stalls, métro entrances, road markings, foliage and vehicle positions are approximations. At Avenue Le Corbusier the model now preserves the pedestrian space between the junction and the Willy Brandt turnaround. The trees stand along the CIC side of the road.
+
+## Saint-Sauveur, the old port and the Citadelle
+
+[Preview the station and Quai du Wault](Lille-Saint-Sauveur.jpg). Open `#stso` for the three arched windows overlooking Boulevard Jean-Baptiste Lebas. Continue to the café terrace under the canopy (`#bistrot`) and the roof lights over the exhibition halls (`#cours`). The yard includes a representative arrangement of outdoor furniture, planting beds and marquees.
+
+Use `#wault` to look along the basin, `#bassin` for the waterfront from above and `#minimes` for the Couvent des Minimes. Move the camera to see the buildings reflected in the water. Nearby water uses a half-resolution mirror camera. The renderer reuses a texture unit from the station district for this pass and switches back when the camera leaves the area.
+
+[Preview the Esplanade and Citadelle](Lille-Citadelle.jpg). Follow `#facade` and `#deule` along the tree-lined canal and the moored barges. Visit the covered Pont Napoléon (`#napoleon`) or look across the Champ de Mars (`#champ`). Continue to the Porte Royale (`#porteroyale`), the central square (`#parade`) and the star-shaped perimeter (`#citadelle`). The model emphasizes the historic exterior. The walls, landscaping, gate relief and interior courtyards are artistic reconstructions. The [waterfront and courtyard data](src/waterBlocks.js) adds 501 façade sections on 203 footprints.
+
+## Exploring the wider Vieux-Lille district
+
+[Along Avenue du Peuple-Belge](Lille-Peuple-Belge.jpg), try `#peuple`, `#justice`, `#sucres` and `#pontneuf`. See the corner of the Maison de Gilles de la Boë (`#gilles`) and Place du Concert (`#concert`).
+
+[The northern streets and churches](Lille-Vieux-Lille-Nord.jpg) include Saint-André (`#standre`), Sainte-Catherine (`#catherine`), the birthplace of Charles de Gaulle on Rue Princesse (`#princesse`), Rue Saint-André (`#ruesaintandre`), Rue Voltaire (`#voltaire`) and Porte de Gand (`#portegand`).
+
+[Browse the side streets](Lille-Vieux-Lille-Rues.jpg) from `#basse`, `#rousseau`, `#doudin`, `#royalenord` and `#tours`. Press **M** for a plan view, then **L** for street names.
+
+The [district generator](scripts/oldTown.mjs) finds exposed edges in the IGN footprints and checks nearby buildings to avoid putting windows inside shared walls. It adds 2,904 façade sections on 2,004 buildings beyond the previous detailed streets. [See four crossings from above](Lille-Crossings.jpg). The [road model](src/crossings.js) uses the same centre lines as the street overlay. Its [working area](src/oldStreets.js) contains 408 mapped sections and 195 junctions with three or more approaches. This boundary is an approximation. Individual shopfronts, window patterns, roof details, road widths, crossings and plantings are reconstructed. Some rear façades, inner yards and peripheral streets retain the simpler city model.
+
+Run `node scripts/size.mjs` after building to count the triangles in the terrain, architecture and streamed city tiles, and report file sizes. The full mesh count includes geometry outside the current view.
+
+## Model and limitations
+
+The scene uses metres east, up and south of 50.63715° N, 3.0635° E. Building geometry covers a central 4.096 km square, a 512 m by 1,536 m western extension in Esquermes and a 3,072 m by 512 m southern extension around Porte des Postes. The 12.288 km aerial backdrop extends the horizon. The city uses a level base with local height differences for the streets, curbs and squares. The detailed model covers the centre of Lille and nearby districts. The outer areas of the municipality appear as aerial imagery. The central streets support close-up views. Outside the centre, the scene is most convincing from rooftop height or above.
+
+The data preparation step deduplicates 41,548 IGN records. It simplifies and triangulates footprint rings, preserves courtyards, and encodes heights and roof estimates. It excludes tiny or degenerate polygons and replaces selected sites with custom geometry, leaving 39,524 automatically generated buildings. A worker turns the compact data into batches of meshes for Three.js. Roof pitch and materials are estimates based on building dimensions, elevation fields and aerial colours. Tree placements are sampled from the imagery. The landmark models, façade textures, people and architectural details are interpretive. The stations are exterior reconstructions. Roof profiles, façade modules, signs, trains, track layouts and the heights of the roads and plazas are approximations. The scene has no navigable interiors or live train data. Lighting presets are artistic treatments. The aerial photographs contain some fixed shadows.
+
+The renderer uses multisampling, directional shadow maps, screen-space ambient occlusion, atmospheric haze and a depth-dependent focus pass. The stations have an additional aerial texture covering 1,024 metres at three pixels per metre. The renderer captures a top-down depth map of the district once at startup. The window shader traces reflected rays against this field and approximates the colours of the skyline and nearby buildings. The camera renders on demand while idle, and mobile displays use smaller shadow maps and aerial textures.
+
+## Sources
+
+- [Lille3000 site plan and photographs](https://lille3000.com/wp-content/uploads/2024/02/lille3000-appel-a-projets-week-ends-college-saint-sauveur-20240201.pdf#page=5), [Bistrot de St So](https://garesaintsauveur.lille3000.com/le-bistrot-de-st-so), [Quai du Wault waterfront](https://p.monumentum.fr/galerie/maxi/00839/839854-.jpg) and [Couvent des Minimes](https://alliance-couventdesminimes.fr/fr/page/acces-contact-hotel-charme-lille-centre.13633.html).
+- [Pont Napoléon](https://nord-decouverte.fr/le-pont-napoleon-la-citadelle-lille/), [Ville de Lille historic circuit](https://parcdelacitadelle.lille.fr/parcours/fortifications-vauban) and [Porte Royale façade](https://p.monumentum.fr/galerie/maxi/00088/88049-francais-porte-royale-de-la-citadelle-de-lillenord-departement-francais.jpg).
+- [Hauts-de-France heritage inventory on the Palais de Justice](https://inventaire.hautsdefrance.fr/dossier/IA59005537), [Halle aux Sucres](https://www.pss-archi.eu/immeubles/FR-59350-5226.html), [square on Avenue du Peuple-Belge](https://www.lille.fr/Nos-equipements/Square-de-l-avenue-du-Peuple-Belge) and [Maison de Gilles de la Boë](https://monumentum.fr/monument-historique/pa00107671/lille-maison-de-gilles-de-la-boe-dite-aussi-du-bon-bouillon).
+- Visual references for [Sainte-Catherine](https://www.seevisit.fr/france/hauts-de-france/lille/eglise-sainte-catherine), [Saint-André](https://openchurches.eu/fr-eu/edifices/lille-andre-eof), [Porte de Gand](https://www.waymarking.com/waymarks/wm153Q9_Porte_de_Gand_Lille_France) and [Rue Princesse](https://www.goodmorninglille.org/blog/maison-charles-de-gaulle).
+- [City of Lille on the Halles de Wazemmes](https://www.lille.fr/Vivre-a-Lille/Les-marches2/Halles-de-Wazemmes) and [the outdoor market](https://www.lille.fr/Wazemmes/Decouvrir-le-quartier/Marche-de-Wazemmes) informed the market-day reconstruction. Visual references include [Saint-Pierre-Saint-Paul](https://uploads.lebonbon.fr/source/2021/december/2026506/lille-eglise-saint-pierre-saint-paul-gospel_1_2000.jpg), [Lycée Montebello](https://www.pasch-net.de/resources/files/jpg1096/04_lille_lycee_international_montebello-formatkey-jpg-w1760r.jpg) and [the skylights at Porte des Postes](https://media-cdn.sygictraveldata.com/media/800x600/612664395a40232133447d33247d383334303533353439).
+- The [street-name layer](src/streetNames.js) uses [compiled IGN road segments](src/streetAxes.js). Run `node scripts/streets.mjs` with network access to regenerate them. The source names include abbreviations and inconsistent accents. Some nearby lanes are unnamed. Labels are filtered by available space and an approximate line-of-sight check.
+
+- The [CIC Nord Ouest profile](https://www.cic.fr/fr/groupe-cic/qui-sommes-nous/banques-regionales/cic-nord-ouest.html), [bank building record](https://www.pss-archi.eu/immeubles/FR-59350-2071.html) and [entrance photograph](https://cloudfront-eu-central-1.images.arcpublishing.com/infopro/RPK2S6ANVVNRVNFHN47KG2T5ZY.jpg) informed the station approach.
+- Western references include the [29 Rue Bonte-Pollet building record](https://www.pss-archi.eu/immeubles/FR-59350-76352.html), [photograph of the chamfered corner](https://3.bp.blogspot.com/-lQZ2qeZJlVY/TdEnd12A1tI/AAAAAAAAArE/HUBp4sml3hA/s1600/rue%2Bbonte%2Bpollet%2B1%2Bgillon.jpg) and [Rue d’Isly façades](https://storage.canalblog.com/65/88/419783/58512278.jpg).
+- The station approach draws on [Rue Faidherbe](https://bocir-medias-prod.s3.fr-par.scw.cloud/medias/fXRZGVmtA7/image/Rue_Faidherbe__Lille__20181744261070481.jpg), [Place de la Gare](https://www.storee-retail.com/wp-content/uploads/STOREE-RETAIL-PLACE-DE-LA-GARE-LILLE.jpg), [Saint-Maurice from above](https://custom-images.strikinglycdn.com/res/hrscywv4p/image/upload/c_limit%2Cfl_lossy%2Ch_9000%2Cw_1200%2Cf_auto%2Cq_auto/1242356/741900_844712.jpeg), [the Tripostal](https://auboutdemesreves-lille3000.com/wp-content/uploads/2023/09/tripostal.jpeg), [Euralille’s corner entrance](https://images.trvl-media.com/lodging/2000000/1120000/1114000/1113912/26c0e9ad.jpg?impolicy=resizecrop&ra=fill&rh=575&rw=575) and [the Euraflandres project](https://www.lillemetropole.fr/euraflandres).
+- The western models use [Boulevard de la Liberté](https://www.bnppre.fr/sites/default/files/styles/max_1300x1300/public/offers/a4/a44c44f90d862eb960bfcadb91997307cba68e38.jpg.webp?itok=vYIuMkeY), [the university courtyard](https://www.jds.fr/medias/image/cour-d-honneur-de-l-universite-catholique-de-lille-750319-1200-0.webp) and [the chapel](https://www.nordbat.com/media/g24fohx4/2021-11-05-chapelle-icl2.jpg) as visual references.
+- Eastern district references include [Viguier’s architectural project](https://viguier.com/fr/projet/hotel-casino-lucien-barriere-lille/), [the Barrière resort press kit](https://a.storyblok.com/f/287000/x/53eb2e1ed7/dp-lille-resort-barriere.pdf#page=5) and [the CAUE account of the Chaude Rivière district](https://www.caue-observatoire.fr/ouvrage/ensemble-de-bureaux-perspective-lille-59/).
+- © IGN, [BD TOPO®](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO) building and road data and [BD ORTHO®](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-ORTHO) aerial imagery, GéoPlateforme extracts updated 12 December 2026, [Open Licence 2.0](https://github.com/etalab/licence-ouverte/blob/master/open-licence.md).
+- [Texture prompts and files](scripts/textures.md) document the thirteen generated textures. The poster and navigation thumbnails are screenshots of the running renderer.
+- Municipal references include [Parc Jean-Baptiste Lebas](https://www.lille.fr/Nos-equipements/Parc-Jean-Baptiste-Lebas), [the Solférino works](https://www.lille.fr/Vauban-Esquermes/Actualites/Rue-de-Solferino-fin-des-travaux), [Place Philippe-Lebon](https://www.lillemetropole.fr/actualites/solferino-et-philippe-lebon-le-coeur-de-lille-reinvente) and [Théâtre Sébastopol](https://www.lille.fr/var/www/storage/images/mediatheque/mairie-de-lille/annuaire-equipements/visuels-annuaire/theatre-sebastopol/57492-2-fre-FR/Theatre-Sebastopol.jpg).
+- Street and building references include [Place aux Oignons](https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0c/a2/56/07/place-aux-oignons.jpg?h=1200&s=1&w=1200), [Hospice Comtesse](https://cdn.generationvoyage.fr/2022/12/Musee-de-lHospice-Comtesse-lille.jpg), [the cathedral gardens](https://custom-images.strikinglycdn.com/res/hrscywv4p/image/upload/c_limit%2Cfl_lossy%2Ch_9000%2Cw_1200%2Cf_auto%2Cq_auto/1242356/556500_313556.jpg), [Rue de Gand](https://uploads.lebonbon.fr/source/2021/june/47968/restaurant-rue-de-gand_2_1600.jpg), [Le Nouveau Siècle](https://api.cloudly.space/resize/crop/1200/627/60/aHR0cHM6Ly9oYXV0c2RlZnJhbmNlLm1lZGlhLnRvdXJpbnNvZnQuZXUvdXBsb2FkL0xpbGxlLS0tTm91dmVhdS1TaWVjbGUtLUxhdXJlbnQtSmF2b3ktMy5qcGc%3D/image.jpg), [Saint-Michel](https://structurae.net/fr/ouvrages/eglise-saint-michel-1875-lille), [Rue Solférino](https://www.lille.fr/var/www/storage/images/mediatheque/mairie-de-lille/actualites/images/2024/janvier-2024/solferino_mai-2024/3410167-3-fre-FR/Solferino_mai-2024.jpg) and [the park paths](https://images.mnstatic.com/dc/88/dc882136972a174f6441582e848ce1d6.jpg?aspect_ratio=980%3A880&fit=crop&format=pjpg&height=880&quality=75&width=980).
+- Sources for this route include [Printemps Lille](https://www.printemps.com/fr/fr/printemps-lille), [UGC](https://www.ugc.fr/cinema.html?code=LILLE), [the parish directory](https://paroissesdelille.fr/vie-spirituelle/reprise-des-messes-dans-le-doyenne/), [the Sacré-Cœur spire](https://www.goodmorninglille.org/blog/eglise-du-sacre-coeur-lille), [the city’s guide to Square Foch](https://www.lille.fr/Nos-equipements/Squares-Foch-et-Dutilleul) and [the Hôtel de Ville heritage inventory](https://pop.culture.gouv.fr/notice/merimee/PA59000078).
+- Visual checks used photographs of [Printemps](https://www.petitfute.com/medias/membre/avis/originale/e4/7c/5c254408c48dd_0.jpg), [the display windows](https://vozer.s3.eu-west-3.amazonaws.com/production/1690046585/yr3tsoj2s6e5kp28lbzoxftmrabo/printemps-3-e1647601673280.jpg), [Rue de Béthune](https://photo620x400.mnstatic.com/81d01c2b0f1663e39cc44dfa0f37ce6a/rue-de-bethune.jpg), [the cinema](https://media.travelm.de/travelm-bucket/AJnk2cwnRjGmjcsBVb-naSKp8-T2t1S-T_Ie2cwtBzq-vtk7VOo4fFBXHqvy7hCpIXjmZBW9ilMzZAenGQmtEy48PZsJEJIo0mQw7sLEujKkYA54e2Xe214KHmhwpKrNmr-xpJELHuMy4MpPYOZDRA%3Ds1600-w1600.jpg), [the glazed shopfront](https://media.fashionnetwork.com/m/e124/c55b/ee1d/9c3e/6262/0ba0/b558/855f/8e1a/2428/2428.jpg), [Sacré-Cœur](https://custom-images.strikinglycdn.com/res/hrscywv4p/image/upload/c_limit%2Cfl_lossy%2Ch_9000%2Cw_1200%2Cf_auto%2Cq_auto/2591021/162577_802816.jpeg), [Place de la République](https://mhc.lille.fr/sites/default/files/styles/full/public/open-agenda/oa_f1273afe81538e2af1ede6d5669130a4.png?h=41f55a5b&itok=aTZ2oxEE), [Palais des Beaux-Arts](https://www.petitfute.com/medias/mag/40426/originale/AdobeStock_646264907-1024x768.jpeg), [the Préfecture](https://www.permis-apoints.com/images/prefecture-du-nord.jpg) and [Hôtel de Ville](https://www.lille.fr/var/www/storage/images/mediatheque/mairie-de-lille/actualites/images/2025/septembre-2025/beffroi-et-mairie/3849260-1-fre-FR/Beffroi-et-mairie.jpg).
+- Visual references for the square include [Hôtel Carlton](https://media.koobit.com/the-carlton-hotel-seen-from-place-du-theatre-lil-86771.jpg), [La Voix du Nord](https://montres-eho.fr/img/cms/article%20de%20blog/Lille_grand_place.webp), [Le Furet du Nord and Hôtel Bellevue](https://images.trvl-media.com/place/6063947/98ae5e61-721a-4988-a1f5-a98aa1192ad8.jpg), [Théâtre du Nord](https://cdn.artishoc.coop/4a71b250-4b38-48ca-a9b2-33d668759290/v1/medias/eyJfcmFpbHMiOnsibWVzc2FnZSI6Ik16ZzRNakV6IiwiZXhwIjpudWxsLCJwdXIiOiJtZWRpYS9tZWRpYV9pZCJ9fQ%3D%3D--d6f85dfb5cf5b4f5afd6702359c9c100ab0d9b5e0ee2b9b9944b60f38de14541/f78c4d672ed5/facade-renovee-tdn-2.jpg), [Vieille Bourse](https://p.monumentum.fr/galerie/maxi/00088/88009-francais-la-vieille-bourse-de-lille-nord-facade-cote-place-du-general-de-gaulle.jpg), [Rang du Beauregard](https://files.structurae.net/files/photos/64/lille/p1030271.jpg), [the Déesse](https://media.routard.com/image/89/6/pt153396.1361896.w430.jpg) and [an aerial view of the rooflines](https://uploads.lebonbon.fr/source/2025/Lille/octobre/ville-lille-batiments.jpg). The façades and ornaments are artist interpretations. The reference photographs are not bundled.
+- The [Galerie Alcide building record](https://www.pss-archi.eu/immeubles/FR-59350-88557.html) helped identify the passage. Street-level references include [Galerie Alcide](https://vozer.s3.eu-west-3.amazonaws.com/production/1690051273/nbzcoiuhni7j2imzs81j5c6qvtv1/alcide-4-1-scaled.jpg), [Palais Rihour](https://www.reisroutes.be/userfiles/fotos/palais-rihour_11641_xl.jpg), [the restaurant row](https://d1k4bi32qf3nf2.cloudfront.net/place/2020/03/visuels_1652_lille-place-rihour_1.jpg), [the métro skylight](https://static-cms.routard.com/web-routard/uploads/medium_pt153824_1362324_13b2c34b8e.jpg), [Méert](https://p.monumentum.fr/galerie/maxi/00088/88542-francais-maison-meert-rue-esquermoise-lille.jpg), [rue Esquermoise](https://www.merian.de/uploads/media/jalag-4x3/04/12514-lille-Rue-Esquermoise-02%C2%A9Mathieu-Lassalle.jpg?v=1-0) and [the bank](https://www.lagazettefrance.fr/thumbs/1200%C3%9710000/articles/2022/11/Cote-Rihour-IM-light.jpg).
+- [Aerial reference](https://www.lebonbon.fr/lille/societe/lille-top-national-tres-convoite/) and [belfry reference](https://www.galerie-photos.org/photos/photo-538-beffroi-de-la-chambre-de-commerce-de-lille-66.html) were used for visual checks.
+- Architectural references include [OMA’s Euralille master plan](https://www.oma.com/projects/euralille), the [Lille-Flandres elevation](https://www.newofficeeurope.com/images/offices/office-place-de-la-gare-lille-0-hero.jpg), a [station and tower photograph](https://www.liberallandscape.org/wp-content/uploads/2023/03/Lille-Euralille-Tour-de-Lille-over-Lille-Gare-Lille-Europe-scaled.jpg), [Tour de Lille](https://www.pss-archi.eu/immeubles/FR-59350-14.html), [Tour Lilleurope](https://societetoureiffel.com/buildings/lille-europe/) and the [Westfield entrance](https://images.eu.ctfassets.net/1e76kztii87u/4Co570st5G7uZqmgk4DYgV/057c272069be62d88e3af6f70eff804a/Westfield-Euralille-Header.jpg).
+- Ville de Lille photographs of [Notre-Dame de la Treille](https://www.lille.fr/var/www/storage/images/mediatheque/mairie-de-lille/annuaire-equipements/visuels-annuaire/cathedrale-de-la-treille/67804-2-fre-FR/Cathedrale-de-la-Treille.jpg) and the [City Hall belfry](https://www.lille.fr/var/www/storage/images/mediatheque/mairie-de-lille/actualites/images/2026/janvier-2026/qfal-beffroi-porte-paris/3925556-1-fre-FR/QFAL-beffroi-Porte-Paris_news_image_top.jpg) guided the landmark geometry.
+- The build writes third-party notices for Three.js, Lucide, DM Sans and Source Serif 4 to `dist/NOTICES.txt` and embeds them in `Lille.html`.
+
+The processed assets are included. Optional regeneration with `node scripts/prepare.mjs` needs ImageMagick and access to the IGN WFS and WMS endpoints. It caches downloads under `.cache/`. Current data can change and the landmark exclusions reference the original building IDs. Review new source data before replacing a release.

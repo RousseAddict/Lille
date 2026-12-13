@@ -1,0 +1,516 @@
+// Prepare the standalone archive from IGN GéoPlateforme WFS and orthophoto data.
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { gzipSync } from 'node:zlib'
+import { ShapeUtils, Vector2 } from 'three'
+
+import { dedicated } from '../src/extension.js'
+import { waterfront, canal, approach, inBasin } from '../src/waterfront.js'
+import { parkCorridors } from '../src/parkStreets.js'
+import { waterBlocks } from '../src/waterBlocks.js'
+import { southBlocks } from '../src/southBlocks.js'
+import { westBlocks } from '../src/westBlocks.js'
+import { south, extension, boulevards } from '../src/routes.js'
+import { easternPlots } from '../src/east.js'
+import { avenues } from '../src/avenues.js'
+import { blocks } from '../src/blocks.js'
+import { frontages } from '../src/plots.js'
+const streetRoofs = new Set(
+  [frontages, blocks, avenues, westBlocks, southBlocks, waterBlocks]
+    .flatMap((source) => Object.values(source))
+    .flat()
+    .map(([id]) => 'batiment.' + id),
+)
+const dir = process.argv[2] || '.cache'
+mkdirSync(dir, { recursive: true })
+const assets = 'public/assets/'
+const wms =
+  'https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&FORMAT=image/jpeg&CRS=CRS:84&'
+const wfs =
+  'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=BDTOPO_V3:batiment&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&COUNT=5000&PROPERTYNAME=geometrie,hauteur,altitude_maximale_toit,altitude_minimale_sol,nature,nombre_d_etages,materiaux_de_la_toiture&BBOX='
+const box = (x, z, w) =>
+  [3.0635 + x / 70750, 50.63715 - (z + w) / 111240, 3.0635 + (x + w) / 70750, 50.63715 - z / 111240]
+    .map((a) => a.toFixed(8))
+    .join(',')
+async function ensure(name, url) {
+  const file = dir + '/' + name
+  if (!existsSync(file)) {
+    const res = await fetch(url)
+    if (!res.ok) throw Error(res.status + ' ' + url)
+    writeFileSync(file, Buffer.from(await res.arrayBuffer()))
+  }
+  return file
+}
+for (const [name, width, resolution, west = -width / 2, north = -width / 2] of [
+  ['westOrtho', 1536, 2048, -2560, 640],
+  ['old', 1024, 3072],
+  ['stations', 1024, 4096, 300, -370],
+  ['city', 4096, 4096],
+  ['far', 12288, 4096],
+]) {
+  const file = await ensure(
+    name + '.jpg',
+    wms + 'WIDTH=' + resolution + '&HEIGHT=' + resolution + '&BBOX=' + box(west, north, width),
+  )
+  if (!existsSync(assets + name + '.webp'))
+    execFileSync('magick', [
+      file,
+      '-resize',
+      name === 'stations' ? '3072x3072' : resolution + 'x' + resolution,
+      '-quality',
+      '86',
+      assets + name + '.webp',
+    ])
+}
+const core = execFileSync('magick', [dir + '/city.jpg', '-depth', '8', 'rgb:-'], { maxBuffer: 52e6 })
+// Preserve one metre samples and the original grid origin in the core.
+const west = execFileSync(
+  'magick',
+  [dir + '/westOrtho.jpg', '-resize', '1536x1536', '-depth', '8', 'rgb:-'],
+  { maxBuffer: 9e6 },
+)
+const southPhoto = await ensure(
+  'southOrtho.jpg',
+  wms + 'WIDTH=3072&HEIGHT=3072&BBOX=' + box(-2048, 1536, 3072),
+)
+execFileSync('magick', [
+  southPhoto,
+  '-crop',
+  '3072x1024+0+0',
+  '+repage',
+  '-quality',
+  '88',
+  assets + 'southOrtho.webp',
+])
+const lower = execFileSync(
+  'magick',
+  [southPhoto, '-crop', '3072x512+0+512', '+repage', '-depth', '8', 'rgb:-'],
+  { maxBuffer: 6e6 },
+)
+const stride = 4608
+const pixels = new Uint8Array(stride * 4608 * 3)
+for (let z = 0; z < 4096; z++) {
+  const i = z * 4096 * 3
+  pixels.set(core.subarray(i, i + 4096 * 3), (z * stride + 512) * 3)
+  if (z >= 2688) {
+    const j = (z - 2688) * 1536 * 3
+    pixels.set(west.subarray(j, j + 512 * 3), z * stride * 3)
+  }
+}
+for (let z = 0; z < 512; z++)
+  pixels.set(lower.subarray(z * 9216, (z + 1) * 9216), ((4096 + z) * stride + 512) * 3)
+import { historicEdges } from './oldTown.mjs'
+import { rim } from '../src/citadelle.js'
+import { oldStreets } from '../src/oldStreets.js'
+const buildings = new Map()
+for (let j = 0; j < 9; j++)
+  for (let i = j >= 5 && j < 8 ? -1 : 0; i < (j === 8 ? 6 : 8); i++) {
+    const file = await ensure(
+      'block' + j + i + '.json',
+      wfs + box((i - 4) * 512, (j - 4) * 512, 512) + ',EPSG:4326',
+    )
+    const tile = JSON.parse(readFileSync(file))
+    if (tile.numberMatched !== tile.numberReturned) throw Error('Incomplete ' + file)
+    for (const f of tile.features) buildings.set(f.id, f)
+  }
+console.log(buildings.size, 'building records')
+
+function simplify(ring) {
+  const points = ring
+    .slice(1)
+    .map(([x, y]) => new Vector2(Math.round((x - 3.0635) * 707500), Math.round((50.63715 - y) * 1112400)))
+  const tolerance = Math.hypot(points[0].x, points[0].y) < 3800 ? 2.3 : 5
+  let i = 0
+  while (i < points.length && points.length >= 3) {
+    const n = points.length,
+      a = points[(i + n - 1) % n],
+      b = points[i],
+      c = points[(i + 1) % n]
+    const cross = Math.abs((a.x - c.x) * (b.y - c.y) - (a.y - c.y) * (b.x - c.x))
+    if (cross <= tolerance * a.distanceTo(c) || b.distanceTo(a) < tolerance) {
+      points.splice(i, 1)
+      if (i) i--
+    } else i++
+  }
+  return points
+}
+const tiles = new Map(),
+  built = new Uint8Array(stride * 4608)
+let seed = 120607
+function random() {
+  seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+  return seed / 4294967296
+}
+function cell(x, z) {
+  const key = (Math.floor(x / 256) + 8) * 32 + Math.floor(z / 256) + 8
+  if (!tiles.has(key))
+    tiles.set(key, { x: Math.floor(x / 256) * 256 + 128, z: Math.floor(z / 256) * 256 + 128, records: [] })
+  return tiles.get(key).records
+}
+const pixel = (x, z) => Math.floor(x + 2560) + stride * Math.floor(z + 2048)
+// Rasterise these footprints for the vegetation mask before replacing their meshes.
+const detailed = new Set(
+  [
+    ...dedicated,
+    // Hotel, casino and theatre, with the offices along the eastern ring road
+    11203532,
+    21049608,
+    21049504,
+    ...easternPlots.map(([id]) => id),
+    // Université Catholique, Saint-Maurice, station access and the Tri Postal annex
+    34398419,
+    34398420,
+    34400714,
+    34400850,
+    34407201,
+    // Sébastopol, Saint-Michel, Nouveau Siècle and Place aux Oignons
+    34400694,
+    34400695,
+    34376998,
+    34400712,
+    20187216,
+    19616640,
+    19616652,
+    19616649,
+    19616636,
+    20949039,
+    // Sacré-Cœur, Hôtel de Ville, Palais des Beaux-Arts and the Préfecture courtyard
+    34396561,
+    21055699,
+    34400586,
+    34400725,
+    34400724,
+    34400691,
+    34400722,
+    34400723,
+    // République métro amphitheatre
+    40268179,
+    // Palais Rihour, war memorial, métro skylight, kiosk and the Rue Basse corner
+    34399493,
+    34399492,
+    34400676,
+    34400677,
+    34402652,
+    // Historic centre, cathedral, campanile and city hall belfry
+    16307877,
+    16307878,
+    34403779,
+    34404985,
+    34403825,
+    21055700,
+    // The two ends of rue Esquermoise, the small houses and the Rang du Beauregard
+    34402738,
+    34402735,
+    34402734,
+    34402737,
+    34402741,
+    34399683,
+    34399687,
+    34403610,
+    34403597,
+    34403596,
+    34403599,
+    34403593,
+    34403598,
+    34403560,
+    34403559,
+    34403815,
+    34403812,
+    34403814,
+    34403816,
+    34403818,
+    34403817,
+    34403810,
+    34403813,
+    34403586,
+    34403587,
+    34403585,
+    34403583,
+    34403581,
+    34403580,
+    34403576,
+    34403577,
+    34403574,
+    34403570,
+    34403572,
+    34403571,
+    34403573,
+    34403566,
+    34403582,
+    34403584,
+    34403589,
+    34403588,
+    // Carlton, Bellevue corner, theatre steps and the corner facing the Bourse
+    34403545,
+    34399702,
+    34399700,
+    34399699,
+    34399780,
+    34399778,
+    34399736,
+    34399774,
+    34399456,
+    34399457,
+    34399448,
+    34399473,
+    34399474,
+    34399481,
+    34399472,
+    34399482,
+    // Lille-Flandres and its platform buildings
+    6230866,
+    34400715,
+    34399495,
+    34400754,
+    34400755,
+    34400751,
+    34400756,
+    34401006,
+    34400877,
+    34400875,
+    34400876,
+    34400878,
+    34400879,
+    // Lille-Europe, Tour de Lille and Tour Lilleurope
+    34407245,
+    34407234,
+    34407247,
+    34407235,
+    34407236,
+    34407246,
+    34407243,
+    // Euralille
+    34401009,
+    34407212,
+    34407213,
+    34407233,
+    34401007,
+    34407232,
+    34401008,
+    34400880,
+    34400881,
+    34400882,
+    34400883,
+    34400884,
+    34400885,
+    34400886,
+    34400887,
+    34407214,
+    34407215,
+    11203357,
+  ].map((n) => 'batiment.' + n),
+)
+// Keep the backs of deep buildings when modelling their street wings separately.
+// Each plane is measured in metres from the mapped street line.
+const rearLots = new Map()
+function cutBack(ids, x, z, u, v, depth) {
+  const length = Math.hypot(u - x, v - z)
+  for (const id of ids)
+    rearLots.set(
+      'batiment.' + id,
+      (p) => ((p.x / 10 - x) * (v - z) - (p.y / 10 - z) * (u - x)) / length - depth,
+    )
+}
+cutBack([34399770, 34399769, 34399767, 34399766, 34399762, 34399760, 34399765], -9, 87, -46.3, 15.9, 11)
+cutBack([34399447], 32.1, 77.3, 14.6, 92.3, 12)
+cutBack([34399449, 34399458, 34399462, 34399468], 92, 30, 32.1, 77.3, 10.3)
+function behindFront(ring, distance) {
+  const out = []
+  for (let j = 0; j < ring.length; j++) {
+    const a = ring[j],
+      b = ring[(j + 1) % ring.length]
+    const u = distance(a),
+      v = distance(b)
+    if (u >= 0) out.push(a)
+    if (u >= 0 !== v >= 0)
+      out.push(
+        a
+          .clone()
+          .lerp(b, u / (u - v))
+          .round(),
+      )
+  }
+  return out
+}
+historicEdges(buildings, simplify, detailed, streetRoofs)
+let count = 0
+for (const { geometry, properties: p, id } of buildings.values())
+  for (const polygon of geometry.coordinates) {
+    let [outer, ...holes] = polygon.map(simplify)
+    if (outer.length < 3 || Math.abs(ShapeUtils.area(outer)) < 300) continue
+    holes = holes.filter((a) => a.length >= 3)
+    let points = [outer, ...holes].flat()
+    const xs = outer.map((p) => p.x / 10),
+      zs = outer.map((p) => p.y / 10)
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2,
+      z = (Math.min(...zs) + Math.max(...zs)) / 2
+    let triangles = ShapeUtils.triangulateShape(outer, holes)
+    let red = 0,
+      dark = 0,
+      samples = 0
+    for (const [a, b, c] of triangles) {
+      const A = points[a],
+        B = points[b],
+        C = points[c]
+      const v = pixel((A.x + B.x + C.x) / 30, (A.y + B.y + C.y) / 30) * 3
+      let r = pixels[v],
+        g = pixels[v + 1],
+        b2 = pixels[v + 2]
+      if (r > g * 1.22 && r > b2 * 1.27) red++
+      if ((r + g + b2) / 3 < 115) dark++
+      samples++
+      const x0 = Math.floor(Math.min(A.x, B.x, C.x) / 10),
+        x1 = Math.ceil(Math.max(A.x, B.x, C.x) / 10)
+      const z0 = Math.floor(Math.min(A.y, B.y, C.y) / 10),
+        z1 = Math.ceil(Math.max(A.y, B.y, C.y) / 10)
+      for (let i = x0; i <= x1; i++)
+        for (let j = z0; j <= z1; j++) {
+          const inside = (a, b) => (i * 10 - a.x) * (b.y - a.y) - (j * 10 - a.y) * (b.x - a.x) <= 0
+          if (inside(A, B) && inside(B, C) && inside(C, A)) built[pixel(i, j)] = 1
+        }
+    }
+    // The exchange covers many small cadastral lots. Replace the whole courtyard block.
+    if (
+      detailed.has(id) ||
+      (Math.abs((x - 55.6) * 0.816 - (z - 12.1) * 0.578) < 20.8 &&
+        Math.abs((x - 55.6) * 0.578 + (z - 12.1) * 0.816) < 16.8)
+    )
+      continue
+    if (rearLots.has(id)) {
+      outer = behindFront(outer, rearLots.get(id))
+      if (outer.length < 3) continue
+      holes = holes.map((h) => behindFront(h, rearLots.get(id))).filter((h) => h.length >= 3)
+      triangles = ShapeUtils.triangulateShape(outer, holes)
+      points = [outer, ...holes].flat()
+    }
+    let h = p.hauteur || (p.nombre_d_etages || 2) * 3.3
+    h = Math.max(2, h)
+    if (rearLots.has(id)) h = Math.min(h, 16)
+    const roof = red > samples * 0.23 ? 1 : dark > samples * 0.56 ? 2 : 3
+    const rise = p.altitude_maximale_toit - p.altitude_minimale_sol - h
+    const pitch =
+      streetRoofs.has(id) || rearLots.has(id) ? 0 : rise > 0 ? Math.min(8, rise) : roof === 3 ? 0 : 3
+    if (!triangles.length) continue
+    const record = cell(x, z)
+    record.push(
+      points.length,
+      holes.length,
+      triangles.length,
+      Math.round(h * 10),
+      Math.round(pitch * 10),
+      roof,
+      ...holes.map((a) => a.length),
+      ...points.flatMap((p) => [p.x, p.y]),
+      ...triangles.flat(),
+    )
+    count++
+  }
+// Omit sampled crowns where surveyed avenues and forecourts have explicit planting.
+const axes = Object.values({ ...boulevards, ...extension, ...south, ...parkCorridors, ...waterfront, approach }).flatMap(
+  (points) =>
+    points.slice(1).map(([u, v], i) => {
+      const [x, z] = points[i],
+        dx = u - x,
+        dz = v - z
+      return [x, z, dx, dz, dx * dx + dz * dz]
+    }),
+)
+function planted(x, z) {
+  if (
+    x < -1000 &&
+    x > -1700 &&
+    z < -110 &&
+    z > -700 &&
+    rim.some(([a, b], i) => {
+      const [u, v] = rim[(i + 1) % rim.length],
+        dx = u - a,
+        dz = v - b,
+        t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)))
+      return (x - a - t * dx) ** 2 + (z - b - t * dz) ** 2 < 20 ** 2
+    })
+  )
+    return true
+  if (
+    x < 160 &&
+    x > -216 &&
+    z < -404 &&
+    z > -1239 &&
+    oldStreets.some(
+      ({ name, points }) =>
+        name === 'Avenue du Peuple-Belge' &&
+        points.slice(1).some(([u, v], i) => {
+          const [a, b] = points[i],
+            dx = u - a,
+            dz = v - b,
+            t = Math.min(1, Math.max(0, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)))
+          return (x - a - t * dx) ** 2 + (z - b - t * dz) ** 2 < 13 ** 2
+        }),
+    )
+  )
+    return true
+  if (x > 423 && x < 892 && z > 1080 && z < 1250) return true
+  if (x < -586 && x > -770 && z > -130 && z < 10 && inBasin(x, z)) return true
+  if (
+    x < -670 &&
+    x > -1100 &&
+    z < -40 &&
+    canal.slice(1).some(([u, v], i) => {
+      const [a, b] = canal[i],
+        dx = u - a,
+        dz = v - b,
+        t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)))
+      return (x - a - t * dx) ** 2 + (z - b - t * dz) ** 2 < (i < 13 ? 36 : 19) ** 2
+    })
+  )
+    return true
+  if (x>72 && x<208 && z>-145 && z<0 && Math.abs(x+z*.55-123)<30) return true
+  if (Math.hypot(x + 1346, z + 426) < 148) return true
+
+  if (Math.hypot(x + 954, z - 2094) < 62 || Math.hypot(x + 978, z - 1220) < 66) return true
+  if (x > 404 && x < 592 && z > -131 && z < 49) return true
+  if (x > 897 && x < 1172 && z > 0 && z < 190 && z > (x - 970) * 1.57 - 92) return true
+  if (x > 350 && x < 742 && z > -53 && z < 140) return true
+  if (x < -1100 && x > -1301 && z > 340 && z < 571 && Math.abs((x + 1213) * 0.83 + (z - 471) * 0.55) < 51)
+    return true
+  return axes.some(([a, c, dx, dz, l]) => {
+    const t = Math.min(1, Math.max(0, ((x - a) * dx + (z - c) * dz) / l))
+    return (x - a - t * dx) ** 2 + (z - c - t * dz) ** 2 < 14 * 14
+  })
+}
+let trees = 0
+for (let i = -2556; i < 2040; i += 6)
+  for (let j = i < -2040 ? 648 : -2040; j < (i >= -2040 && i < 1014 ? 2550 : 2040); j += 6) {
+    const x = i + random() * 6,
+      z = j + random() * 6,
+      k = pixel(x, z)
+    if (built[k] || (z > 991 && z < 1406 && Math.abs(x - 391 - 0.022 * (z - 1190)) < 41)) continue
+    let leafy = 0
+    for (const off of [
+      0,
+      -2,
+      2,
+      2 * stride,
+      -2 * stride,
+      -2 * stride - 2,
+      2 * stride + 2,
+      2 * stride - 2,
+      -2 * stride + 2,
+    ]) {
+      const v = (k + off) * 3,
+        r = pixels[v],
+        g = pixels[v + 1],
+        b = pixels[v + 2]
+      if (g > r * 1.046 && g > b * 1.043 && g > 31 && g < 127 && !built[k + off]) leafy++
+    }
+    if (leafy >= 5 && !planted(x, z)) {
+      cell(x, z).push(-1, Math.round(10 * x), Math.round(10 * z), Math.round(65 + random() * 100))
+      trees++
+    }
+  }
+const packed = []
+for (const tile of [...tiles.values()].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
+  packed.push(tile.x, tile.z, tile.records.length & 65535, tile.records.length >>> 16)
+  for (const n of tile.records) packed.push(n)
+}
+console.log(count, 'generated buildings,', trees, 'trees')
+writeFileSync(assets + 'lille.bin', gzipSync(new Int16Array(packed), { level: 9 }))

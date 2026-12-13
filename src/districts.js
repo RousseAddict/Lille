@@ -1,0 +1,78 @@
+import { oldMonuments } from './vieuxMonuments.js'
+import { peuple } from './peuple.js'
+import { oldPaving, connectRoads } from './crossings.js'
+import { viaduct } from './viaduct.js'
+import { neighbourhood } from './southernStreets.js'
+import { parkQuarter } from './parkQuarter.js'
+import { theatre } from './theatre.js'
+import { citadelleBuildings } from './citadelleBuildings.js'
+import { citadelle } from './citadelle.js'
+import { wault, esplanade, champ } from './deule.js'
+import { saintSauveur } from './saintSauveur.js'
+import { quartier, montebello, porte, victor } from './south.js'
+import { halles, saints,folie } from './wazemmes.js'
+import { bonte } from './bonte.js'
+import { canonniers, nationaleWest, esquermes } from './streetsWest.js'
+import { cic } from './canonniers.js'
+import { liberte, vauban } from './boulevards.js'
+import { university } from './university.js'
+import { barriere, dondaines, easternBlocks } from './dondaines.js'
+import { maurice } from './maurice.js'
+import { Batch } from './geometry.js'
+import { lebas, oldTown, boulevard, republicEdges } from './promenades.js'
+import { sebastopol, siecle, saintMichel } from './auditoriums.js'
+import { elevations } from './elevations.js'
+
+export function* districts() {
+  yield* elevations()
+  const roads = []
+  for (const model of [
+    sebastopol,
+    siecle,
+    saintMichel,
+    lebas,
+    parkQuarter,
+    viaduct,
+    saintSauveur,
+    wault,
+    esplanade,
+    champ,
+    citadelle,
+    citadelleBuildings,
+    theatre,
+    boulevard,
+    republicEdges,
+    oldTown,
+    oldPaving,
+    b=>oldPaving(b,neighbourhood),
+    peuple,
+    oldMonuments,
+    maurice,
+    cic,
+    canonniers,
+    nationaleWest,
+    esquermes,
+    bonte,
+    quartier,
+    halles,
+    folie,
+    saints,
+    montebello,
+    porte,
+    victor,
+    liberte,
+    vauban,
+    university,
+    barriere,
+    dondaines,
+    easternBlocks,
+  ]) {
+    const b = new Batch()
+    b.roads = roads
+    model(b)
+    yield b.finish()
+  }
+  const joins = new Batch()
+  connectRoads(joins, roads)
+  yield joins.finish()
+}

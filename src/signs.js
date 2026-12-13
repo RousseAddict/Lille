@@ -1,0 +1,208 @@
+import { CanvasTexture } from 'three'
+import { LETTERS } from './geometry.js'
+
+// One atlas keeps dial faces and lettering in the same draw call as the architecture.
+const labels = [
+  ['GARE   DE   LILLE   FLANDRES', 'bold 80px Georgia', '#ffe09a'],
+  ['GARE DE LILLE FLANDRES', '80px Arial', '#ffffff'],
+  ['GARE DE LILLE EUROPE', '80px Arial', '#ffffff'],
+  ['Westfield', 'italic bold 108px Georgia', '#ff2a30'],
+  ['EURALILLE', '78px Arial', '#ffffff'],
+  ['T R I P O S T A L', 'bold 90px Arial', '#ffffff'],
+  ['SNCF', 'italic bold 90px Arial', '#ffffff'],
+  ['LILLE EUROPE', 'bold 86px Arial', '#ffffff'],
+]
+// Three columns beneath the station labels hold shop signs and street names.
+const shops = {
+  carlton: ['C A R L T O N', 'bold 54px Georgia', '#ffffed'],
+  hotel: ['HÔTEL', 'bold 52px Georgia', '#ffffed'],
+  stars: ['✶   ✶   ✶   ✶', '44px Arial', '#ffe190'],
+  voix: ['L A   V O I X   D U   N O R D', 'bold 48px Arial', '#ffe3a1'],
+  furet: ['le furet du nord', 'bold 51px Arial', '#ffffff'],
+  books: ['le furet du nord', 'bold 51px Arial', '#e11b29'],
+  belle: ['Hôtel Bellevue', 'italic 55px Georgia', '#fff8df'],
+  garde: ['THÉÂTRE DU NORD', 'bold 45px Georgia', '#e1b968'],
+  fnac: ['fnac', 'bold 59px Arial', '#ffffff'],
+  club: ['LE CLUB', '44px Arial', '#ffefe2'],
+  bourse: ['LA BOURSE', 'bold 48px Georgia', '#ffe8ab'],
+  restaurant: ['GRAND CAFÉ', 'bold 45px Georgia', '#f7e5bd'],
+  zara: ['ZARA', '46px Georgia', '#ffffff'],
+  papeterie: ['papeterie', '44px Arial', '#fffdf7'],
+  librairie: ['librairie', '44px Arial', '#fffdf7'],
+  alcide: ['ALCIDE', 'bold 58px Georgia', '#ff3421'],
+  small: ['RESTAURANT', '48px Arial', '#f7ead4'],
+  voute: ['La Voûte', 'italic 54px Georgia', '#ffffec'],
+  brass: ['LE PETIT BOUILLON', '41px Georgia', '#fff5d1'],
+  meert: ['M É E R T', 'bold 52px Georgia', '#ffd786'],
+  chicoree: ['La Chicorée', 'italic bold 56px Georgia', '#fff9d9'],
+  rihour: ['LE RIHOUR', 'bold 48px Georgia', '#fff5e0'],
+  paix: ['LA PAIX', 'bold 53px Georgia', '#ffde86'],
+  metro: ['M', 'bold 57px Arial', '#fff9ed'],
+  palace: ['PALAIS  RIHOUR', 'bold 43px Georgia', '#ffecb4'],
+  memorial: ['AUX  LILLOIS', '51px Georgia', '#776758'],
+  dates: ['1914    —    1918', '47px Georgia', '#776758'],
+  royale: ['RUE  ROYALE', 'bold 48px Arial', '#ffffff'],
+  nationale: ['RUE  NATIONALE', 'bold 48px Arial', '#ffffff'],
+  esquermoise: ['RUE  ESQUERMOISE', 'bold 48px Arial', '#ffffff'],
+  station: ['Rihour', 'bold 49px Arial', '#fffceb'],
+  ugc: ['UGC CINÉ CITÉ', 'bold italic 47px Arial', '#fffdfa'],
+  cinema: ['UGC', 'bold italic 55px Arial', '#ffffff'],
+  printemps: ['PRINTEMPS', 'bold 55px Arial', '#fffdf7'],
+  shadow: ['PRINTEMPS', 'bold 55px Arial', '#202020'],
+  bethune: ['RUE DE BÉTHUNE', 'bold 46px Arial', '#ffffff'],
+  mango: ['MANGO', '51px Arial', '#fffef3'],
+  solferino: ['RUE SOLFÉRINO', 'bold 48px Arial', '#ffffff'],
+  mairie: ['HÔTEL  DE  VILLE', 'bold 49px Georgia', '#f4cc78'],
+  musee: ['PALAIS  DES  BEAUX-ARTS', 'bold 52px Georgia', '#f7db96'],
+  republique: ['République • Beaux-Arts', 'bold 46px Arial', '#ffffff'],
+  sebasto: ['THÉÂTRE SÉBASTOPOL', 'bold 51px Georgia', '#594539'],
+  siecle: ['Le Nouveau Siècle', 'bold 52px Arial', '#ffe5bf'],
+  parc: ['PARC JEAN-BAPTISTE LEBAS', 'bold 42px Arial', '#ffffff'],
+  hospice: ['HOSPICE COMTESSE', 'bold 45px Georgia', '#edcd95'],
+  gand: ['RUE DE GAND', 'bold 54px Arial', '#ffffff'],
+  oignons: ['PLACE AUX OIGNONS', 'bold 48px Arial', '#ffffff'],
+  monnaie: ['RUE DE LA MONNAIE', 'bold 46px Arial', '#ffffff'],
+  tri: ['T R I P O S T A L', 'bold 52px Arial', '#fffef9'],
+  newYorker: ['NewYorker', 'bold 52px Georgia', '#402e2d'],
+  centre: ['CENTRE COMMERCIAL', 'bold 46px Arial', '#ffffff'],
+  flandres: ['Gare Lille Flandres', 'bold 48px Arial', '#ffffff'],
+  il: ['ilévia', 'bold 55px Arial', '#ffffff'],
+  qg: ['LE QG', 'bold 51px Georgia', '#ffe8b2'],
+  trois: ['LES 3 BRASSEURS', 'bold 49px Georgia', '#ffd696'],
+  chagnot: ['HÔTEL CHAGNOT', 'bold 45px Georgia', '#fff3db'],
+  CIC: ['CIC', 'bold 60px Arial', '#ffffff'],
+  liberte: ['BOULEVARD DE LA LIBERTÉ', 'bold 47px Arial', '#ffffff'],
+  vauban: ['BOULEVARD VAUBAN', 'bold 49px Arial', '#fffdf2'],
+  universite: ['UNIVERSITÉ CATHOLIQUE DE LILLE', 'bold 42px Georgia', '#ffffff'],
+  faidherbe: ['RUE FAIDHERBE', 'bold 48px Arial', '#ffffff'],
+  barriere: ['Hôtel Casino Barrière', 'italic bold 53px Georgia', '#cf3732'],
+  hotelB: ['HÔTEL CASINO BARRIÈRE', 'bold 49px Arial', '#f6f1e3'],
+  canonniers: ['RUE DES CANONNIERS', 'bold 50px Arial', '#ffffff'],
+  roubaix: ['RUE DE ROUBAIX', 'bold 50px Arial', '#ffffff'],
+  carnot: ['BOULEVARD CARNOT', 'bold 50px Arial', '#ffffff'],
+  urbanistes: ['RUE DES URBANISTES', 'bold 50px Arial', '#ffffff'],
+  ouest: ['RUE NATIONALE', 'bold 50px Arial', '#ffffff'],
+  leclerc: ['PLACE DU MARÉCHAL LECLERC', 'bold 50px Arial', '#ffffff'],
+  bigo: ['BOULEVARD BIGO-DANEL', 'bold 50px Arial', '#ffffff'],
+  cormontaigne: ['PLACE CORMONTAIGNE', 'bold 50px Arial', '#ffffff'],
+  isly: ['RUE D’ISLY', 'bold 50px Arial', '#ffffff'],
+  desmoulins: ['RUE CAMILLE DESMOULINS', 'bold 50px Arial', '#ffffff'],
+  bassee: ['RUE DE LA BASSÉE', 'bold 50px Arial', '#ffffff'],
+  bonte: ['RUE BONTE-POLLET', 'bold 50px Arial', '#ffffff'],
+  vergniaud: ['RUE VERGNIAUD', 'bold 50px Arial', '#ffffff'],
+  halles: ['MARCHÉ COUVERT DE WAZEMMES', 'bold 50px Arial', '#fff7e6'],
+  postes: ['RUE DES POSTES', 'bold 50px Arial', '#fff7e6'],
+  gambetta: ['RUE LÉON GAMBETTA', 'bold 50px Arial', '#fff7e6'],
+  marche: ['PLACE DE LA NOUVELLE AVENTURE', 'bold 50px Arial', '#fff7e6'],
+  sarrazins: ['RUE DES SARRAZINS', 'bold 50px Arial', '#fff7e6'],
+  guesde: ['RUE JULES GUESDE', 'bold 50px Arial', '#fff7e6'],
+  arcole: ['RUE D’ARCOLE', 'bold 50px Arial', '#fff7e6'],
+  wazemmes: ['RUE DE WAZEMMES', 'bold 50px Arial', '#fff7e6'],
+  montebello: ['BOULEVARD MONTEBELLO', 'bold 50px Arial', '#fff7e6'],
+  victor: ['BOULEVARD VICTOR HUGO', 'bold 50px Arial', '#fff7e6'],
+  dorez: ['Porte des Postes', 'bold 50px Arial', '#fff7e6'],
+  mMonte: ['Montebello', 'bold 50px Arial', '#fff7e6'],
+  mWaz: ['Wazemmes', 'bold 50px Arial', '#fff7e6'],
+  lycee: ['LYCÉE INTERNATIONAL MONTEBELLO', 'bold 50px Arial', '#fff7e6'],
+  wault: ['QUAI DU WAULT', 'bold 49px Arial', '#ffffff'],
+  facade: ['FAÇADE DE L’ESPLANADE', 'bold 49px Arial', '#ffffff'],
+  bistrot: ['BISTROT DE ST SO', 'bold 51px Arial', '#ffffff'],
+  halleB: ['HALLE  B', 'bold 52px Arial', '#ffffff'],
+  peuple: ['AVENUE DU PEUPLE BELGE', 'bold 47px Arial', '#fffdf7'],
+  multimedia: ['multimédia', '44px Arial', '#fffdf7'],
+  mhn: ['MUSÉE D’HISTOIRE NATURELLE', 'bold 48px Arial', '#ffffff'],
+  jeanBart: ['RUE JEAN BART', 'bold 48px Arial', '#ffffff'],
+  malus: ['RUE MALUS', 'bold 48px Arial', '#ffffff'],
+  gosselet: ['RUE GOSSELET', 'bold 48px Arial', '#ffffff'],
+  maubeuge: ['RUE DE MAUBEUGE', 'bold 48px Arial', '#ffffff'],
+  cambrai: ['RUE DE CAMBRAI', 'bold 48px Arial', '#ffffff'],
+  bichat: ['RUE BICHAT', 'bold 48px Arial', '#ffffff'],
+  bruxelles: ['RUE DE BRUXELLES', 'bold 48px Arial', '#ffffff'],
+  lebasBlvd: ['BD JEAN-BAPTISTE LEBAS', 'bold 48px Arial', '#ffffff'],
+  strasbourg: ['BOULEVARD DE STRASBOURG', 'bold 48px Arial', '#ffffff'],
+  douai: ['RUE DE DOUAI', 'bold 48px Arial', '#ffffff'],
+  arras: ['RUE D’ARRAS', 'bold 48px Arial', '#ffffff'],
+  pDouai: ['PORTE DE DOUAI', 'bold 48px Arial', '#ffffff'],
+  pArras: ['PORTE D’ARRAS', 'bold 48px Arial', '#ffffff'],
+  alsace: ['BOULEVARD D’ALSACE', 'bold 48px Arial', '#ffffff'],
+  belfort: ['BOULEVARD DE BELFORT', 'bold 48px Arial', '#ffffff'],
+  folieW: ['MAISON FOLIE WAZEMMES', 'bold 49px Arial', '#ffffff'],
+  opera: ['OPÉRA DE LILLE', 'bold 51px Arial', '#fff5db'],
+  clef: ['LE CARNOT', 'bold 45px Georgia', '#fff0cc'],
+  trulin: ['RUE LÉON TRULIN', 'bold 50px Arial', '#ffffff'],
+}
+export function fascia(f, name, x, z, y, w, h, vertical = false) {
+  const idx = Object.keys(shops).indexOf(name)
+  if (idx < 0 || idx >= 128) throw new Error('Unavailable sign ' + name)
+  const v = (idx>=96 ? 1 : 0.5) - ((idx % 32) + 1) / 64,
+    u = idx>=96 ? .8 : 0.4 + Math.floor(idx / 32) * 0.2
+  if (vertical) {
+    const pos = (u, t) => f.p(x + (u * w) / 2, y + t * h, z)
+    f.b.quad(pos(-1, 0), pos(-1, 1), pos(1, 1), pos(1, 0), 0xffffff, LETTERS, u, v + 1 / 64, 0.2, -1 / 64)
+  } else f.face(x, z, y, w, h, 0xffffff, LETTERS, u, v, 0.2, 1 / 64)
+}
+export function signs() {
+  const bitmap = document.createElement('canvas')
+  bitmap.width = 2560
+  bitmap.height = 2048
+  const c = bitmap.getContext('2d')
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  for (const [i, [text, font, color]] of labels.entries()) {
+    c.save()
+    c.font = font
+    c.fillStyle = color
+    c.translate(1024, 64 + i * 128)
+    c.scale(1920 / c.measureText(text).width, 1)
+    c.fillText(text, 0, 0)
+    c.restore()
+  }
+  for (const [i, [text, font, ink]] of Object.values(shops).entries()) {
+    c.save()
+    c.font = font
+    c.fillStyle = ink
+    c.translate(i>=96?2304:1280 + Math.floor(i / 32) * 512, (i>=96?16:1040) + 32 * (i % 32))
+    c.scale(488 / c.measureText(text).width, 0.49)
+    if (text === 'CIC') {
+      c.fillText('C', -27, 1)
+      c.fillText('C', 27, 1)
+      c.fillStyle = '#ed3e31'
+      c.fillRect(-5, -20, 10, 42)
+    } else c.fillText(text, 0, 1)
+    c.restore()
+  }
+  c.translate(512, 1536)
+  const circle = (r, color) => {
+    c.beginPath()
+    c.arc(0, 0, r, 0, 2 * Math.PI)
+    c.fillStyle = color
+    c.fill()
+  }
+  circle(511, '#b4a78f')
+  circle(496, '#403c37')
+  circle(480, '#fffef3')
+  c.font = 'bold 82px Georgia'
+  for (let i = 0; i < 60; i++) {
+    c.fillStyle = '#242733'
+    c.fillRect(-5, -471, 10, i % 5 ? 22 : 42)
+    if (i % 5 === 0)
+      c.fillText(['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'][i / 5], 0, -363)
+    c.rotate(Math.PI / 30)
+  }
+  for (const [angle, length] of [
+    [-1.04, 277],
+    [1.32, 410],
+  ]) {
+    c.rotate(angle)
+    c.fillRect(-17, -length, 34, length + 51)
+    c.rotate(-angle)
+  }
+  circle(44, '#32313a')
+  const atlas = new CanvasTexture(bitmap)
+  atlas.anisotropy = 4
+  return atlas
+}
+export function sign(f, id, x, z, y, w, h) {
+  if (id === 'clock') f.face(x, z, y, w, h, 0xffffff, LETTERS, 0, 0, 0.4, 0.5)
+  else f.face(x, z, y, w, h, 0xffffff, LETTERS, 0, 1 - (id + 1) / 16, 0.8, 1 / 16)
+}

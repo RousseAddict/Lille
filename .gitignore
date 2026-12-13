@@ -1,0 +1,7 @@
+node_modules
+dist
+/Lille.html
+/Lille-website.zip
+.playwright-mcp
+.cache
+.DS_Store

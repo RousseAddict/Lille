@@ -1,0 +1,211 @@
+import { esplanade } from '../src/deule.js'
+import { waterfront } from '../src/waterfront.js'
+import { south } from '../src/routes.js'
+import { axes } from '../src/streetAxes.js'
+import { graph, oldPaving } from '../src/crossings.js'
+import { oldStreets } from '../src/oldStreets.js'
+import { Batch, ROAD, SETTS, CLAY } from '../src/geometry.js'
+import { oldBlocks } from '../src/oldBlocks.js'
+import { waterBlocks } from '../src/waterBlocks.js'
+import { southBlocks } from '../src/southBlocks.js'
+import { extension, boulevards } from '../src/routes.js'
+import { dedicated } from '../src/extension.js'
+import { westBlocks } from '../src/westBlocks.js'
+import { blocks } from '../src/blocks.js'
+import { avenues } from '../src/avenues.js'
+import { elevations } from '../src/elevations.js'
+import { orbitFloor } from '../src/paving.js'
+import { district } from '../src/stations.js'
+import { districts } from '../src/districts.js'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { civicDistrict } from '../src/civic.js'
+import { paving } from '../src/paving.js'
+import { quarters } from '../src/quarters.js'
+import { places } from '../src/places.js'
+
+function mesh(batch) {
+  const n = batch.positions.length / 3
+  assert(n > 0 && batch.coords.length === 2 * n && batch.colors.length === 4 * n)
+  assert(batch.positions.every(Number.isFinite) && batch.coords.every(Number.isFinite))
+  assert(batch.indices.length % 3 === 0 && batch.indices.every((i) => i < n))
+}
+for (const collection of [quarters, civicDistrict, districts, district])
+  for (const batch of collection()) mesh(batch)
+mesh(paving())
+// Rue Solférino and Boulevard Vauban have independent batches for the same neighbourhood.
+let groups = 0
+for (const batch of elevations()) if (batch.indices.length) groups++
+assert.equal(
+  groups,
+  Object.keys(blocks).length +
+    Object.keys(avenues).length +
+    Object.keys(westBlocks).length +
+    Object.keys(southBlocks).length +
+    Object.keys(waterBlocks).length +
+    Object.keys(oldBlocks).length,
+)
+// Snap the successive road segments together at the surveyed junctions.
+const { leclerc, jardin, bigo, isly, desmoulins, bonte, canonniers } = extension
+assert.deepEqual(boulevards.vauban.at(-1), leclerc[0])
+assert.deepEqual(extension.ouest.at(-1), leclerc[1])
+assert.deepEqual(jardin[0], leclerc[0])
+assert.deepEqual(jardin.at(-1), bigo[0])
+assert.deepEqual(leclerc.at(-1), bigo[0])
+assert.deepEqual(bigo.at(-1), isly[0])
+assert.deepEqual(isly[5], desmoulins[0])
+assert.deepEqual(desmoulins.at(-1), bonte[0])
+for (const [i, key] of [
+  [0, 'lecorbusier'],
+  [5, 'roubaix'],
+  [7, 'carnot'],
+  [9, 'urbanistes'],
+]) {
+  const [x, z] = canonniers[i]
+  assert(
+    extension[key].some(([u, v]) => u === x && v === z),
+    'Rue des Canonniers at ' + key,
+  )
+}
+for (const rows of Object.values({ ...westBlocks, ...southBlocks, ...waterBlocks, ...oldBlocks })) {
+  for (const [id] of rows) assert(!dedicated.includes(id), 'Overlapping façade on building ' + id)
+}
+for (const name of [
+  'Rue des Canonniers',
+  'Avenue Le Corbusier',
+  'Boulevard Montebello',
+  'Boulevard Victor Hugo',
+  'Rue des Postes',
+  'Place de la Nouvelle Aventure',
+])
+  assert(
+    axes.some(([title]) => title === name),
+    name,
+  )
+// Check that the centre and shoulders of every arm remain paved through
+// a junction. Raised footways cutting across a lane fail the height check.
+const town = graph(oldStreets)
+const pavingBatch = new Batch()
+oldPaving(pavingBatch)
+const topSurface = (x, z, { positions, indices, colors } = pavingBatch) => {
+  let y = 0,
+    kind = 0
+  for (let i = 0; i < indices.length; i += 3) {
+    const [a, b, c] = [indices[i] * 3, indices[i + 1] * 3, indices[i + 2] * 3]
+    const height = positions[a + 1]
+    if (height <= y || height > 0.25 || positions[b + 1] !== height || positions[c + 1] !== height) continue
+    function turn(a, b) {
+      return (positions[a] - x) * (positions[b + 2] - z) - (positions[b] - x) * (positions[a + 2] - z)
+    }
+    const p = turn(a, b),
+      q = turn(b, c),
+      r = turn(c, a)
+    if (Math.abs(p + q + r) < 1e-7) continue
+    if (Math.min(p, q, r) >= -1e-6 || Math.max(p, q, r) <= 1e-6) {
+      y = height
+      kind = colors[4 * indices[i] + 3]
+    }
+  }
+  return kind
+}
+for (const key of ['-594:-748', '-26:-592', '-158:-801', '-690:-955', '-353:-756']) {
+  const node = town.nodes.get(key)
+  assert(node.arms.length >= 3, key)
+  for (const arm of node.arms) {
+    assert(Number.isFinite(arm.cut))
+    const c = Math.cos(arm.angle),
+      s = Math.sin(arm.angle)
+    for (const offset of [-0.67, 0, 0.67]) {
+      const d = Math.min(arm.d / 2, 2.1)
+      const material = topSurface(node.x + c * d - s * offset * arm.r, node.z + s * d + c * offset * arm.r)
+      assert([ROAD, SETTS, CLAY].includes(material), 'Paved crossing on ' + arm.name + ' at ' + key)
+    }
+  }
+}
+assert(
+  new Set(
+    Object.values(oldBlocks)
+      .flat()
+      .map((r) => r[0]),
+  ).size >= 2000,
+)
+const esplanadeBatch = new Batch()
+esplanade(esplanadeBatch)
+for (const [u, v] of [
+  [-697, -445],
+  [-792, -770],
+  [-730, -685],
+  [-871, -871],
+]) {
+  const [distance, x, z] = waterfront.facade
+    .slice(1)
+    .map(([c, d], i) => {
+      const [a, b] = waterfront.facade[i],
+        dx = c - a,
+        dz = d - b
+      const t = Math.min(1, Math.max(0, ((u - a) * dx + (v - b) * dz) / (dx * dx + dz * dz)))
+      return [Math.hypot(a + t * dx - u, b + t * dz - v), a + t * dx, b + t * dz]
+    })
+    .sort((a, b) => a[0] - b[0])[0]
+  assert(distance > 0)
+  for (let j = 0; j <= 8; j++) {
+    const k = j / 8
+    assert.equal(
+      topSurface(u + (x - u) * k, v + (z - v) * k, esplanadeBatch),
+      ROAD,
+      'Open side street at ' + u + ',' + v,
+    )
+  }
+}
+assert.deepEqual(south.montebello[0], bigo.at(-1))
+for (const endpoint of [south.montebello.at(-1), south.victor[0], south.postes.at(-1)])
+  assert(south.dorez.some(([x, z]) => Math.hypot(x - endpoint[0], z - endpoint[1]) < 5))
+for (const [x, z] of [
+  [-980, 1220],
+  [-1257, 1704],
+  [-954, 2094],
+  [-333, 1764],
+  [394, 1418],
+  [285, 35],
+  [555, -7],
+  [606, 5],
+  [537, -45],
+  [-1174, 494],
+  [-1192, 482],
+  [963, -24],
+  [468, -211],
+  [-1444, 958],
+  [-1851, 1537],
+  [-2117, 1288],
+  [-2228, 1125],
+])
+  assert(orbitFloor(x, z) < 5, 'Street camera at ' + x + ',' + z)
+
+for (const preset of places.slice(
+  places.findIndex((p) => p.file === 'stso'),
+  -2,
+)) {
+  for (const { x, z, y, d, pitch, angle } of [preset, preset.portrait]) {
+    const span = d * Math.cos(pitch)
+    assert(
+      orbitFloor(x + span * Math.sin(angle), z + span * Math.cos(angle)) <= y + d * Math.sin(pitch) + 0.025,
+      'Obstructed camera ' + preset.title,
+    )
+  }
+}
+assert.equal(new Set(places.map((p) => p.file)).size, places.length)
+const previews = new Set()
+const textureNames = [
+  ...readFileSync(new URL('../scripts/textures.md', import.meta.url), 'utf8').matchAll(
+    /^## public\/assets\/(\w+)\.webp/gm,
+  ),
+].map((match) => match[1])
+assert(textureNames.includes('flandre'))
+for (const p of places) {
+  assert(!textureNames.includes(p.file), p.file + ' is reserved for a texture')
+  const image = readFileSync(new URL('../public/assets/' + p.file + '.webp', import.meta.url))
+  assert.equal(image.toString('ascii', 8, 12), 'WEBP')
+  previews.add(image.toString('base64'))
+}
+assert.equal(previews.size, places.length, 'Each viewpoint must have its own preview')
+console.log('Downtown geometry and viewpoint assets passed')

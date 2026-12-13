@@ -1,0 +1,505 @@
+import { streetNames } from './streetNames.js'
+import {
+  createElement,
+  ChevronDown,
+  CircleQuestionMark,
+  LayoutGrid,
+  MapPinned,
+  Maximize,
+  Minimize,
+  Plus,
+  Minus,
+  RotateCcw,
+  MapPin,
+  Play,
+  Pause,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Orbit,
+  Move,
+  ZoomIn,
+  Scan,
+  Sunrise,
+  Sun,
+  Sunset,
+  Moon,
+  Check,
+} from 'lucide'
+import { CityRenderer, lights } from './render.js'
+import { places } from './places.js'
+
+const $ = (id) => document.getElementById(id)
+const canvas = $('city')
+const icons = {
+  ChevronDown,
+  CircleHelp: CircleQuestionMark,
+  LayoutGrid,
+  MapPinned,
+  Maximize,
+  Plus,
+  Minus,
+  RotateCcw,
+  MapPin,
+  Play,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Orbit,
+  Move,
+  ZoomIn,
+  Scan,
+}
+const icon = (definition) => createElement(definition, { 'aria-hidden': 'true' })
+const asset = (file) => globalThis.localFiles?.[file] ?? './assets/' + file + '.webp'
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+const rad = Math.PI / 180
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+
+$('poster').src = asset('poster')
+document.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(icon(icons[el.dataset.icon])))
+let city,
+  ready = false,
+  dirty = false
+const linkedPlace = () =>
+  Math.max(
+    0,
+    places.findIndex((place) => place.file === location.hash.slice(1)),
+  )
+let active = linkedPlace(),
+  light = 2,
+  flying,
+  tour,
+  paused,
+  moved = false
+const overhead = 89.99 * rad
+const nearLimit = 10
+const poseFields = ['x', 'z', 'd', 'pitch', 'angle', 'y']
+const isOverhead = () => pose.pitch > 89 * rad
+function view(i) {
+  const p = { ...places[i] }
+  const aspect = innerWidth / innerHeight
+  if (aspect < 1.25) {
+    const adjustment = clamp((1.25 - aspect) / 0.82, 0, 1)
+    if (p.portrait) {
+      const blend = clamp((1 / aspect - 0.8) / 1.37, 0, 1)
+      for (const k of poseFields) p[k] += (p.portrait[k] - p[k]) * blend
+      if (aspect < 0.46) p.d *= Math.min(1.2, 0.46 / aspect)
+    } else p.d *= 1 + adjustment * (p.file === 'citadelle' ? 0.98 : i === 0 ? 0.39 : 0.49)
+    if (i === 0) {
+      p.x += adjustment * 14
+      p.z -= adjustment * 3
+      p.y -= adjustment * 2
+      p.pitch += adjustment * 0.065
+    }
+  }
+  return p
+}
+const drawNames = streetNames($('streetNames'), $('names'), requestDraw)
+const pose = view(active)
+window.look=opt=>{Object.assign(pose,opt);requestDraw()}
+
+function requestDraw() {
+  if (!dirty) {
+    dirty = true
+    requestAnimationFrame(frame)
+  }
+}
+function frame(now) {
+  dirty = false
+  if (!ready) return
+  if (flying) {
+    const { from, to, time, duration, arc } = flying
+    const t = clamp((now - time) / duration, 0, 1)
+    const s = t * t * (3 - 2 * t)
+    for (const k of poseFields) pose[k] = from[k] + (to[k] - from[k]) * s
+    pose.d += Math.sin(s * Math.PI) * arc
+    if (t === 1) flying = null
+  }
+  if (tour && !flying) {
+    if (!tour.started) tour.started = now
+    const t = clamp((now - tour.started) / 9200, 0, 1)
+    if (!reduced.matches) {
+      const progress = 0.5 - 0.5 * Math.cos(Math.PI * t)
+      const origin = view(active)
+      const motion = origin.motion || { angle: 0.49 }
+      for (const [key, delta] of Object.entries(motion)) {
+        pose[key] = (key === 'angle' ? tour.angle : origin[key]) + delta * progress
+      }
+    }
+    if (t >= 1) {
+      if (tour.left === 1) {
+        stopTour()
+        go(active)
+      } else {
+        tour.left--
+        go((active + 1) % places.length, true)
+      }
+    }
+  }
+  pose.x = clamp(pose.x, -2410, 1850)
+  pose.z = clamp(pose.z, -1850, 2520)
+  pose.pitch = clamp(pose.pitch, -0.16, overhead)
+  pose.d = clamp(pose.d, nearLimit, 2350)
+  city.draw(pose)
+  drawNames(city, pose)
+  $('coordinates').textContent =
+    (50.63715 - pose.z / 111240).toFixed(4) + '° N　' + (3.0635 + pose.x / 70750).toFixed(4) + '° E'
+  $('needle').style.transform = 'rotate(' + pose.angle + 'rad)'
+  const top = isOverhead()
+  $('top').textContent = top ? '3D' : '2D'
+  $('top').title = top ? 'Perspective view (M)' : 'Overhead view (M)'
+  $('top').setAttribute('aria-label', top ? 'Perspective view' : 'Overhead view')
+  $('in').disabled = pose.d < nearLimit + 0.001
+  $('out').disabled = pose.d >= 2349.999
+  if (flying || tour) requestDraw()
+}
+
+function fly(target, duration = 850, arc = 0) {
+  const to = { ...pose, ...target }
+  to.angle = pose.angle + wrap(to.angle - pose.angle)
+  flying = { from: { ...pose }, to, duration: reduced.matches ? 1 : duration, time: performance.now(), arc }
+  requestDraw()
+}
+const cards = places.map((place, i) => {
+  const button = document.createElement('button')
+  button.className = 'card'
+  button.title = place.title
+  const image = new Image()
+  image.alt = ''
+  image.draggable = false
+  image.src = asset(place.file)
+  const text = document.createElement('span')
+  text.textContent = place.label
+  button.append(image, text)
+  button.onclick = () => go(i)
+  $('places').append(button)
+  return button
+})
+const gallery = $('gallery')
+const tiles = places.map((place, index) => {
+  const view = document.createElement('button')
+  const photo = cards[index].querySelector('img').cloneNode()
+  view.append(photo, document.createTextNode(place.title))
+  view.onclick = () => {
+    gallery.close()
+    go(index)
+  }
+  $('locations').append(view)
+  return view
+})
+$('allPlaces').onclick = () => {
+  stopTour()
+  gallery.showModal()
+  tiles[active].focus()
+  tiles[active].scrollIntoView({ block: 'nearest' })
+}
+$('dismiss').onclick = () => gallery.close()
+function fadeEdges() {
+  const nav = $('places')
+  nav.classList.toggle('more-left', nav.scrollLeft > 3)
+  nav.classList.toggle('more-right', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 3)
+}
+$('places').addEventListener('scroll', fadeEdges, { passive: true })
+window.addEventListener('resize', fadeEdges)
+fadeEdges()
+$('places').addEventListener(
+  'wheel',
+  (e) => {
+    const nav = e.currentTarget
+    if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || nav.scrollWidth <= nav.clientWidth) return
+    e.preventDefault()
+    nav.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 18 : 1)
+  },
+  { passive: false },
+)
+function select(i, free = false) {
+  active = i
+  tiles.forEach((tile, j) => tile.setAttribute('aria-current', String(!free && i === j)))
+  document.querySelector('h1').textContent = free ? 'Lille' : places[i].title
+  cards.forEach((card, j) => card.setAttribute('aria-current', String(!free && i === j)))
+  if (!free && $('places').scrollWidth > $('places').clientWidth) {
+    const card = cards[i],
+      nav = $('places')
+    nav.scrollTo({
+      left: card.offsetLeft - (nav.clientWidth - card.clientWidth) / 2,
+      behavior: reduced.matches ? 'instant' : 'smooth',
+    })
+  }
+}
+function go(i, automatic = false) {
+  if (!automatic) stopTour()
+  i = (i + places.length) % places.length
+  select(i)
+  if (!automatic && location.protocol.startsWith('http')) history.replaceState(null, '', '#' + places[i].file)
+  moved = false
+  const p = view(i)
+  const distance = Math.hypot(p.x - pose.x, p.z - pose.z)
+  if (tour) {
+    tour.started = 0
+    tour.angle = p.angle
+  }
+  fly(p, (automatic ? 2200 : 1050) + Math.min(distance * 0.69, 1300), Math.min(distance * 0.53, 740))
+}
+
+function stopTour() {
+  paused = null
+  if (!tour) return
+  tour = null
+  flying = null
+  $('tour').replaceChildren(icon(Play), 'Play tour')
+  $('tour').setAttribute('aria-pressed', 'false')
+}
+function toggleTour() {
+  if (tour) {
+    const state = { tour, flying, time: performance.now() }
+    stopTour()
+    paused = state
+    return
+  }
+  const resume = !!paused
+  if (resume) {
+    const delay = performance.now() - paused.time
+    tour = paused.tour
+    flying = paused.flying
+    if (flying) flying.time += delay
+    if (tour.started) tour.started += delay
+    paused = null
+  } else tour = { started: 0, left: places.length, angle: pose.angle }
+  $('tour').replaceChildren(icon(Pause), 'Pause tour')
+  $('tour').setAttribute('aria-pressed', 'true')
+  if (!resume && (moved || flying || isOverhead() || cards[active].getAttribute('aria-current') !== 'true'))
+    go(active, true)
+  requestDraw()
+}
+function takeControl() {
+  stopTour()
+  moved = true
+  flying = null
+}
+function zoom(by, instant = false) {
+  const d = clamp((flying?.zoom ? flying.to.d : pose.d) * by, nearLimit, 2350)
+  takeControl()
+  if (instant) {
+    pose.d = d
+    requestDraw()
+  } else {
+    fly({ d }, 255)
+    flying.zoom = true
+  }
+}
+function pan(dx, dy) {
+  const scale = (pose.d * 0.77) / innerHeight
+  const c = Math.cos(pose.angle),
+    s = Math.sin(pose.angle)
+  const across = dx * scale,
+    forward = (dy * scale) / Math.max(0.31, Math.sin(pose.pitch))
+  pose.x -= across * c + forward * s
+  pose.z += across * s - forward * c
+  const mark = places[active]
+  if (Math.hypot(pose.x - mark.x, pose.z - mark.z) > Math.max(85, mark.d * 0.38)) select(active, true)
+}
+let previousPitch = 0.48
+function toggleTop() {
+  const top = isOverhead()
+  takeControl()
+  if (!top) previousPitch = pose.pitch
+  fly({ pitch: top ? previousPitch : overhead }, 640)
+}
+function north() {
+  takeControl()
+  fly({ angle: 0 }, 600)
+}
+$('compass').onclick = north
+$('top').onclick = toggleTop
+$('in').onclick = () => zoom(0.73)
+$('out').onclick = () => zoom(1 / 0.73)
+$('tour').onclick = toggleTour
+$('prev').onclick = () => go(active - 1)
+$('next').onclick = () => go(active + 1)
+$('reset').onclick = () => go(active)
+$('home').onclick = () => go(0)
+
+const pointers = new Map()
+function gesture() {
+  const [p, q] = pointers.values()
+  return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, size: Math.hypot(q.x - p.x, q.y - p.y) }
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') document.body.classList.remove('clear')
+  canvas.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.button !== 0 || e.shiftKey })
+  takeControl()
+})
+canvas.addEventListener('pointermove', (e) => {
+  const p = pointers.get(e.pointerId)
+  if (!p) return
+  const before = pointers.size === 2 ? gesture() : null
+  const dx = e.clientX - p.x,
+    dy = e.clientY - p.y
+  p.x = e.clientX
+  p.y = e.clientY
+  if (before) {
+    const now = gesture()
+    pose.d *= Math.max(1, before.size) / Math.max(1, now.size)
+    pan(now.x - before.x, now.y - before.y)
+  } else if (p.pan || isOverhead() || e.shiftKey) pan(dx, dy)
+  else {
+    pose.angle = wrap(pose.angle - dx * 0.005)
+    pose.pitch = clamp(pose.pitch + dy * 0.004, -0.16, 1.53)
+  }
+  requestDraw()
+})
+for (const event of ['lostpointercapture', 'pointerup', 'pointercancel'])
+  canvas.addEventListener(event, (e) => pointers.delete(e.pointerId))
+canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault()
+    zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 0.04 : e.ctrlKey ? 0.008 : 0.00145), -0.45, 0.45)), true)
+  },
+  { passive: false },
+)
+canvas.addEventListener('dblclick', (e) => {
+  takeControl()
+  if (!ready) return
+  const at = city.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
+  if (!at) return
+  fly({ x: at.x, z: at.z, d: Math.max(nearLimit, pose.d * 0.6), y: Math.max(0.85, at.y) }, 660)
+  if (Math.hypot(at.x - places[active].x, at.z - places[active].z) > 100) select(active, true)
+})
+
+const suns = [Sunrise, Sun, Sunset, Moon]
+function chooseLight(i) {
+  light = i
+  $('time').textContent = lights[i].label
+  $('sun').replaceChildren(icon(suns[i]))
+  $('light').setAttribute('aria-label', 'Lighting, ' + lights[i].label)
+  Array.from($('times').children).forEach((btn, j) => {
+    btn.setAttribute('aria-pressed', String(i === j))
+    btn.lastChild.style.visibility = i === j ? 'visible' : 'hidden'
+  })
+  if (city) {
+    city.light(i)
+    requestDraw()
+  }
+}
+function menu(open) {
+  $('times').hidden = !open
+  $('light').setAttribute('aria-expanded', String(open))
+}
+lights.forEach(({ label }, i) => {
+  const option = document.createElement('button')
+  option.append(icon(suns[i]), label, icon(Check))
+  option.onclick = () => {
+    chooseLight(i)
+    menu(false)
+    $('light').focus()
+  }
+  $('times').append(option)
+})
+$('light').onclick = () => menu($('times').hidden)
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('.lighting')) menu(false)
+})
+document.addEventListener('focusin', (e) => {
+  if (!e.target.closest('.lighting')) menu(false)
+})
+$('help').onclick = $('credit').onclick = () => {
+  stopTour()
+  $('guide').showModal()
+}
+$('close').onclick = () => $('guide').close()
+for (const dialog of [$('guide'), gallery])
+  dialog.onclick = (e) => {
+    if (e.target !== dialog) return
+    const r = dialog.getBoundingClientRect()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close()
+  }
+$('expand').hidden = !document.fullscreenEnabled
+$('expand').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    $('expand').hidden = true
+  }
+}
+document.addEventListener('fullscreenchange', () => {
+  const fullscreen = !!document.fullscreenElement
+  $('expand').replaceChildren(icon(fullscreen ? Minimize : Maximize))
+  $('expand').setAttribute('aria-label', fullscreen ? 'Exit fullscreen' : 'Fullscreen')
+  $('expand').title = fullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'
+})
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.metaKey || e.ctrlKey || $('guide').open || gallery.open) return
+  const key = e.key.toLowerCase()
+  if (key === 'escape') document.body.classList.remove('clear')
+  const action = {
+    v: () => document.body.classList.toggle('clear'),
+    h: () => $('help').click(),
+    g: () => $('allPlaces').click(),
+    f: () => $('expand').click(),
+    l: () => $('names').click(),
+    m: toggleTop,
+    n: north,
+    r: () => go(active),
+    home: () => go(0),
+    '+': () => zoom(0.8),
+    '=': () => zoom(0.8),
+    '-': () => zoom(1.25),
+    escape: () => {
+      menu(false)
+      stopTour()
+    },
+    arrowright: () => pan(-60, 0),
+    arrowleft: () => pan(60, 0),
+    arrowdown: () => pan(0, -60),
+    arrowup: () => pan(0, 60),
+    q: () => (pose.angle += 0.075),
+    e: () => (pose.angle -= 0.075),
+  }[key]
+  if (!action) return
+  e.preventDefault()
+  if (key.startsWith('arrow') || key === 'q' || key === 'e') {
+    takeControl()
+    requestDraw()
+  }
+  action()
+})
+window.addEventListener('resize', () => {
+  if (!city) return
+  if (!moved && !tour && !paused && !flying) Object.assign(pose, view(active))
+  city.resize()
+  requestDraw()
+})
+window.addEventListener('hashchange', () => go(linkedPlace()))
+select(active)
+chooseLight(light)
+try {
+  city = new CityRenderer(canvas)
+  city.resize()
+  await city.ready
+  ready = true
+  frame(performance.now())
+  $('poster').hidden = true
+  $('progress').hidden = true
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
+    stopTour()
+    ready = false
+    $('poster').hidden = false
+    $('progress').hidden = false
+    $('progress').textContent = 'Restoring the 3D view…'
+  })
+  canvas.addEventListener('webglcontextrestored', () => location.reload())
+} catch (err) {
+  console.error(err)
+  canvas.hidden = true
+  $('progress').classList.add('error')
+  $('progress').textContent =
+    '3D could not start. Reload in a browser with WebGL 2 and hardware acceleration enabled.'
+  document.querySelectorAll('button:not(#help,#credit,#close)').forEach((el) => (el.disabled = true))
+}

@@ -1,0 +1,306 @@
+// Exercise both the file build and the same paths a static host will serve.
+export async function explore(page, base, standalone = false) {
+  const problems = []
+  const assert = (value, why) => {
+    if (!value) throw new Error(why)
+  }
+  page.on('pageerror', (error) => problems.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text().slice(0, 250))
+  })
+  const title = () => page.locator('h1').textContent()
+  const click = (id) => page.locator('#' + id).click()
+  const coords = () => page.locator('#coordinates').textContent()
+  const angle = () => page.locator('#needle').evaluate((node) => node.style.transform)
+  const ready = () => page.locator('#progress[hidden]').waitFor({ state: 'attached', timeout: 15000 })
+  const site = new URL('http://lille.test/Lille/')
+  const entry = standalone ? 'file://' + base + '/Lille.html' : site.href
+  if (!standalone)
+    await page.route('http://lille.test/**', (route) => {
+      const { pathname } = new URL(route.request().url())
+      if (!pathname.startsWith(site.pathname)) return route.fulfill({ status: 404 })
+      const path = pathname.slice(site.pathname.length) || 'index.html'
+      if (!/^[\w./-]+$/.test(path) || path.includes('..')) return route.abort()
+      return route.fulfill({ path: base + '/dist/' + path })
+    })
+  await page.setViewportSize(standalone ? { width: 390, height: 844 } : { width: 1400, height: 900 })
+  await page.goto(entry)
+  await ready()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert((await title()) === 'Grand’Place', 'initial view')
+  assert((await page.locator('.card').count()) === 141, 'view selector')
+  assert(
+    await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
+    'local images',
+  )
+  const names = page.locator('#names')
+  const labels = page.locator('#streetNames span:visible')
+  if ((await names.getAttribute('aria-pressed')) === 'true') await click('names')
+  await page.keyboard.press('l')
+  await labels.first().waitFor({ state: 'visible' })
+  assert((await names.getAttribute('aria-pressed')) === 'true', 'street overlay shortcut')
+  const named = await labels.allTextContents()
+  assert(new Set(named).size === named.length, 'one visible label per street')
+  assert(await page.locator('#nearby').isVisible(), 'nearest street readout')
+  await click('names')
+  assert((await labels.count()) === 0, 'street names toggle')
+  const initial = await coords()
+  await click('next')
+  await page.waitForTimeout(150)
+  assert((await title()) === 'Opéra de Lille' && (await coords()) !== initial, 'fly to opera')
+  await click('prev')
+  await page.waitForTimeout(150)
+  assert((await coords()) === initial, 'fly back')
+  const initialAngle = await angle()
+  const x = standalone ? 142 : 638,
+    y = standalone ? 344 : 414
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 72, y + 40, { steps: 6 })
+  await page.mouse.up()
+  await page.waitForTimeout(120)
+  assert(initialAngle !== (await angle()), 'orbit control')
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(x, y, { steps: 5 })
+  await page.mouse.up({ button: 'right' })
+  await page.waitForTimeout(120)
+  assert(initial !== (await coords()), 'right drag')
+  await click('compass')
+  await page.waitForTimeout(140)
+  assert((await angle()) === 'rotate(0rad)', 'north')
+  await click('top')
+  await page.getByRole('button', { name: 'Perspective view' }).waitFor({ timeout: 1500 })
+  await click('top')
+  await click('in')
+  await click('out')
+  await page.keyboard.press('r')
+  await page.waitForTimeout(160)
+  assert(initial === (await coords()), 'reset')
+  for (const label of ['Morning', 'Daylight', 'Blue hour', 'Golden hour']) {
+    await click('light')
+    await page.locator('#times').getByRole('button', { name: label }).click()
+    assert((await page.locator('#time').textContent()) === label, 'lighting ' + label)
+  }
+  await click('help')
+  assert(await page.locator('#guide').isVisible(), 'help')
+  await page.keyboard.press('Escape')
+  await click('tour')
+  await page.waitForTimeout(180)
+  assert((await page.locator('#tour').getAttribute('aria-pressed')) === 'true', 'play tour')
+  await click('tour')
+  await click('tour')
+  await page.mouse.move(x, y)
+  await page.mouse.wheel(0, -160)
+  await page.waitForTimeout(200)
+  assert((await page.locator('#tour').getAttribute('aria-pressed')) === 'false', 'tour interruption')
+  await page.keyboard.press('v')
+  assert(!(await page.locator('nav').isVisible()), 'hide controls')
+  await page.keyboard.press('v')
+  for (const label of [
+    'Opéra · parvis',
+    'Rue Léon Trulin',
+    'Boulevard Carnot · rue de la Clef',
+    'Boulevard Carnot · rue des Arts',
+    'Hôtel Carlton',
+    'Carlton · façade',
+    'La Voix du Nord',
+    'Le Furet du Nord',
+    'Vieille Bourse',
+    'La Déesse',
+    'Galerie Alcide',
+    'Rue Esquermoise',
+    'Maison Méert',
+    'Rue Royale',
+    'Rue Nationale',
+    'Printemps Lille',
+    'Place de Strasbourg',
+    'Rue Nationale · Solférino',
+    'Église du Sacré-Cœur',
+    'Portails du Sacré-Cœur',
+    'Place Rihour',
+    'Palais Rihour',
+    'Rue de Béthune',
+    'Cinéma UGC',
+    'Place de la République',
+    'Palais des Beaux-Arts',
+    'Préfecture du Nord',
+    'Mairie de Lille',
+    'Place Roger-Salengro',
+    'Lille-Flandres',
+    'Lille-Europe',
+    'Euralille',
+    'Vieux-Lille',
+    'Notre-Dame de la Treille',
+    'Les jardins de la Treille',
+    'Place aux Oignons',
+    'Rue de la Monnaie',
+    'Hospice Comtesse',
+    'Rue d’Angleterre',
+    'Rue de Gand',
+    'Place Louise de Bettignies',
+    'Rue Grande-Chaussée',
+    'Le Nouveau Siècle',
+    'République · Beaux-Arts',
+    'Rue Solférino',
+    'Théâtre Sébastopol',
+    'Place Sébastopol',
+    'Place Philippe-Lebon',
+    'Parc Jean-Baptiste Lebas',
+    'Portes du parc Lebas',
+    'Allée Jean-Baptiste Lebas',
+    'Rue Faidherbe',
+    'Rue Faidherbe · vers l’Opéra',
+    'Église Saint-Maurice',
+    'Place de la Gare',
+    'Place des Buisses',
+    'Le Tripostal',
+    'Avenue Willy Brandt',
+    'Euralille · entrée Flandres',
+    'Boulevard de la Liberté',
+    'Liberté · République',
+    'Boulevard Vauban',
+    'Université Catholique de Lille',
+    'Cour d’honneur de la Catho',
+    'Chapelle Saint-Joseph',
+    'Campus Vauban',
+    'Hôtel Casino Barrière',
+    'Pont de Flandres',
+    'Parc des Dondaines',
+    'Lille-Europe · côté est',
+    'Euralille · vue d’ensemble',
+    'CIC Nord Ouest',
+    'Avenue Le Corbusier',
+    'Pont Le Corbusier · vers Lille',
+    'Rue des Canonniers',
+    'Canonniers · Boulevard Carnot',
+    'Rue Nationale · vers Vauban',
+    'Nationale et Vauban',
+    'Place du Maréchal-Leclerc',
+    'Boulevard Bigo-Danel',
+    'Place Cormontaigne',
+    'Rue d’Isly',
+    'Isly · vers Cormontaigne',
+    'Isly · place Antoine-Tacq',
+    'Rue Camille Desmoulins',
+    'Rue Bonte-Pollet',
+    '29 Rue Bonte-Pollet',
+    'Bonte-Pollet · maisons de ville',
+    'Bonte-Pollet · vers la Moselle',
+    'Boulevard de la Moselle · Bonte-Pollet',
+    'Rue Léon Gambetta',
+    'Halles de Wazemmes',
+    'Marché de Wazemmes',
+    'Église Saint-Pierre-Saint-Paul',
+    'Rue des Sarrazins',
+    'Rue Jules Guesde',
+    'Rue des Postes',
+    'Boulevard Montebello',
+    'Métro Montebello',
+    'Lycée international Montebello',
+    'Place Barthélemy-Dorez',
+    'Porte des Postes',
+    'Boulevard Victor Hugo',
+    'Rue de Wazemmes',
+    'Victor Hugo · vers le parc',
+    'Jean-Baptiste Lebas · entrée sud',
+    'Gare Saint-Sauveur',
+    'Saint-Sauveur · le parvis',
+    'Halle B · Cours St-So',
+    'Quai du Wault',
+    'Bassin du Wault',
+    'Couvent des Minimes',
+    'Façade de l’Esplanade',
+    'Canal de la Moyenne-Deûle',
+    'Pont Napoléon',
+    'Champ de Mars',
+    'Église Sainte-Catherine',
+    'Rue Basse',
+    'Rue Jean-Jacques Rousseau',
+    'Rue Doudin',
+    'Rue Royale · vers Saint-André',
+    'Église Saint-André',
+    'Maison natale Charles de Gaulle',
+    'Rue Saint-André',
+    'Rue Voltaire',
+    'Place du Concert',
+    'Halle aux Sucres',
+    'Rue du Pont-Neuf',
+    'Avenue du Peuple-Belge',
+    'Palais de Justice',
+    'Maison de Gilles de la Boë',
+    'Rue des Tours',
+    'Porte de Gand',
+    'Porte Royale',
+    'Citadelle · place d’armes',
+    'Chapelle de la Citadelle',
+    'Porte Royale · côté cour',
+    'Citadelle',
+    'Lille Panorama',
+    'Grand’Place',
+  ]) {
+    await page.locator('button[title="' + label + '"]').click()
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+    )
+    assert((await title()) === label, 'card ' + label)
+    if (
+      label === 'CIC Nord Ouest' ||
+      label === 'Avenue du Peuple-Belge' ||
+      label === 'Quai du Wault' ||
+      label === 'Façade de l’Esplanade' ||
+      label === 'Pont Napoléon' ||
+      label === 'Place du Concert' ||
+      label === 'Boulevard Victor Hugo' ||
+      label === 'Place Barthélemy-Dorez'
+    ) {
+      await click('names')
+      const near = page.locator('#nearby')
+      await near.waitFor({ state: 'visible' })
+      assert(
+        (await near.textContent()) ===
+          (label === 'CIC Nord Ouest'
+            ? 'Avenue Le Corbusier'
+            : label === 'Place Barthélemy-Dorez'
+              ? 'Place Barthélemy Dorez'
+              : label),
+        'road near ' + label + ' received ' + (await near.textContent()),
+      )
+      await click('names')
+    }
+  }
+  await page.keyboard.press('g')
+  assert(await page.locator('#gallery').isVisible(), 'view grid')
+  await page.locator('#locations').getByRole('button', { name: 'Galerie Alcide' }).click()
+  await page.waitForTimeout(230)
+  assert(
+    (await title()) === 'Galerie Alcide' && !(await page.locator('#gallery').isVisible()),
+    'grid navigation',
+  )
+  if (!standalone) assert(page.url() === entry + '#alcide', 'gallery URL')
+  await click('in')
+  await page.waitForTimeout(140)
+  await click('reset')
+  await page.waitForTimeout(160)
+  await page.goto(entry + '#rihour')
+  await page.reload()
+  await ready()
+  assert((await title()) === 'Place Rihour', 'direct square URL')
+  await page.goto(entry + '#sacre')
+  await page.reload()
+  await ready()
+  assert((await title()) === 'Église du Sacré-Cœur', 'direct church URL')
+  await click('allPlaces')
+  await page.locator('#locations').getByRole('button', { name: 'Mairie de Lille' }).click()
+  assert((await title()) === 'Mairie de Lille', 'city hall from grid')
+  await page.goto(entry + '#europe')
+  await page.reload()
+  await ready()
+  assert((await title()) === 'Lille-Europe', 'direct station URL')
+  await click('next')
+  await page.waitForTimeout(180)
+  assert((await title()) === 'Euralille', 'station sequence')
+  if (!standalone) assert(page.url() === entry + '#euralille', 'website updates viewpoint URL')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  assert(!problems.length, problems.join('\n'))
+  return (standalone ? 'Standalone' : 'Website') + ' controls and assets passed'
+}
