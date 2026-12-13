@@ -157,12 +157,31 @@ for (let j = 0; j < 4; j++)
     if (geo.numberReturned !== geo.numberMatched) throw Error('Incomplete ' + file)
     for (const row of geo.features) features.set(row.id, row)
   }
-for (let { properties: p, geometry: g } of features.values()) {
-  let title = label(p.nom_collaboratif_gauche || p.nom_collaboratif_droite || '')
+// Several carriageways have no collaborative street name at the municipal
+// boundary. Retain the IGN geometry and group only these links with their
+// approach road. The parallel cycle paths stay out of the traffic layer.
+const churchill = new Map()
+for (const [road, ids] of [
+  [
+    'Boulevard Robert Schuman',
+    [
+      19963247, 8513220, 8516122, 15934181, 8516123, 19963246, 12395986, 8516137, 19963245, 20074552, 8513284,
+      8513291, 8513293,
+    ],
+  ],
+  ['Rue du Général de Gaulle', [8516124, 20188045, 8516140, 19963250, 12395961, 8516141]],
+  ['Boulevard Pierre de Coubertin', [19663322]],
+]) {
+  for (const id of ids) churchill.set('troncon_de_route.' + id, road)
+}
+for (let { id, properties: p, geometry: g } of features.values()) {
+  let title = label(p.nom_collaboratif_gauche || p.nom_collaboratif_droite || churchill.get(id) || '')
   title = title
     .replace(/^Port Fluvial (\d+)Eme /, 'Port fluvial · $1ᵉ ')
     .replace(/^Port Fluvial 1Ere /, 'Port fluvial · 1ʳᵉ ')
     .replace('du Prieure', 'du Prieuré')
+    .replace(/^Rue du Général De Gaulle$/, 'Rue du Général de Gaulle')
+    .replace(/^Boulevard Pierre De Coubertin$/, 'Boulevard Pierre de Coubertin')
     .replace('Saint Hubert', 'Saint-Hubert')
     .replace('Saint-Andre', 'Saint-André')
     .replace('Saint-Sebastien', 'Saint-Sébastien')

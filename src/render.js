@@ -374,7 +374,7 @@ const fragmentShader = `
       gloss=window*.14;
       if((k==25||k==32||k==34||k==35||k==37) && world.y<4.7)emission+=albedo*vec3(.26,.155,.049)*smoothstep(.17,.48,finish.r);
     }
-    if(k==15 || k==19 || k==20 || k==36) {
+    if(k==15 || k==19 || k==20 || k==36 || k==44) {
       // One UV cell represents a glazing module. Use filtered edges to keep the
       // mullions stable as the camera pulls away from the station.
       vec2 cell=floor(coord), uv=fract(coord);
@@ -410,6 +410,19 @@ const fragmentShader = `
       }
       if(world.y<11. && (distance(p,vec2(836.,-196.))<45.||distance(p,vec2(795.,-130.))<28.))lamps=.39+.23*variation;
       emission=pane*((.466+.24*fresnel+.098*variation)*environment*tint*(1.-.68*blue)+blue*lamps*vec3(1.,.68,.34));
+      if(k==44){
+        // The outer coloured skin is continuous from one floor to the next.
+        // Filter the fine ceramic stripes as their spacing drops below a pixel.
+        float stripe=cos(uv.x*6.283185*23.);
+        float fade=1.-smoothstep(.014,.044,fwidth(coord.x));
+        float frit=.052*stripe*fade;
+        float transom=smoothstep(.015-aa.y,.015+aa.y,edge.y);
+        float panel=inside.x*transom;
+        float tilt=roomHash(vec2(cell.x,1.));
+        float drape=step(.71,variation)*smoothstep(.25,.83,uv.y);
+        albedo=mix(vec3(.071,.081,.09),tint*(.28+.13*tilt+.09*drape+frit),panel);
+        emission=panel*((.46+.25*fresnel)*environment*tint*(1.-.77*blue)+blue*lamps*vec3(.87,.67,.41)*.63);
+      }
       if(k==36){
         float drape=step(.38,roomHash(floor(cell*vec2(.5,1.))));
         float fold=.36+.07*sin(uv.x*62.)+.094*variation;

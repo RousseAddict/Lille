@@ -14,6 +14,10 @@ const labels = [
 ]
 // Shop signs use the lower half beside the clock and both halves beyond the station labels.
 const shops = {
+  tribunalLille: ['PALAIS DE JUSTICE', 'bold 49px Arial', '#f5f4ed'],
+  bateliers: ['RUE DES BATELIERS', 'bold 49px Arial', '#ffffff'],
+  landGandhi: ['Jardin Gandhi', 'bold 52px Arial', '#ffffff'],
+  churchill: ['Plaine Winston Churchill', '49px Arial', '#ffffff'],
   palaisLille: ['Lille Grand Palais', 'bold 57px Arial', '#ffffff'],
   zenith: ['Zénith', 'italic bold 61px Georgia', '#ffffff'],
   expo: ['EXPOSITIONS', 'bold 48px Arial', '#feffe4'],

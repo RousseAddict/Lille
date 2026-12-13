@@ -1,5 +1,6 @@
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  21052732, // Nouveau palais de justice, rue des Bateliers
   34400894,
   21049486, // Service buildings beside the southern tracks
   // Congrexpo, Zénith and service volumes

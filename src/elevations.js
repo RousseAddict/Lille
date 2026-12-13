@@ -268,6 +268,10 @@ export function* elevations() {
             southernFront(f, id, h, top, depth, shops, false, details)
           continue
         }
+        if (key.startsWith('ramadier')) {
+          residenceFront(f, id, h, details)
+          continue
+        }
         if (key.startsWith('palais')) {
           if (h >= 16 || f.w > 19 || f.z < 0) palaisFront(f, id, h, details)
           else if (h > 8) centreFront(f, id, h, top, depth, details)

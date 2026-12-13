@@ -1,3 +1,4 @@
+import { ROAD } from './geometry.js'
 import { axes } from './streetAxes.js'
 
 // The edge follows the Esplanade, Rue de la Barre, the inner boulevard and
@@ -41,6 +42,7 @@ for (let [name, lines] of axes)
         oldStreets.push({
           name,
           points,
+          radii: name === 'Rue des Bateliers' && points[0][0] >= 95 ? [3.1, 6.55, ROAD] : undefined,
           existing:
             (existing.test(name) && (name !== 'Rue de Gand' || points.every((p) => p[1] >= -758))) ||
             (name === 'Rue Royale' && points.every((p) => p[1] >= -537)),

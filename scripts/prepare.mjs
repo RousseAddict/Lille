@@ -554,6 +554,18 @@ for (let i = -4602; i < 4090; i += 6)
     if (leafy >= 5 && !planted(x, z)) {
       if (onRoad(x, z)) continue
       const height = Math.round(65 + random() * 100)
+      // Keep the Bateliers forecourt, restored cycle paths and planted
+      // clearings free of tree crowns sampled from the previous layout.
+      if (
+        x > 138 &&
+        x < 371 &&
+        z > -1281 &&
+        z < -988 &&
+        ((x < 313 && z < -1064 && z > -1269) ||
+          Math.abs(z + 1066 + 0.59 * (x - 174)) < 14 ||
+          (x > 240 && x < 356 && z > -1108 && z < -1002))
+      )
+        continue
       // The two rows along Dubuisson and the parvis have their own planting.
       // Keep the random sequence stable beyond the edge of this strip.
       if (z > 435 && z < 660 && Math.abs(x - 914 - 0.313 * (z - 474)) < 23) continue

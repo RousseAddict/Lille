@@ -20,6 +20,12 @@ const groups = {
   'Rue Gustave Delory Paul Duez': 'citeadmin',
   'Rue Saint-Sauveur mairie de Lille': 'laurent debierre',
   'Pont de Flandres passerelle quais': 'quaisflandres javary',
+  'Tribunal judiciaire de Lille OMA nouveau palais de justice': 'tribunal parvisjustice toitjustice',
+  'Ancien palais de justice avenue du Peuple-Belge': 'justice',
+  'Rue des Bateliers': 'tribunal parvisjustice toitjustice bateliers gandhi',
+  'Plaine Winston Churchill': 'bateliers gandhi',
+  'Carrefour Schuman Coubertin rue du Général de Gaulle': 'schuman coubertin',
+  'Rue Paul Ramadier': 'ramadier',
   'Rue du Pas': 'pas',
   'Nouveau Siècle Poissonceaux': 'pas mendes ruesiecle comptes',
   Arbonnoise: 'ruestations vaillant',
@@ -46,6 +52,7 @@ const groups = {
     meert royale wault bassin minimes facade deule napoleon champ catherine basse rousseau doudin
     royalenord standre princesse ruesaintandre voltaire concert sucres pontneuf peuple justice
     gilles tours portegand ruedebris arrierequai
+    tribunal parvisjustice toitjustice bateliers gandhi schuman coubertin ramadier
   `,
   Euralille: `
     euralille westfield europe turin eurensemble tripostal brandt barriere pontflandres dondaines

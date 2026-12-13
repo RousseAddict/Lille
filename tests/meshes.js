@@ -4,6 +4,7 @@ import { esplanade } from '../src/deule.js'
 import { waterfront } from '../src/waterfront.js'
 import { south } from '../src/routes.js'
 import { axes } from '../src/streetAxes.js'
+import { perimeterStreets } from '../src/perimeterStreets.js'
 import { graph, oldPaving } from '../src/crossings.js'
 import { oldStreets } from '../src/oldStreets.js'
 import { parkStreets, parkCorridors } from '../src/parkStreets.js'
@@ -95,7 +96,7 @@ for (const rows of [westBlocks, southBlocks, waterBlocks, oldBlocks].flatMap(Obj
 }
 for (const id of [
   34373521, 34374375, 34371520, 34403532, 20261180, 12536391, 17604659, 11295508, 11295509, 34407239,
-  34407237, 34407238, 40268254, 34401005, 34400970,
+  34407237, 34407238, 40268254, 34401005, 34400970, 21052732,
 ]) {
   assert(dedicated.includes(id), 'The city tiles must omit custom building ' + id)
 }
@@ -108,6 +109,89 @@ function segments(lines) {
     )
     .sort()
 }
+// Compare both the old-town and perimeter portions. Pin the unnamed
+// connectors separately so an import dropping them cannot pass by omission.
+const northRoads = [...perimeterStreets, ...oldStreets]
+for (const name of [
+  'Boulevard Robert Schuman',
+  'Boulevard Pierre de Coubertin',
+  'Rue des Bateliers',
+  'Résidence Ramadier',
+  'Rue Paul Ramadier',
+]) {
+  const [, lines] = axes.find(([n]) => n === name)
+  const source = lines.map(([, ...xy]) =>
+    Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2)),
+  )
+  assert.deepEqual(
+    segments(northRoads.filter((r) => r.name === name).map((r) => r.points)),
+    segments(source),
+    name,
+  )
+}
+const junction = graph(northRoads).nodes
+for (const branch of [
+  [
+    [332, -1267],
+    [336, -1258],
+    [342, -1244],
+    [348, -1227],
+    [355, -1215],
+    [368, -1195],
+    [373, -1188],
+    [384, -1172],
+    [412, -1139],
+  ],
+  [
+    [320, -1323],
+    [341, -1308],
+    [357, -1300],
+    [364, -1297],
+    [368, -1295],
+    [371, -1293],
+    [393, -1283],
+    [408, -1272],
+    [415, -1269],
+    [424, -1264],
+  ],
+  [
+    [368, -1195],
+    [384, -1226],
+    [388, -1234],
+    [390, -1238],
+    [402, -1261],
+    [404, -1266],
+    [405, -1268],
+    [408, -1272],
+    [412, -1281],
+  ],
+  [
+    [246, -1110],
+    [265, -1122],
+    [316, -1153],
+    [334, -1164],
+    [349, -1177],
+    [355, -1184],
+    [355, -1186],
+    [357, -1191],
+    [356, -1203],
+    [355, -1215],
+  ],
+]) {
+  for (let i = 1; i < branch.length; i++) {
+    const prev = junction.get(branch[i - 1].join(':')),
+      next = junction.get(branch[i].join(':'))
+    assert(
+      prev?.arms.some((a) => a.end === next && a.mat === ROAD),
+      'Missing carriageway approaching ' + branch[i],
+    )
+  }
+}
+assert.deepEqual(
+  axes.filter(([name]) => /^Rue du Général de Gaulle$/i.test(name)).map(([name]) => name),
+  ['Rue du Général de Gaulle'],
+)
+
 for (const [name, extra] of [
   ['Boulevard Émile Dubuisson'],
   ['Boulevard des Cités Unies'],
@@ -170,6 +254,7 @@ for (const name of ['Boulevard de Leeds', 'Rue de Cologne']) {
 const local = neighbourhood.filter((road) => road.points.some(([x, z]) => insideWazemmes(x, z)))
 assert(new Set(local.map((road) => road.name)).size >= 160)
 for (const [prefix, minimum] of [
+  ['ramadier', 8],
   ['palais', 200],
   ['metz', 90],
   ['stations', 275],

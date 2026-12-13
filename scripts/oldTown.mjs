@@ -42,6 +42,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
     20186831, 34373423, 34373420, 34373425, 34378837, 34366308, 34363982, 34363605, 34363602, 34363166,
     19616278, 34367207, 34367210, 34367206, 11202958,
   ])
+  const ramadier = new Set([34407180, 34407199, 34407189, 34407196, 34407155, 34407162, 34407190, 34407181])
   const nearPalais = (x, z) =>
     (x > 443 && x < 1190 && z > 144 && z < 850) || (x > 635 && x < 905 && z > -638 && z < -264)
   const nearBasin = (x, z) => x >= -894 && x <= -392 && z >= -228 && z <= 235
@@ -151,6 +152,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
           dist = r
         }
       }
+      const housing = ramadier.has(+id.slice(9))
       const palais = nearPalais(cx, cz)
       const detached = freeStanding.has(+id.slice(9))
       if (detached && !street)
@@ -183,15 +185,17 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
         ((cz > 620 && cx > -1520) || /Masséna|Faisan|Puebla|Boucher de Perthes/.test(street))
       const wz = insideWazemmes(cx, cz)
       const theatreArea = theatre.some((row) => row.name === street)
+      const exposed = housing || (palais && h >= 8)
       if (
-        (!street && !(palais && h >= 8)) ||
-        (!detached &&
-          !(palais && h >= 8) &&
-          dist > (boulevard || metz || stations || palais ? 30 : park ? 19 : 16) &&
-          !/Place|Avenue|Terrasse|Square/.test(street))
+        !exposed &&
+        (!street ||
+          (!detached &&
+            dist > (boulevard || metz || stations || palais ? 30 : park ? 19 : 16) &&
+            !/Place|Avenue|Terrasse|Square/.test(street)))
       )
         continue
       if (
+        !housing &&
         !palais &&
         !stations &&
         !metz &&
@@ -208,27 +212,29 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       while (d < 11 && blocked(cx - nx * (d + 1), cz - nz * (d + 1))) d++
       if (!d) continue
       const key =
-        (palais && !centre
-          ? 'palais'
-          : stations
-            ? 'stations'
-            : metz
-              ? 'metz'
-              : centre
-                ? 'centre'
-                : bassee
-                  ? 'bassee'
-                  : wault
-                    ? 'bassin'
-                    : park
-                      ? cz > 1520 || cx < 0
-                        ? 'southAxis'
-                        : 'park'
-                      : southern
-                        ? wz
-                          ? 'waz'
-                          : 'moulins'
-                        : 'lot') +
+        (housing
+          ? 'ramadier'
+          : palais && !centre
+            ? 'palais'
+            : stations
+              ? 'stations'
+              : metz
+                ? 'metz'
+                : centre
+                  ? 'centre'
+                  : bassee
+                    ? 'bassee'
+                    : wault
+                      ? 'bassin'
+                      : park
+                        ? cz > 1520 || cx < 0
+                          ? 'southAxis'
+                          : 'park'
+                        : southern
+                          ? wz
+                            ? 'waz'
+                            : 'moulins'
+                          : 'lot') +
         (Math.floor((cx + (bassee || metz || stations ? 2550 : 1580)) / 160) * 32 +
           Math.floor((cz + 1450) / 160))
       const shops =

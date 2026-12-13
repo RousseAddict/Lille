@@ -132,6 +132,16 @@ export function distanceToAxis(x, z, line) {
   return Math.hypot(x - line.x - t * dx, z - line.z - t * dz)
 }
 export const nearbyAxes = (x, z) => streets.get(key(x, z)) || []
+// The two directions diverge around the Bateliers islands. Use the first
+// survey segment of each branch to distinguish the slip lanes from the boulevard.
+function bateliersWidth(name, [x, z, nextX], radius) {
+  if (name === 'Boulevard Robert Schuman') return [436, 366, -54, -126, -139].includes(x) ? 2.09 : radius
+  if (name === 'Rue des Bateliers') return x === 246 ? 3.1 : nextX === 353 ? 2.56 : 1.84
+  if (x <= 290 || x >= 560 || z <= -1450 || z >= -1100) return
+  if (name === 'Rue du Général de Gaulle') return 2.61
+  if (name === 'Boulevard Pierre de Coubertin') return x === 471 && nextX === 461 ? 2.93 : radius
+}
+
 function addStreets() {
   for (const line of [
     ...manual,
@@ -142,6 +152,7 @@ function addStreets() {
   for (const [name, lines] of axes) {
     const port = /^(Port [fF]luvial|Voie .*Port de Lille)/.test(name)
     if (
+      name !== 'Résidence Ramadier' &&
       !port &&
       !/^(Rue |Boulevard |Avenue |Allée |Place |Impasse |Cité |Cour |Passage |Cours |Quai |Chemin )/.test(
         name,
@@ -160,7 +171,10 @@ function addStreets() {
             : major || name === 'Rue Pierre Legrand'
               ? 3.23
               : 2.39
-      const radii = [r, r + (small ? 1.01 : major ? 4.59 : 3.32), small ? SETTS : ROAD]
+      const width = bateliersWidth(name, xy, r)
+      const radii = width
+        ? [width, width + (width >= 4 ? 1.18 : 2.37), ROAD]
+        : [r, r + (small ? 1.01 : major ? 4.59 : 3.32), small ? SETTS : ROAD]
       let points = []
       const flush = () => {
         if (points.length > 1) perimeterStreets.push({ name, radii, points })
@@ -171,7 +185,7 @@ function addStreets() {
           c = xy.slice(j, j + 2),
           x = (a[0] + c[0]) / 2,
           z = (a[1] + c[1]) / 2
-        insert(streets, [a, c], name, 43, r)
+        insert(streets, [a, c], name, 43, radii[0])
         const east =
           (x > 1420 || (x > 1125 && z > 440 && z < 960 && name === 'Rue Pierre Legrand')) &&
           x < 4020 &&
@@ -179,7 +193,13 @@ function addStreets() {
           z < 1990
         const west = x < -510 && x > -2360 && z > -48 && z < 1955
         const center = x >= -510 && x < 1060 && z > -60 && z < 2050 && Math.hypot(x, z) > 495
-        const north = z <= -60 && z > -1440 && x > -946 && x < 620 && Math.hypot(x, z) > 470
+        const north =
+          name === 'Boulevard Robert Schuman' ||
+          name === 'Avenue Winston Churchill' ||
+          name === 'Boulevard Pierre de Coubertin' ||
+          (name === 'Boulevard Périphérique' && x < 0 && x > -800 && z < -1435) ||
+          (name === 'Rue du Général de Gaulle' && z < -1390 && x < 620 && z > -1505) ||
+          (z <= -60 && z > -1440 && x > -946 && x < 620 && Math.hypot(x, z) > 470)
         const dx = c[0] - a[0],
           dz = c[1] - a[1]
         const duplicate = (known.get(key(x, z)) || []).some(
@@ -194,7 +214,8 @@ function addStreets() {
         if (
           square ||
           !(port || east || west || center || north) ||
-          duplicate ||
+          // The western slip lane starts less than 5 m from Avenue Churchill.
+          (duplicate && name !== 'Boulevard Robert Schuman') ||
           (!dx && !dz) ||
           Math.hypot(x + 953.5, z - 2094) < 65 ||
           (!port && x < -1820 && z < 1100 && x < -1780 - z * 0.676)
