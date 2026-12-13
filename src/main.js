@@ -238,11 +238,26 @@ function select(i, free = false) {
     })
   }
 }
+// WebKit limits history writes. Keep navigation immediate and share the last view in a burst.
+let linkTimer, lastLink = -Infinity
+function updateLink(file) {
+  clearTimeout(linkTimer)
+  const hash = '#' + file
+  if (!location.protocol.startsWith('http') || location.hash === hash) return
+  function write() {
+    history.replaceState(null, '', hash)
+    lastLink = performance.now()
+  }
+  const delay = 150 - (performance.now() - lastLink)
+  if (delay > 0) linkTimer = setTimeout(write, delay)
+  else write()
+}
+
 function go(i, automatic = false) {
   if (!automatic) stopTour()
   i = (i + places.length) % places.length
   select(i)
-  if (!automatic && location.protocol.startsWith('http')) history.replaceState(null, '', '#' + places[i].file)
+  if (!automatic) updateLink(places[i].file)
   moved = false
   const p = view(i)
   const distance = Math.hypot(p.x - pose.x, p.z - pose.z)

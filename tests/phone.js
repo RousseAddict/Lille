@@ -57,6 +57,15 @@ export async function checkPhone(browser) {
       () => document.getElementById('city').width > document.getElementById('city').height,
     )
     await page.waitForLoadState('networkidle')
+    await page.evaluate(() => {
+      const next = document.getElementById('next')
+      for (let i = 0; i < 120; i++) next.click()
+      document.getElementById('home').click()
+      next.click()
+      next.click()
+    })
+    await page.waitForURL(url + '#parvis')
+    assert.equal(await page.locator('h1').textContent(), 'Opéra · parvis')
     assert(await canvas.evaluate((el) => !el.getContext('webgl2').isContextLost()))
     assert.deepEqual(errors, [])
     console.log('Phone model, touch navigation, context recovery and rotation passed')
