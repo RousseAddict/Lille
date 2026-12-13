@@ -1,6 +1,9 @@
 import { oldMonuments } from './vieuxMonuments.js'
 import { peuple } from './peuple.js'
 import { oldPaving, connectRoads } from './crossings.js'
+import { perimeterStreets } from './perimeterStreets.js'
+import { fives, cail } from './fives.js'
+import { riverPort } from './riverPort.js'
 import { viaduct } from './viaduct.js'
 import { neighbourhood } from './southernStreets.js'
 import { parkQuarter } from './parkQuarter.js'
@@ -10,9 +13,10 @@ import { citadelle } from './citadelle.js'
 import { wault, esplanade, champ } from './deule.js'
 import { saintSauveur } from './saintSauveur.js'
 import { quartier, montebello, porte, victor } from './south.js'
-import { halles, saints,folie } from './wazemmes.js'
+import { halles, saints, folie } from './wazemmes.js'
 import { bonte } from './bonte.js'
 import { canonniers, nationaleWest, esquermes } from './streetsWest.js'
+import { souham } from './souham.js'
 import { cic } from './canonniers.js'
 import { liberte, vauban } from './boulevards.js'
 import { university } from './university.js'
@@ -23,9 +27,8 @@ import { lebas, oldTown, boulevard, republicEdges } from './promenades.js'
 import { sebastopol, siecle, saintMichel } from './auditoriums.js'
 import { elevations } from './elevations.js'
 
-export function* districts() {
+export function* districts(roads = []) {
   yield* elevations()
-  const roads = []
   for (const model of [
     sebastopol,
     siecle,
@@ -33,6 +36,10 @@ export function* districts() {
     lebas,
     parkQuarter,
     viaduct,
+    riverPort,
+    fives,
+    cail,
+    (b) => oldPaving(b, perimeterStreets, true),
     saintSauveur,
     wault,
     esplanade,
@@ -44,11 +51,12 @@ export function* districts() {
     republicEdges,
     oldTown,
     oldPaving,
-    b=>oldPaving(b,neighbourhood),
+    (b) => oldPaving(b, neighbourhood),
     peuple,
     oldMonuments,
     maurice,
     cic,
+    souham,
     canonniers,
     nationaleWest,
     esquermes,

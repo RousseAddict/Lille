@@ -113,7 +113,7 @@ export function wault(b) {
   plaza(b, port, 0, 0.04, 0x436659, WATER)
   quay(b, [...port, port[0]])
   const g = street(b, [-658, 0], [-607, 3])
-  tile(g, 0, 4, 0.177, 53, 11.8, 0x6c8546, SOIL)
+  tile(g, 3, 4, 0.177, 47, 11.8, 0x6c8546, SOIL)
   for (let j = -3; j <= 3; j++) {
     tree(g, 6.53 * j, 4.5, 9 + r() * 5, r)
     bench(g.shift(j * 6.53, 0.59, pi))
@@ -124,12 +124,14 @@ export function wault(b) {
     k.round(0, s * 4.6, 0, 1.19, 1.46, stone, 1.19, 12, LIMESTONE)
     k.round(0, s * 4.6, 1.45, 1.3, 0.17, cream, 1.32, 12)
   }
-  const link = path(b, [
+  const points = [
     [-758, -138],
     [-762, -116],
     [-804, -54],
     [-835, -17],
-  ])
+  ]
+  b.roads?.push({ name: 'adolpheMax', points, radii: [4.74, 8, ROAD] })
+  const link = path(b, points)
   link.band(-8, 8, 0.131, stone, FLAGS)
   link.band(-4.74, 4.74, 0.207, 0x686360, ROAD)
   link.along((f, d) => {
@@ -303,6 +305,7 @@ export function esplanade(b) {
       }
   })
   // Split carriageways and the lime-tree walk follow the long bend of the canal.
+  b.roads?.push({ name: 'facade', points: waterfront.facade, radii: [4, 6, ROAD], kerb: 0.163 })
   const axis = path(b, waterfront.facade)
   // Continuous inner promenade and service lanes alongside the trees.
   axis.band(-18, -10, 0.065, 0xb0a396, SETTS)

@@ -14,6 +14,10 @@ const labels = [
 ]
 // Three columns beneath the station labels hold shop signs and street names.
 const shops = {
+  mama: ['MAMA', 'bold 53px Arial', '#fffef1'],
+  shelter: ['S H E L T E R', 'bold 40px Arial', '#fffef7'],
+  panorama: ['RESTAURANT PANORAMIQUE', 'bold 46px Arial', '#ffffff'],
+  nu: ['nū', 'bold 55px Georgia', '#fffaef'],
   carlton: ['C A R L T O N', 'bold 54px Georgia', '#ffffed'],
   hotel: ['HÔTEL', 'bold 52px Georgia', '#ffffed'],
   stars: ['✶   ✶   ✶   ✶', '44px Arial', '#ffe190'],
@@ -128,14 +132,21 @@ const shops = {
   belfort: ['BOULEVARD DE BELFORT', 'bold 48px Arial', '#ffffff'],
   folieW: ['MAISON FOLIE WAZEMMES', 'bold 49px Arial', '#ffffff'],
   opera: ['OPÉRA DE LILLE', 'bold 51px Arial', '#fff5db'],
+  fives: ['MAIRIE DE QUARTIER DE FIVES', 'bold 44px Georgia', '#fff5df'],
+  cail: ['F I V E S   C A I L', 'bold 53px Arial', '#fff4d5'],
+  lyceeCail: ['LYCÉE HÔTELIER INTERNATIONAL', 'bold 49px Arial', '#f9f5ed'],
+  caulier: ['CAULIER', 'bold 49px Arial', '#ffffff'],
+  international: ['PASSAGE DE L’INTERNATIONALE', 'bold 46px Arial', '#ffffff'],
+  chaud: ['CHAUD BOUILLON', 'bold 55px Arial', '#fff9e9'],
+  ports: ['PORTS DE LILLE', 'bold 46px Arial', '#ffffff'],
   clef: ['LE CARNOT', 'bold 45px Georgia', '#fff0cc'],
   trulin: ['RUE LÉON TRULIN', 'bold 50px Arial', '#ffffff'],
 }
 export function fascia(f, name, x, z, y, w, h, vertical = false) {
   const idx = Object.keys(shops).indexOf(name)
   if (idx < 0 || idx >= 128) throw new Error('Unavailable sign ' + name)
-  const v = (idx>=96 ? 1 : 0.5) - ((idx % 32) + 1) / 64,
-    u = idx>=96 ? .8 : 0.4 + Math.floor(idx / 32) * 0.2
+  const v = (idx >= 96 ? 1 : 0.5) - ((idx % 32) + 1) / 64,
+    u = idx >= 96 ? 0.8 : 0.4 + Math.floor(idx / 32) * 0.2
   if (vertical) {
     const pos = (u, t) => f.p(x + (u * w) / 2, y + t * h, z)
     f.b.quad(pos(-1, 0), pos(-1, 1), pos(1, 1), pos(1, 0), 0xffffff, LETTERS, u, v + 1 / 64, 0.2, -1 / 64)
@@ -161,7 +172,7 @@ export function signs() {
     c.save()
     c.font = font
     c.fillStyle = ink
-    c.translate(i>=96?2304:1280 + Math.floor(i / 32) * 512, (i>=96?16:1040) + 32 * (i % 32))
+    c.translate(i >= 96 ? 2304 : 1280 + Math.floor(i / 32) * 512, (i >= 96 ? 16 : 1040) + 32 * (i % 32))
     c.scale(488 / c.measureText(text).width, 0.49)
     if (text === 'CIC') {
       c.fillText('C', -27, 1)

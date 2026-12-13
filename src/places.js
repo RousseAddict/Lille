@@ -1,8 +1,7 @@
 // Ground-level compositions use an eye position that stays within the street
 // on the wide and portrait layouts. Coordinates are east, south and height.
-function closeUp(title, label, file, focus, eye, portraitEye, motion = {}) {
-  function pose([u, v, h]) {
-    const [x, z, y] = focus
+function closeUp(title, label, file, focus, eye, portraitEye, motion = {}, portraitFocus = focus) {
+  function pose([u, v, h], [x, z, y] = focus) {
     return {
       x,
       z,
@@ -12,7 +11,7 @@ function closeUp(title, label, file, focus, eye, portraitEye, motion = {}) {
       angle: Math.atan2(u - x, v - z),
     }
   }
-  return { title, label, file, ...pose(eye), portrait: pose(portraitEye), motion }
+  return { title, label, file, ...pose(eye), portrait: pose(portraitEye, portraitFocus), motion }
 }
 export const places = [
   {
@@ -37,10 +36,33 @@ export const places = [
     y: 28,
     angle: 0.257,
   },
-  closeUp('Opéra · parvis','Le parvis','parvis',[109, -28, 13.66],[84.4, 18.5, 7.7],[81, 19, 10.42],{pitch:.025,angle:.019}),
-  closeUp('Rue Léon Trulin','Léon Trulin','trulin',[141, -51, 11],[170, -87, 14.61],[177, -99, 13],{pitch:.025,angle:.019}),
-  closeUp('Boulevard Carnot · rue de la Clef','Rue de la Clef','clef',[116, -117, 10.8],[96, -72, 9],[96.3, -74, 10.3],{pitch:.025,angle:.019}),
-  closeUp('Boulevard Carnot · rue des Arts','Les Arts','carnotarts',[203, -224, 9.64],[280, -258, 15.37],[283, -259, 17.7],{pitch:.025,angle:.019}),
+  closeUp('Opéra · parvis', 'Le parvis', 'parvis', [109, -28, 13.66], [84.4, 18.5, 7.7], [82, 22, 9.5], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Rue Léon Trulin', 'Léon Trulin', 'trulin', [141, -51, 11], [170, -87, 14.61], [177, -99, 13], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Boulevard Carnot · rue de la Clef',
+    'Rue de la Clef',
+    'clef',
+    [116, -117, 11],
+    [101, -76, 9],
+    [99, -77, 9.2],
+    { pitch: 0.025, angle: 0.019 },
+    [108, -120, 11.65],
+  ),
+  closeUp(
+    'Boulevard Carnot · rue des Arts',
+    'Les Arts',
+    'carnotarts',
+    [203, -224, 9.64],
+    [280, -258, 15.37],
+    [283, -259, 17.7],
+    { pitch: 0.025, angle: 0.019 },
+  ),
   {
     title: 'Hôtel Carlton',
     label: 'Carlton',
@@ -54,7 +76,10 @@ export const places = [
     portrait: { x: 122, z: 25, y: 15, d: 104, pitch: 0.21, angle: -2.14 },
     motion: { angle: 0.28, pitch: 0.066 },
   },
-  closeUp('Carlton · façade','Le dôme','dome',[125, 25, 17.45],[80.4, -6.6, 10.44],[80, 0, 9.2],{pitch:.025,angle:.019}),
+  closeUp('Carlton · façade', 'Le dôme', 'dome', [125, 25, 18.55], [77, -9, 13.67], [68, -12, 11.2], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
   {
     title: 'La Voix du Nord',
     label: 'La Voix du Nord',
@@ -401,6 +426,49 @@ export const places = [
     [390, 1151, 4],
     { angle: 0.021, pitch: 0.061 },
   ),
+  closeUp(
+    'Boulevard Jean-Baptiste Lebas · ouest',
+    'Lebas ouest',
+    'lebasouest',
+    [333, 1060, 9.42],
+    [347, 1029, 8.8],
+    [347, 1029, 9.5],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Rue Jean Bart', 'Jean Bart', 'jeanbart', [226, 1039, 8], [288, 1039, 7], [307, 1039, 9], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Rue Malus', 'Malus', 'malus', [271, 1126, 8], [341, 1126, 9], [343, 1126, 9], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Rue Gosselet', 'Gosselet', 'gosselet', [300, 1221, 10], [350, 1221, 8.63], [350, 1221, 9.2], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Musée d’histoire naturelle',
+    'Le Muséum',
+    'mhn',
+    [241, 1212, 7],
+    [240, 1231, 6.5],
+    [240, 1231, 7.5],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp(
+    'Boulevard Jean-Baptiste Lebas · est',
+    'Lebas est',
+    'lebasest',
+    [435, 1140, 8],
+    [434, 1196, 9.6],
+    [434, 1196, 9],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Rue de Maubeuge', 'Maubeuge', 'maubeuge', [481, 1354, 6], [436, 1302, 15], [436, 1302, 15], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
   closeUp('Rue Faidherbe', 'Faidherbe', 'faidherbe', [450, 65, 10], [285, 35, 7], [240, 27, 9], {
     pitch: 0.052,
     angle: 0.023,
@@ -717,6 +785,32 @@ export const places = [
     [-1012, 1311, 6],
     { pitch: 0.052, angle: 0.023 },
   ),
+  closeUp(
+    'Maison Folie Wazemmes',
+    'Maison Folie',
+    'folie',
+    [-1086, 1395, 10],
+    [-1133, 1378, 31],
+    [-1131, 1385, 28],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp(
+    'Wazemmes · vue d’ensemble',
+    'Wazemmes',
+    'quartierwaz',
+    [-873, 1381, 9],
+    [-760, 1692, 238],
+    [-760, 1692, 339],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Rue des Meuniers', 'Les Meuniers', 'meuniers', [-413, 1439, 8], [-446, 1352, 9], [-446, 1352, 7], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Rue d’Artois', 'Artois', 'artois', [-157, 1350, 7], [-158, 1433, 6], [-158, 1433, 6], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
   closeUp('Rue Jules Guesde', 'Jules Guesde', 'guesde', [-930, 1499, 6], [-911, 1567, 6], [-904, 1591, 7], {
     pitch: 0.052,
     angle: 0.023,
@@ -764,6 +858,61 @@ export const places = [
     [-950, 2133, 6],
     [-975, 2130, 6],
     { pitch: 0.052, angle: 0.023 },
+  ),
+  closeUp(
+    'Boulevard de Strasbourg',
+    'Bd de Strasbourg',
+    'bdstrasbourg',
+    [-364, 2153, 7],
+    [-466, 2116, 31],
+    [-459, 2128, 35],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp(
+    'Place Jacques-Febvrier',
+    'Place Febvrier',
+    'febvrier',
+    [-163, 2173, 6],
+    [-161, 2058, 106],
+    [-161, 2029, 151],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp(
+    'Porte d’Arras',
+    'Porte d’Arras',
+    'portearras',
+    [-86, 2175, 5.5],
+    [-45, 2195, 11.71],
+    [-53, 2194, 8],
+    { pitch: 0.025, angle: 0.019 },
+    [-98, 2182, 7],
+  ),
+  closeUp('Rue d’Arras', 'Rue d’Arras', 'arras', [93, 1952, 8], [54, 2029, 8], [54, 2029, 8], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Rue de Douai', 'Rue de Douai', 'douai', [566, 1637, 8], [496, 1576, 11], [496, 1576, 9], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Rue de Douai · vers Moulins',
+    'Moulins',
+    'moulins',
+    [690, 1971, 7],
+    [709, 2085, 29],
+    [709, 2085, 36],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp(
+    'Porte de Douai · place Fernig',
+    'Porte de Douai',
+    'portedouai',
+    [611, 2121, 8],
+    [580, 2076, 31],
+    [610, 2081, 10],
+    { pitch: 0.025, angle: 0.019 },
+    [611, 2117, 8],
   ),
   closeUp(
     'Boulevard Victor Hugo',
@@ -985,6 +1134,130 @@ export const places = [
     angle: 0.023,
   }),
   closeUp(
+    'Rue des Débris-Saint-Étienne',
+    'Les Débris',
+    'ruedebris',
+    [-49, -118, 4],
+    [-40.72, -96, 4.78],
+    [-38.2, -89, 5.7],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Port de Lille', 'Le port', 'port', [-2738, 1354, 4], [-2300, 1543, 348], [-2080, 1615, 514], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Terminal à conteneurs',
+    'Terminal',
+    'terminal',
+    [-2860, 1297, 9],
+    [-2985, 1228, 58],
+    [-3029, 1202, 79],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp(
+    'Portiques du port',
+    'Portiques',
+    'portique',
+    [-2869, 1294, 14],
+    [-2924, 1253, 19],
+    [-2950, 1233, 25],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Darse du port', 'La darse', 'darse', [-2595, 1281, 6], [-2546, 1413, 72], [-2513, 1496, 112], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Avenue de Dunkerque',
+    'Dunkerque',
+    'dunkerque',
+    [-2171, 620, 6],
+    [-2252, 722, 41],
+    [-2310, 783, 74],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Quai du port', 'Les quais', 'quaiport', [-2289, 848, 8], [-2390, 886, 41], [-2433, 908, 63], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Port fluvial · 10ᵉ Rue',
+    '10ᵉ Rue',
+    'portfluvial',
+    [-2289, 848, 8],
+    [-2376, 962, 6],
+    [-2376, 962, 7],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Fives', 'Fives', 'fives', [1818, 403, 7], [1503, 784, 255], [1371, 950, 376], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Place Madeleine Caulier', 'Caulier', 'caulier', [1657, 54, 6], [1701, 99, 34], [1724, 120, 51], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Notre-Dame de Fives',
+    'Notre-Dame',
+    'notredamefives',
+    [1730, 331, 16],
+    [1795, 405, 44],
+    [1832, 447, 60],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Rue du Prieuré', 'Le Prieuré', 'prieure', [1739.44, 378, 15.47], [1744, 434, 7], [1745, 445, 6], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Mairie de Fives', 'La mairie', 'mairiefives', [1872, 433, 8], [1852, 473, 9], [1831, 513, 9], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Place Pierre Degeyter',
+    'Le parvis',
+    'placefives',
+    [1865, 482, 5],
+    [1794, 576, 72],
+    [1768, 621, 105],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Rue Pierre Legrand', 'P. Legrand', 'legrand', [2102, 568, 6], [2007, 512, 6], [1999, 507, 5], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Rue de Lannoy', 'Lannoy', 'lannoy', [2050, 377, 7], [1932, 426, 7], [1932, 426, 6], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Rue du Long Pot', 'Long Pot', 'longpot', [1757, 872, 7], [1748, 768, 6], [1748, 768, 5], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Fives Cail', 'Fives Cail', 'fivescail', [2090, 1064, 7], [1943, 1169, 115], [1883, 1220, 181], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
+    'Passage de l’Internationale',
+    'Le passage',
+    'passagecail',
+    [2081, 1067, 6],
+    [2030, 1087, 6],
+    [2164, 1035, 7],
+    { pitch: 0.025, angle: 0.019 },
+  ),
+  closeUp('Sous la verrière', 'La verrière', 'verriere', [2090, 1064, 7], [2050, 1079, 5], [2050, 1079, 4], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp('Chaud Bouillon', 'Chaud Bouillon', 'chaud', [2087, 1073, 7], [2125, 1117, 20], [2156, 1152, 44], {
+    pitch: 0.025,
+    angle: 0.019,
+  }),
+  closeUp(
     'Porte Royale',
     'Porte Royale',
     'porteroyale',
@@ -1002,8 +1275,24 @@ export const places = [
     [-1089, -170, 259],
     { pitch: 0.052, angle: 0.023 },
   ),
-  closeUp('Chapelle de la Citadelle','Chapelle','chapelle',[-1384.78, -474.27, 8.45],[-1362, -447, 7.8],[-1355, -435, 9.2],{pitch:.052,angle:.023}),
-  closeUp('Porte Royale · côté cour','Côté cour','arcades',[-1212, -384, 7.2],[-1255.1, -398.13, 9],[-1279, -402, 10.75],{pitch:.052,angle:.023}),
+  closeUp(
+    'Chapelle de la Citadelle',
+    'Chapelle',
+    'chapelle',
+    [-1384.78, -474.27, 8.45],
+    [-1362, -447, 7.8],
+    [-1355, -435, 9.2],
+    { pitch: 0.052, angle: 0.023 },
+  ),
+  closeUp(
+    'Porte Royale · côté cour',
+    'Côté cour',
+    'arcades',
+    [-1212, -384, 7.2],
+    [-1255.1, -398.13, 9],
+    [-1279, -402, 10.75],
+    { pitch: 0.052, angle: 0.023 },
+  ),
   {
     title: 'Citadelle',
     label: 'Citadelle',

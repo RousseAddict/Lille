@@ -1,5 +1,7 @@
 import { Frame, CLAY, ROAD, SETTS, FLAGS, rng } from './geometry.js'
 import { tile, lights } from './paving.js'
+import { centralStreets, stitch, crosswalk } from './junctions.js'
+import { parkStreets } from './parkStreets.js'
 import { oldStreets } from './oldStreets.js'
 import { parked } from './streetsWest.js'
 import { travellers } from './street.js'
@@ -8,6 +10,8 @@ const asphalt = 0x615e5c,
   pale = 0xcabeb0,
   cobbles = 0x94887b
 function section(name) {
+  if (name === 'Rue de la Grande Chaussée') return [2.24, 7.29, SETTS]
+  if (name === 'Rue des Arts') return [2.73, 5.73, ROAD]
   if (name === 'Rue Royale') return [2.74, 6.58, CLAY]
   if (name === 'Rue de la Barre') return [2.63, 5.93, ROAD]
   if (name === 'Avenue du Peuple-Belge') return [3.28, 7.85, ROAD]
@@ -30,7 +34,7 @@ export function graph(streets) {
     if (!nodes.has(k)) nodes.set(k, { x, z, arms: [] })
     return nodes.get(k)
   }
-  for (let { points, name, existing, radii } of streets) {
+  for (let { points, name, existing, radii, group, kerb = 0.18 } of streets) {
     const [r, w, mat] = radii ?? section(name)
     for (let i = 1; i < points.length; i++) {
       const a = node(...points[i - 1]),
@@ -41,7 +45,7 @@ export function graph(streets) {
       if (d < 0.1 || a.arms.some((arm) => arm.end === b)) continue
       function join(origin, end, sign) {
         const angle = Math.atan2(sign * dz, sign * dx)
-        const arm = { angle, origin, end, d, r, w, mat, name, existing, cut: 0 }
+        const arm = { angle, origin, end, d, r, w, mat, name, existing, group, kerb, cut: 0 }
         origin.arms.push(arm)
         return arm
       }
@@ -68,11 +72,7 @@ const frame = (b, a) => new Frame(b, a.origin.x, a.origin.z, a.angle)
 const junction = ({ arms }) =>
   arms.length > 2 || (arms.length === 2 && Math.cos(arms[0].angle - arms[1].angle) > -0.83)
 export function paint(b, arm, x, y) {
-  const f = frame(b, arm),
-    count = Math.max(3, Math.floor((arm.r * 2) / 0.85)),
-    step = (2 * arm.r - 0.39) / count
-  for (let i = 0; i < count; i++)
-    tile(f, x, (i + 0.5 - count / 2) * step, y, 2.63, step * 0.49, 0xe6e0d4, FLAGS)
+  crosswalk(frame(b, arm), x, arm.r, y)
 }
 export function corners(b, node, y) {
   const { arms } = node,
@@ -114,7 +114,11 @@ export function corners(b, node, y) {
     }
   }
 }
-export function oldPaving(b,streets=oldStreets) {
+export function oldPaving(b, streets = oldStreets, compact = false) {
+  if (b.roads) {
+    const local = (b.roads.local ??= [])
+    for (const street of streets) if (!street.existing) local.push({ ...street, group: 'local', kerb: 0.187 })
+  }
   const { nodes, edges } = graph(streets),
     random = rng(682)
   const colors = [0x30434c, 0x9a4331, 0xcbc6bd, 0x8c928e, 0x464847, 0x364a58]
@@ -142,11 +146,16 @@ export function oldPaving(b,streets=oldStreets) {
     }
     // On the paired boulevards a branch reaches the near carriageway across
     // a raised pavement. Carry its surface up to that lane, clear of the median.
-    for(const arm of [a,c]){
-      if(!arm.origin.arms.some(other=>other.existing && /^Boulevard (Victor Hugo|Montebello)$/.test(other.name))) continue
-      const reach=Math.min(d,16.84)
-      tile(frame(b,arm),reach/2,0,.235,reach,2*r,road?asphalt:cobbles,mat)
-      if(road && d>18) paint(b,arm,6.43,.242)
+    for (const arm of [a, c]) {
+      if (
+        !arm.origin.arms.some(
+          (other) => other.existing && /^Boulevard (Victor Hugo|Montebello)$/.test(other.name),
+        )
+      )
+        continue
+      const reach = Math.min(d, 16.84)
+      tile(frame(b, arm), reach / 2, 0, 0.235, reach, 2 * r, road ? asphalt : cobbles, mat)
+      if (road && d > 18) paint(b, arm, 6.43, 0.242)
     }
     // The continuous top course covers both pavement ends, including T junctions.
     tile(f, d / 2, 0, 0.124, d + 0.24, 2 * w, pale, FLAGS)
@@ -165,7 +174,7 @@ export function oldPaving(b,streets=oldStreets) {
     if (mark(c)) paint(b, c, c.cut + 2.14, 0.215)
     if (road && r > 3)
       for (let x = start + 5.5; x < stop - 5; x += 6.33) tile(f, x, 0, 0.193, 2.45, 0.101, 0xeee7d5, FLAGS)
-    if (available < 14 || w < 4) continue
+    if (compact || available < 14 || w < 4) continue
     const vehicle = road && available > 26 && random() < 0.74
     const side = random() < 0.5 ? -1 : 1
     if (vehicle)
@@ -193,7 +202,8 @@ export function oldPaving(b,streets=oldStreets) {
     if (node.arms.every((a) => a.existing)) continue
     const f = new Frame(b, node.x, node.z),
       widest = Math.max(...node.arms.map((a) => a.w))
-    if (node.arms.length > 1) f.round(0, 0, 0.109, widest, 0.011, pale, widest, 14, FLAGS)
+    // The circular fill belongs beneath both the sidewalk and the older road bed.
+    if (node.arms.length > 1) f.round(0, 0, 0.01, widest, 0.011, pale, widest, 14, FLAGS)
     if (node.arms.length < 2) continue
     const r = Math.max(...node.arms.map((a) => a.r)),
       road = node.arms.some((a) => a.mat === ROAD)
@@ -203,10 +213,22 @@ export function oldPaving(b,streets=oldStreets) {
   }
 }
 
+export function streetNetwork(streets) {
+  return graph([
+    ...streets,
+    ...centralStreets(),
+    ...parkStreets.map((street) => ({ ...street, group: 'park', kerb: 0.258 })),
+    ...(streets.local ?? []),
+  ])
+}
+
 // Older streets are swept as separate meshes. Reopen the full width of each
 // approach through the adjoining pavement, stopping before the next junction.
 export function connectRoads(b, streets) {
-  const { nodes } = graph(streets)
+  b.roads = streets
+  // Carnot and Rue des Arts share the same four-arm junction across models.
+  const arts = (streets.local ?? []).filter((s) => s.name === 'Rue des Arts')
+  const { nodes } = graph([...streets, ...arts])
   for (const node of nodes.values()) {
     if (node.arms.length < 3 || new Set(node.arms.map((a) => a.name)).size < 2) continue
     const w = Math.max(...node.arms.map((a) => a.w))
@@ -217,4 +239,6 @@ export function connectRoads(b, streets) {
     }
     corners(b, node, 0.278)
   }
+  stitch(b, streetNetwork(streets).edges, streets.walks)
+  delete b.roads
 }

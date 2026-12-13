@@ -1,4 +1,5 @@
 import { Frame, beam, rng, tint, ROAD, SOIL, FLAGS, SETTS, ARCS, ZINC, CURTAIN } from './geometry.js'
+import { crosswalk } from './junctions.js'
 import { tile, path, lights } from './paving.js'
 import { travellers } from './street.js'
 import { fascia } from './signs.js'
@@ -159,19 +160,22 @@ export function republicEdges(b) {
     }
     for (let j = 0; j < 17; j++) tile(f, s * 14, 5 + j * 9.5 - 77, 0.049, 15, 0.233, 0xd6c7ad, FLAGS)
   }
+  // Place Richebé and Rue Gombert now use their surveyed perimeter segments.
   for (const [x, z, a, l] of [
     [-106, -4, 0, 111],
-    [113, 12, 0, 118],
-    [141, -12, -pi / 2, 232],
     [-106, 108, -0.7, 135],
     [145, 114, 0.956, 91],
-    [117, -88, 0, 108],
   ]) {
     const g = f.shift(x, z, a)
+    const points = [-l / 2, l / 2].map((t) => [g.x + t * g.c, g.z + t * g.s])
+    b.roads?.push({ name: 'republique' + x + ',' + z, points, radii: [4.625, 4.89, ROAD], kerb: 0.081 })
     tile(g, 0, 0, 0.071, l, 9.25, 0x736f6b, ROAD)
     for (let s of sides) tile(g, 0, s * 4.75, 0.081, l, 0.279, beige, SETTS)
     for (let j = 4; j < l - 4; j += 6) tile(g, j - l * 0.5, 0, 0.084, 2.64, 0.14, beige, FLAGS)
   }
+  // Carry both pedestrian paths over the southern access lane.
+  tile(f, 0, 101, 0.108, 19, 10.6, 0x706c66, ROAD)
+  for (const s of sides) crosswalk(f.shift(0, 101), s * 5.6, 5.3, 0.132, 3.66)
   const m = f.shift(0, -28)
   for (let i = 0; i < 40; i++) {
     const g = m.shift(0, 0, (i * pi) / 20)

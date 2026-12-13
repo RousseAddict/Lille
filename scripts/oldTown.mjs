@@ -8,12 +8,28 @@ import { insideOldTown, oldStreets } from '../src/oldStreets.js'
 // polygons before adding a façade, so party walls stay inside the block.
 export function historicEdges(buildings, simplify, detailed, roofs) {
   const theatre = [
-    {name:'Boulevard Carnot', points:extension.carnot},
-    {name:'Rue Léon Trulin',points:extension.trulin},
-    {name:'Rue des Bons Enfants',points:[[120,-116],[125,-104],[168,-81]]},
-    {name:'Rue Anatole France',points:[[143,-35],[154,-30],[158,-30],[189,-35],[209,-39]]}
+    { name: 'Boulevard Carnot', points: extension.carnot },
+    { name: 'Rue Léon Trulin', points: extension.trulin },
+    {
+      name: 'Rue des Bons Enfants',
+      points: [
+        [120, -116],
+        [125, -104],
+        [168, -81],
+      ],
+    },
+    {
+      name: 'Rue Anatole France',
+      points: [
+        [143, -35],
+        [154, -30],
+        [158, -30],
+        [189, -35],
+        [209, -39],
+      ],
+    },
   ]
-  const insideParkQuarter=(x,z)=>x>=60 && x<705 && z>=850 && z<1542
+  const insideParkQuarter = (x, z) => x >= 60 && x < 705 && z >= 850 && z < 1542
   const lots = [],
     cells = new Map(),
     grid = (x, z) => Math.floor(x / 15) * 200 + Math.floor(z / 15)
@@ -34,7 +50,18 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       const xs = t.map((a) => a[0]),
         zs = t.map((a) => a[1])
       index(cells, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), t)
-      if (detailed.has(id) || roofs.has(id) || !t.some(([x, z]) => insideOldTown(x, z) || insideParkQuarter(x,z) || (z>620 && z<2555 && x> -1520 && x<1010) || (x>104 && x<686 && z<0 && z>-720))) continue
+      if (
+        detailed.has(id) ||
+        roofs.has(id) ||
+        !t.some(
+          ([x, z]) =>
+            insideOldTown(x, z) ||
+            insideParkQuarter(x, z) ||
+            (z > 620 && z < 2555 && x > -1520 && x < 1010) ||
+            (x > 104 && x < 686 && z < 0 && z > -720),
+        )
+      )
+        continue
       const h = p.hauteur || 3.3 * (p.nombre_d_etages || 2)
       if (h < 4.2) continue
       if (t.reduce((s, [x, y], i) => s + x * t[(i + 1) % t.length][1] - y * t[(i + 1) % t.length][0], 0) > 0)
@@ -47,7 +74,7 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       })
     }
   const streets = new Map()
-  for (let { name, points } of [...oldStreets,...theatre,...parkStreets,...neighbourhood])
+  for (let { name, points } of [...oldStreets, ...theatre, ...parkStreets, ...neighbourhood])
     for (let i = 1; i < points.length; i++) {
       const [x, z] = points[i - 1],
         [u, v] = points[i]
@@ -96,27 +123,50 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       }
       const boulevard = street === 'Boulevard Carnot'
       const park = street in parkCorridors
-      const southern=cz>620 && !park && street
-      const wz=insideWazemmes(cx,cz)
-      const theatreArea=theatre.some(row=>row.name===street)
-      if (!street || (dist > (boulevard?30:park?19:16) && !/Place|Avenue|Terrasse|Square/.test(street))) continue
-      if(!southern && !park && !theatreArea && !t.some(([x,z])=>insideOldTown(x,z)))continue
+      const southern = cz > 620 && !park && street
+      const wz = insideWazemmes(cx, cz)
+      const theatreArea = theatre.some((row) => row.name === street)
+      if (
+        !street ||
+        (dist > (boulevard ? 30 : park ? 19 : 16) && !/Place|Avenue|Terrasse|Square/.test(street))
+      )
+        continue
+      if (!southern && !park && !theatreArea && !t.some(([x, z]) => insideOldTown(x, z))) continue
       let d = 0
       while (d < 11 && blocked(cx - nx * (d + 1), cz - nz * (d + 1))) d++
       if (!d) continue
-      const key = (park ? cz>1520 || cx<0 ? 'southAxis' : 'park' : southern ? wz?'waz':'moulins' : 'lot') + (Math.floor((cx + 1580) / 160) * 32 + Math.floor((cz + 1450) / 160))
-      const shops = /Meuniers|Littre|Racine|Marché|Artois|Fontenoy|Postes|Gambetta|Sarrazins|Guesde|Arras|Douai|Strasbourg/.test(street) ||
+      const key =
+        (park ? (cz > 1520 || cx < 0 ? 'southAxis' : 'park') : southern ? (wz ? 'waz' : 'moulins') : 'lot') +
+        (Math.floor((cx + 1580) / 160) * 32 + Math.floor((cz + 1450) / 160))
+      const shops =
+        /Meuniers|Littre|Racine|Marché|Artois|Fontenoy|Postes|Gambetta|Sarrazins|Guesde|Arras|Douai|Strasbourg/.test(
+          street,
+        ) ||
         /Saint-André|Royale|Peuple-Belge|Basse|Courtrai|Thiers|Concert|Tours|Chats Bossus|Arts|Jacques|Gand|Metz|Lepelletier|Jemmapes|Pont-Neuf|Colas|Voltaire|Masurel/.test(
           street,
         )
-      ;(groups[key] ??= []).push([+id.slice(9), a, b, u, v, h, top, d, boulevard ? 2 : theatreArea ? 3 : shops ? 1 : 0])
+      ;(groups[key] ??= []).push([
+        +id.slice(9),
+        a,
+        b,
+        u,
+        v,
+        h,
+        top,
+        d,
+        boulevard ? 2 : theatreArea ? 3 : shops ? 1 : 0,
+      ])
       roofs.add(id)
     }
   }
   const rows = Object.values(groups).flat()
   console.log(
     oldStreets.length,
-    'old town sections plus', parkStreets.length, 'main routes plus', neighbourhood.length, 'southern street sections,',
+    'old town sections plus',
+    parkStreets.length,
+    'main routes plus',
+    neighbourhood.length,
+    'southern street sections,',
     rows.length,
     'frontages on',
     new Set(rows.map((row) => row[0])).size,

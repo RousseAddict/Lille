@@ -98,7 +98,6 @@ function view(i) {
 }
 const drawNames = streetNames($('streetNames'), $('names'), requestDraw)
 const pose = view(active)
-window.look=opt=>{Object.assign(pose,opt);requestDraw()}
 
 function requestDraw() {
   if (!dirty) {
@@ -138,7 +137,7 @@ function frame(now) {
       }
     }
   }
-  pose.x = clamp(pose.x, -2410, 1850)
+  pose.x = clamp(pose.x, -4490, 4010)
   pose.z = clamp(pose.z, -1850, 2520)
   pose.pitch = clamp(pose.pitch, -0.16, overhead)
   pose.d = clamp(pose.d, nearLimit, 2350)

@@ -1,3 +1,4 @@
+import { StreetRelief } from './streetRelief.js'
 import { districts } from './districts.js'
 import { civicDistrict } from './civic.js'
 import { paving, orbitFloor, pavementShader } from './paving.js'
@@ -206,13 +207,20 @@ const fragmentShader = `
       float radius=max(abs(p.x),abs(p.y));
       vec3 base=texture2D(farMap,p*vec2(1.,-1.)/12288.+.5).rgb;
       if(radius<2048.)base=mix(texture2D(city,p*vec2(1.,-1.)/4096.+.5).rgb,base,smoothstep(1970.,2048.,radius));
+      // East and west extensions occupy opposite quadrants of the same atlas.
+      vec2 outerUV=(p-vec2(p.x<0.?-4608.:1536.,-768.))/3072.;
+      if(all(greaterThan(outerUV,vec2(0.))) && all(lessThan(outerUV,vec2(1.)))){
+        vec2 uv=vec2(outerUV.x,1.-outerUV.y)*.5+(p.x<0.?vec2(.5):vec2(0.));
+        vec2 edge=min(outerUV,1.-outerUV)*3072.;
+        base=mix(base,texture2D(dial,uv).rgb,smoothstep(0.,42.,min(edge.x,edge.y)));
+      }
       vec2 west=p-vec2(-1792.,1408.);
       float westRadius=max(abs(west.x),abs(west.y));
-      if(westRadius<768.)base=mix(texture2D(dial,vec2(1.,2.)/3.+west*vec2(1.,-1.)/2304.).rgb,base,smoothstep(720.,768.,westRadius));
+      if(westRadius<768.)base=mix(texture2D(dial,vec2(.25,.75)+west*vec2(1.,-1.)/3072.).rgb,base,smoothstep(720.,768.,westRadius));
       vec2 southUV=(p-vec2(-2048.,1536.))/vec2(3072.,1024.);
       if(all(greaterThan(southUV,vec2(0.)))&&all(lessThan(southUV,vec2(1.)))){
         vec2 edge=min(southUV,1.-southUV)*vec2(3072.,1024.);
-        base=mix(base,texture2D(dial,vec2(southUV.x,(1.-southUV.y)/3.)).rgb,smoothstep(0.,48.,min(edge.x,edge.y)));
+        base=mix(base,texture2D(dial,vec2(.5+southUV.x*.5,.5-southUV.y*.25)).rgb,smoothstep(0.,48.,min(edge.x,edge.y)));
       }
       if(radius<512.)base=mix(texture2D(old,p*vec2(1.,-1.)/1024.+.5).rgb,base,smoothstep(485.,512.,radius));
       vec2 rail=p-vec2(812.,142.);
@@ -262,7 +270,7 @@ const fragmentShader = `
       albedo=base*.99+vec3(.046,.043,.038);
       if(radius>2020.)albedo*=.87;
     }else if(k==9){
-      vec4 sampleDial=texture2D(dial,vec2(4.,5.)/6.+coord/6.);
+      vec4 sampleDial=texture2D(dial,vec2(.5,.125)+coord/8.);
       if(sampleDial.a<.45)discard;
       albedo=sampleDial.rgb;
       emission=albedo*blue*.51;
@@ -279,6 +287,44 @@ const fragmentShader = `
       window=step(.09,q.x)*step(.26,q.y);
       albedo*=mix(vec3(.51,.52,.53),vec3(.19,.26,.299)+.15*noise(floor(coord*vec2(2.5,1.48))),window);
       gloss=window*.18;
+    }else if(k>=39&&k<=41){
+      float row=floor(coord.y);
+      float style=floor(coord.x/128.);
+      float bay=mod(floor(coord.x)+style,4.);
+      // Match the masonry atlas crop to each bay and keep texture gradients
+      // continuous across the repeated upper storeys.
+      vec2 sheet=k==39?vec2(0.,0.):k==40?vec2(2.,0.):vec2(1.,0.);
+      vec2 crop,span;
+      if(k==39){
+        crop=vec2(4.+155.*bay,row==0.?4.:274.);
+        span=vec2(153.,row==0.?245.:172.);
+      }else if(k==40){
+        crop=vec2(4.+155.*bay,row==0.?629.:869.);
+        span=vec2(153.,row==0.?231.:191.);
+      }else{
+        crop=vec2(13.+152.*bay,row==0.?629.:803.);
+        span=vec2(150.,row==0.?171.:222.);
+      }
+      vec3 brickwork=pattern(quartier,coord,(sheet+crop/1254.)/vec2(3.,2.),span/1254./vec2(3.,2.));
+      window=(1.-smoothstep(.21,.35,brickwork.r))*smoothstep(.06,.19,brickwork.b);
+      albedo*=brickwork*(.87+.28*roomHash(floor(coord)));
+      gloss=window*.24;
+      emission=blue*window*step(.57,roomHash(floor(coord)+floor(p/8.)))*vec3(.84,.58,.35);
+    }else if(k==43){
+      float d=fract(coord.x*21.);
+      float fluting=smoothstep(.12,.23,d)-smoothstep(.71,.88,d);
+      float fade=1.-smoothstep(.22,.78,fwidth(coord.x)*21.);
+      albedo*=.81+fade*(.23*fluting-.19*smoothstep(.87,1.,d))+.056*noise(floor(p*12.));
+      gloss=.19;
+    }else if(k==42){
+      vec2 uv=fract(coord);
+      float rib=.09*smoothstep(.5,.94,fract(coord.x*22.))*(1.-smoothstep(.4,1.,fwidth(coord.x)*21.));
+      float rail=step(.964,uv.x);
+      float panes=step(.15,uv.x)*step(uv.x,.91)*step(.46,uv.y)*step(uv.y,.85);
+      float mullion=max(step(.93,fract(uv.x*7.)),step(.94,fract(uv.y*5.)));
+      albedo=mix(tint*vec3(.62,.66,.68)*(1.-rib-.28*rail),vec3(.21,.275,.31)+.33*mullion,panes);
+      gloss=.22*panes;
+      emission=blue*panes*vec3(.27,.26,.17);
     }else if(k==38){
       // Individual panes, separated by the modelled mullions.
       vec3 reflection=reflect(-eye,normal);
@@ -536,10 +582,10 @@ export class CityRenderer {
     set('sunMatrix', new THREE.Matrix4())
     // Share the dial sampler with the western aerial tile on 16-sampler GPUs.
     const inset = document.createElement('canvas')
-    inset.width = 3072
-    inset.height = 3072
+    inset.width = 4096
+    inset.height = 4096
     const ctx = inset.getContext('2d')
-    ctx.drawImage(clockMap().image, 2048, 0)
+    ctx.drawImage(clockMap().image, 2048, 3072)
     const western = new THREE.CanvasTexture(inset)
     western.anisotropy = 4
     set('dial', western)
@@ -555,8 +601,18 @@ export class CityRenderer {
     const westImage = new Image()
     westImage.src = globalThis.localFiles?.westOrtho ?? './assets/westOrtho.webp'
     const promises = [
+      ...[
+        ['portOrtho', 2048, 0],
+        ['fivesOrtho', 0, 2048],
+      ].map(async ([key, x, y]) => {
+        const image = new Image()
+        image.src = globalThis.localFiles?.[key] ?? './assets/' + key + '.webp'
+        await image.decode()
+        ctx.drawImage(image, x, y, 2048, 2048)
+        western.needsUpdate = true
+      }),
       southImage.decode().then(() => {
-        ctx.drawImage(southImage, 0, 2048, 3072, 1024)
+        ctx.drawImage(southImage, 2048, 2048, 2048, 1024)
         western.needsUpdate = true
       }),
       westImage.decode().then(() => {
@@ -647,10 +703,11 @@ export class CityRenderer {
     for (const batch of downtown()) this.add(batch)
     for (const batch of quarters()) this.add(batch)
     for (const batch of civicDistrict()) this.add(batch)
-    this.streetDetails=[]
+    this.relief = new StreetRelief(this, small)
+    this.streetDetails = []
     for (const batch of districts()) {
-      const mesh=this.add(batch)
-      if(batch.distantCount)this.streetDetails.push([mesh.geometry,batch.distantCount])
+      const mesh = this.add(batch)
+      if (batch.distantCount) this.streetDetails.push([mesh.geometry, batch.distantCount])
     }
     for (const batch of district()) this.add(batch)
     this.worker = new Worker(globalThis.localFiles?.worker ?? './worker.js')
@@ -664,6 +721,7 @@ export class CityRenderer {
             this.worker.terminate()
           } else {
             this.add(data.batch)
+            this.relief.index(data.fronts, data.fixtures)
             this.tall.push(...data.tall)
           }
         }
@@ -698,7 +756,9 @@ export class CityRenderer {
     u.heights.value = this.districtMap.depthTexture
     u.mirror.value = 0
     const { position, aspect } = this.camera
-    const fade = Math.min(1, (132 - position.y) / 45, (-x - 380) / 150, (180 - z) / 140, (x + 1800) / 180)
+    const waterfront = Math.min((-x - 380) / 150, (180 - z) / 140, (x + 1800) / 180)
+    const port = Math.min((-x - 1650) / 150, (z + 100) / 100, (1740 - z) / 130, (x + 4608) / 160)
+    const fade = Math.min(1, (132 - position.y) / 45, Math.max(waterfront, port))
     if (fade <= 0) return
     const { width, height } = this.renderer.domElement
     this.reflection.setSize(Math.ceil(width * 0.5), Math.ceil(height * 0.5))
@@ -803,12 +863,12 @@ export class CityRenderer {
       }
     }
     // Keep the two narrow streets beside the Opéra open to a low camera.
-    if(cx>38 && cx<190 && cz<20 && cz>-145){
-      const u=(cx-109.52)*.87949+(cz+28.41)*.47591
-      const v=(cz+28.41)*.87949-(cx-109.52)*.47591
-      const edge=Math.hypot(Math.max(0,Math.abs(u)-18.8),Math.max(0,Math.abs(v+33.41)-33.41))
-      const tower=Math.hypot(cx-71.75,cz+59.4)
-      altitude=Math.max(altitude, (v < -38 ? 39 : 33)-edge*6.72,80-6.12*Math.max(0,tower-8.2))
+    if (cx > 38 && cx < 190 && cz < 20 && cz > -145) {
+      const u = (cx - 109.52) * 0.87949 + (cz + 28.41) * 0.47591
+      const v = (cz + 28.41) * 0.87949 - (cx - 109.52) * 0.47591
+      const edge = Math.hypot(Math.max(0, Math.abs(u) - 18.8), Math.max(0, Math.abs(v + 33.41) - 33.41))
+      const tower = Math.hypot(cx - 71.75, cz + 59.4)
+      altitude = Math.max(altitude, (v < -38 ? 39 : 33) - edge * 6.72, 80 - 6.12 * Math.max(0, tower - 8.2))
     }
     // Lift gradually near towers so a low orbit doesn't cut through a roof.
     if (altitude < 115)
@@ -824,11 +884,12 @@ export class CityRenderer {
       camera.near = near
       camera.updateProjectionMatrix()
     }
-    for(const [geometry,coarse] of this.streetDetails){
-      const {center,radius}=geometry.boundingSphere
-      const distance=Math.hypot(center.x-cx,center.z-cz,altitude-center.y)-radius
-      geometry.setDrawRange(0,distance<335 ? Infinity : coarse)
+    for (const [geometry, coarse] of this.streetDetails) {
+      const { center, radius } = geometry.boundingSphere
+      const distance = Math.hypot(center.x - cx, center.z - cz, altitude - center.y) - radius
+      geometry.setDrawRange(0, distance < 335 ? Infinity : coarse)
     }
+    this.relief.update(cx, cz, altitude)
     camera.position.set(cx, altitude, cz)
     camera.lookAt(x, y, z)
     camera.updateMatrixWorld()

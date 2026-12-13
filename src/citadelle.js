@@ -1,4 +1,4 @@
-import { Frame, beam, rng, tint, BRICK, SLATE, LIMESTONE, SOIL, SETTS, FLAGS, WATER } from './geometry.js'
+import { Frame, beam, rng, BRICK, LIMESTONE, SOIL, SETTS, FLAGS, WATER } from './geometry.js'
 import { approach } from './waterfront.js'
 import { path, plaza, tile } from './paving.js'
 import { courtyardGate } from './citadelleBuildings.js'
@@ -42,8 +42,8 @@ export const rim = [
 function gate(f) {
   const w = 18.71
   const hall = f.shift(0, -15)
-  courtyardGate(hall.shift(0,0,pi), true)
-  for(let s of sides){
+  courtyardGate(hall.shift(0, 0, pi), true)
+  for (let s of sides) {
     f.box(s * 5.9, -0.16, 0.02, 6.73, 3.81, 7.67, stone, LIMESTONE)
     for (let i = 0; i < 7; i++) {
       f.box(s * 3.13, 1.89, i * 0.701, 0.912, 1.22, 0.647, i % 2 ? cream : stone, LIMESTONE)
@@ -141,9 +141,10 @@ export function citadelle(b) {
     const a = normal(vertices[i], vertices[i + 1]),
       c = normal(vertices[i + 1], vertices[i + 2]),
       m = 1 / (1 + a[0] * c[0] + a[1] * c[1])
-    return (offset,y) => {
-    if (offset === -23 && (i===7||i===8)) offset=-18.6
-    return [x + (a[0] + c[0]) * m * offset, y, z + (a[1] + c[1]) * m * offset]}
+    return (offset, y) => {
+      if (offset === -23 && (i === 7 || i === 8)) offset = -18.6
+      return [x + (a[0] + c[0]) * m * offset, y, z + (a[1] + c[1]) * m * offset]
+    }
   })
   for (let [i, at] of edge.entries()) {
     const next = edge[(i + 1) % edge.length],
@@ -176,26 +177,32 @@ export function citadelle(b) {
     if (i !== 7) for (let x = 6; x < g.w - 6; x += 14.5) tree(g, x - g.w / 2, 13.43, 10 + 4 * r(), r)
   }
   const ring = Array.from({ length: 5 }, (_, i) => {
-    const t = i * pi * 0.4-.04
-    return [core.x + 70.1*Math.sin(t),core.z - 70.1*Math.cos(t)]
+    const t = i * pi * 0.4 - 0.04
+    return [core.x + 70.1 * Math.sin(t), core.z - 70.1 * Math.cos(t)]
   })
-  plaza(b,ring,0,.127,0xa66a52,SETTS)
-  for(let i=0;i<5;i++){
-    const g=street(b,ring[i],ring[(i+1)%5])
-    tile(g,0,.69,.135,g.w,1.29,0xc1a388,SETTS)
-    const positions=i===4?[-31,-22,22,30]:[-31,-23,-15,-7,7,15,23,31]
-    for(const x of positions) {
-      tile(g,x,5.2,.14,2.19,2.2,0x6c6247,SOIL)
-      tree(g,x,5.2,8+r()*3.34,r)
+  plaza(b, ring, 0, 0.127, 0xa66a52, SETTS)
+  for (let i = 0; i < 5; i++) {
+    const g = street(b, ring[i], ring[(i + 1) % 5])
+    tile(g, 0, 0.69, 0.135, g.w, 1.29, 0xc1a388, SETTS)
+    const positions = i === 4 ? [-31, -22, 22, 30] : [-31, -23, -15, -7, 7, 15, 23, 31]
+    for (const x of positions) {
+      tile(g, x, 5.2, 0.14, 2.19, 2.2, 0x6c6247, SOIL)
+      tree(g, x, 5.2, 8 + r() * 3.34, r)
     }
     for (const point of [ring[i], [g.x, g.z]]) {
-      const p=street(b,[core.x,core.z],point)
-      tile(p,2.61,0,.145,p.w-5.22,3.76,0xc6a58a,SETTS)
-      for(const s of sides)tile(p,2.61,s*1.91,.151,p.w-5.22,.149,0x937055,FLAGS)
+      const p = street(b, [core.x, core.z], point)
+      tile(p, 2.61, 0, 0.145, p.w - 5.22, 3.76, 0xc6a58a, SETTS)
+      for (const s of sides) tile(p, 2.61, s * 1.91, 0.151, p.w - 5.22, 0.149, 0x937055, FLAGS)
     }
   }
-  for(const [radius,y,color] of [[10.24,.155,0xc2a28a],[6.42,.166,stone],[5.87,.18,cream],[4.96,.19,stone]]) core.round(0,0,y,radius,.01,color,radius,48,FLAGS)
-  travellers(core.shift(-11,-3),4,11,4,61,.17,false)
+  for (const [radius, y, color] of [
+    [10.24, 0.155, 0xc2a28a],
+    [6.42, 0.166, stone],
+    [5.87, 0.18, cream],
+    [4.96, 0.19, stone],
+  ])
+    core.round(0, 0, y, radius, 0.01, color, radius, 48, FLAGS)
+  travellers(core.shift(-11, -3), 4, 11, 4, 61, 0.17, false)
   const bridge = path(b, approach)
   bridge.band(-3.93, 3.93, 0.537, 0xb0a596, SETTS)
   for (let s of sides) bridge.band(s * 3.43, s * 4, 0.55, cream, FLAGS)

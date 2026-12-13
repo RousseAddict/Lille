@@ -28,7 +28,9 @@ export const WALL = 1,
   BOULEVARD = 35,
   HOTEL_GLASS = 36,
   ESQUERMES = 37,
-  PANE = 38
+  PANE = 38,
+  TERRACE = 39,
+  WORKSHOP = 42
 
 export function rng(seed) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296

@@ -1,5 +1,13 @@
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  // Caserne Souham, extension du CNRS, Swam
+  34407221,34407225,21928454,19711018,
+  // Upper floors spanning Rue des Débris-Saint-Étienne
+  20197878,
+  // The two elevated loading galleries over the port lanes
+  34394982, 34394981, 34394700, 34394701, 40268055,
+  // Notre-Dame de Fives, mairie, lycée hôtelier, passage de l’Internationale and factory hall
+  34867196, 34868263, 17604650, 18476616, 34857358,
   // Vieux-Lille. The two churches, Porte de Gand, the sugar warehouse and the law courts.
   34401665, 34405004, 34404981, 34404970, 34405008, 34404997, 34404998,
   // Saint-Sauveur, the Couvent des Minimes, and the Porte Royale
@@ -9,9 +17,9 @@ export const dedicated = [
   // Narrow stone corner at Rue de la Clef and Boulevard Carnot
   34403532,
   // Citadelle. The chapel and lodgings, paired wings, courtyard ranges and gates.
-  21928469, 21928473, 21928486, 19965144, 21928481, 21928493, 21928483, 21928472,
-  21928489, 21928482, 21928478, 21928494, 21928487, 21928475, 21928492, 21928495,
-  21928471, 21928476, 21928466, 21928465, 21928336, 21928485, 21928474, 21928491,
+  21928469, 21928473, 21928486, 19965144, 21928481, 21928493, 21928483, 21928472, 21928489, 21928482,
+  21928478, 21928494, 21928487, 21928475, 21928492, 21928495, 21928471, 21928476, 21928466, 21928465,
+  21928336, 21928485, 21928474, 21928491,
   // Wazemmes, the undulating metal hall beside the former mill
   34371520,
   // Elevated stations at Porte d’Arras and Porte de Douai

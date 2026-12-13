@@ -1,5 +1,6 @@
 import { Frame, beam, FLAGS, SETTS, SOIL, CLAY, ROAD, rng } from './geometry.js'
 import { plaza, path, tile } from './paving.js'
+import { crosswalk } from './junctions.js'
 import { waterfront } from './waterfront.js'
 import { south, extension } from './routes.js'
 import { bench, tree } from './promenades.js'
@@ -25,8 +26,7 @@ export function marker(f, name, x, z) {
   plaque(g, name, 0, 0.062, 2.57)
 }
 export function stripes(f, x, r, y) {
-  const n = Math.floor((r - 0.24) / 0.86)
-  for (let j = -n; j <= n; j++) tile(f, x, j * 0.86, y, 2.96, 0.448, white, FLAGS)
+  crosswalk(f, x, r, y, 2.96)
 }
 export function junction(b, pt, angle, w, d, y = 0.248) {
   const f = new Frame(b, ...pt, angle)
@@ -132,6 +132,8 @@ export function canonniers(b) {
     tile(new Frame(b, ...pt, a), 0, 0, 0.254, w, d, ink, ROAD)
   }
   const f = new Frame(b, 548, -55, -2.047)
+  // The station apron turns slightly before the Canonniers kerbs begin.
+  tile(f, 12.5, 0, 0.195, 3.25, 8.92, ink, ROAD)
   marker(f, 'canonniers', 10.5, 5.79)
 }
 function jardin(b) {
@@ -276,25 +278,13 @@ function cormontaigne(b) {
     ],
   ]) {
     const g = street(b, p, q)
+    b.roads?.push({ name: 'cormontaigneDiagonal', points: [p, q], radii: [4.06, 4.06, ROAD] })
     tile(g, 0, 0, 0.225, g.w, 8.12, ink, ROAD)
     for (let s of sides) stripes(g, s * (g.w / 2 - 9.86), 4, 0.237)
   }
   junction(b, [-1645, 1220], 2.159, 21, 12.1, 0.246)
-  for (let [p, q] of [
-    [
-      [-1625, 1190],
-      [-1614, 1174],
-    ],
-    [
-      [-1679, 1174],
-      [-1721, 1119],
-    ],
-    [
-      [-1619, 1257],
-      [-1598, 1286],
-    ],
-  ])
-    sideStreet(b, p, q, 3.71, 7.4)
+  // The opposite approach now belongs to the continuous Rue de Turenne.
+  sideStreet(b, [-1619, 1257], [-1598, 1286], 3.71, 7.4)
   const stop = f.shift(-18, -4, Math.PI / 2)
   tile(stop, 0, 0, 0.228, 9.88, 3.302, 0x484748, SETTS)
   for (let s of sides) {
@@ -397,6 +387,7 @@ function tacq(b) {
   ].entries()) {
     const { band } = path(b, line),
       half = [4.56, 4.02, 3.67, 3.38, 2.69][i]
+    b.roads?.push({ name: 'tacq' + i, points: line, radii: [half, half, ROAD], kerb: 0.214 })
     band(-half, half, 0.194 + i * 0.005, ink, ROAD)
   }
   const islands = [
@@ -412,20 +403,20 @@ function tacq(b) {
       [-2022, 1809],
     ],
     [
-      [-2020, 1780],
-      [-2018, 1773],
-      [-2013, 1777],
+      [-2020, 1777],
+      [-2018, 1772],
+      [-2013, 1776],
     ],
     [
-      [-2010, 1815],
-      [-1998, 1803],
-      [-1997, 1819],
+      [-2011, 1815],
+      [-2002, 1805],
+      [-2005, 1818],
     ],
   ]
   for (const island of islands) plaza(b, island, 0, 0.226, 0x67753a, SOIL)
   for (let [x, z] of [
     [-2047, 1809],
-    [-1999, 1812],
+    [-2005, 1812],
     [-2021, 1799],
     [-2038, 1787],
     [-2011, 1827],

@@ -248,19 +248,20 @@ export function* elevations() {
           'chaussee',
           'cirque',
         ].includes(key)
-      const details=[]
+      const details = []
       for (const [id, x, z, u, v, h, top, depth, shops] of rows) {
         if (id === 34368297 || dedicated.includes(id)) continue
         const f = street(b, [x, z], [u, v])
         if (source === oldBlocks) {
-          if(/^(waz|moulins|southAxis)/.test(key)){
-            southernFront(f,id,h,top,depth,shops,key.startsWith('southAxis'),details)
-          }else if(key.startsWith('park')) {
-            if(h>=8 && (Math.abs(f.x-393)<70 || [34378826,34378814,34378829,3092795].includes(id)))parkElevation(f,id,h,top)
-            else historicFront(f,id,h,top,depth,id%7===0)
-          }else if(shops>=2){
-            if(f.x>370||h<8)frontage(f,id,h,top,depth,'carnot')
-            else theatreFront(f,id,h,top,depth)
+          if (/^(waz|moulins|southAxis)/.test(key)) {
+            southernFront(f, id, h, top, depth, shops, key.startsWith('southAxis'), details)
+          } else if (key.startsWith('park')) {
+            if (h >= 8 && (Math.abs(f.x - 393) < 70 || [34378826, 34378814, 34378829, 3092795].includes(id)))
+              parkElevation(f, id, h, top)
+            else historicFront(f, id, h, top, depth, id % 7 === 0)
+          } else if (shops >= 2) {
+            if (f.x > 370 || h < 8) frontage(f, id, h, top, depth, 'carnot')
+            else theatreFront(f, id, h, top, depth)
           } else historicFront(f, id, h, top, depth, shops)
           continue
         }
@@ -315,10 +316,10 @@ export function* elevations() {
           fascia(f, key, a, 0.525, 3.717, 1.34, 0.33)
         }
       }
-      const distantCount=b.indices.length
-      for(const draw of details)draw()
-      const batch=b.finish()
-      if(details.length)batch.distantCount=distantCount
+      const distantCount = b.indices.length
+      for (const draw of details) draw()
+      const batch = b.finish()
+      if (details.length) batch.distantCount = distantCount
       yield batch
     }
 }
@@ -612,8 +613,8 @@ function apartment(f, id, h, glass) {
   f.box(0, 0.24, h - 0.041, w + 0.074, 0.56, 0.318, pale)
 }
 function frontage(f, id, h, top, depth, key) {
-  if([34404984,34403781].includes(id)){
-    theatreFront(f,id,h,top,depth)
+  if ([34404984, 34403781].includes(id)) {
+    theatreFront(f, id, h, top, depth)
     return
   }
   const w = f.w,
@@ -906,42 +907,48 @@ function historicFront(f, id, h, top, d, shops) {
 }
 
 // Replace the generic storefront on the curved end bays and the long apartment block.
-function theatreFront(f,id,h,top,depth){
-  const w=f.w, modern=id===34404984, cornice=modern?0xf2e8d5:ivory
-  const step=w/Math.max(1,Math.round(w/(modern?4.81:3.17)))
-  const count=Math.max(2,Math.round((h-4.16)/3.71)),dy=(h-4.16)/count
-  const brick=[34403780,34403784,34403787,34403523,34403524,34403531].includes(id)
-  f.box(0,-.16,0,w,.62,h,modern?0xcebba7:colours[id%6],brick?BRICK:LIMESTONE)
-  f.box(0,.155,.19,w,.331,3.82,metal)
-  for(let j=0;j<w/step-.1;j++){
-    const x=-w/2+(j+.5)*step
-    print(f,RETAIL,[668,793,903,1248],.21,3.55,x,step-.06,.354)
-    f.box(x-.46*step,.314,.16,.252,.424,4.05,pale)
-    for(let k=0;k<count;k++){
-      const y=4.16+k*dy,span=Math.min(step*.684,modern?3.15:1.98),height=dy*.668
-      const tone=[0x344049,0x4f5659,0x3c505c,0x646c70][(j+3*k+id)%4]
-      f.face(x,.198,y+.43,span+.38,height+.35,cornice)
-      sash(f,x,.222,y+.58,span,height,tone,modern?ivory:metal,modern?4:3,modern?2:4)
-      if(!modern){
-        for(const s of [-1,1])f.box(x+s*(span/2+.114),.193,y+.494,.18,.246,height+.28,pale)
-        f.box(x,.29,y+.415,span+.56,.473,.167,ivory)
-        if((k===count-1||k===1)&&w>5){
-          archHead(f,x,.226,y+.58+height,span/2,.337,.149,pale,tone,.17,9)
-          f.box(x,.277,y+.242,span+.53,.716,.179,ivory)
-          rails(f,x,.621,y+.387,span+.39,.747)
+function theatreFront(f, id, h, top, depth) {
+  const w = f.w,
+    modern = id === 34404984,
+    cornice = modern ? 0xf2e8d5 : ivory
+  const step = w / Math.max(1, Math.round(w / (modern ? 4.81 : 3.17)))
+  const count = Math.max(2, Math.round((h - 4.16) / 3.71)),
+    dy = (h - 4.16) / count
+  const brick = [34403780, 34403784, 34403787, 34403523, 34403524, 34403531].includes(id)
+  f.box(0, -0.16, 0, w, 0.62, h, modern ? 0xcebba7 : colours[id % 6], brick ? BRICK : LIMESTONE)
+  f.box(0, 0.155, 0.19, w, 0.331, 3.82, metal)
+  for (let j = 0; j < w / step - 0.1; j++) {
+    const x = -w / 2 + (j + 0.5) * step
+    print(f, RETAIL, [668, 793, 903, 1248], 0.21, 3.55, x, step - 0.06, 0.354)
+    f.box(x - 0.46 * step, 0.314, 0.16, 0.252, 0.424, 4.05, pale)
+    for (let k = 0; k < count; k++) {
+      const y = 4.16 + k * dy,
+        span = Math.min(step * 0.684, modern ? 3.15 : 1.98),
+        height = dy * 0.668
+      const tone = [0x344049, 0x4f5659, 0x3c505c, 0x646c70][(j + 3 * k + id) % 4]
+      f.face(x, 0.198, y + 0.43, span + 0.38, height + 0.35, cornice)
+      sash(f, x, 0.222, y + 0.58, span, height, tone, modern ? ivory : metal, modern ? 4 : 3, modern ? 2 : 4)
+      if (!modern) {
+        for (const s of [-1, 1])
+          f.box(x + s * (span / 2 + 0.114), 0.193, y + 0.494, 0.18, 0.246, height + 0.28, pale)
+        f.box(x, 0.29, y + 0.415, span + 0.56, 0.473, 0.167, ivory)
+        if ((k === count - 1 || k === 1) && w > 5) {
+          archHead(f, x, 0.226, y + 0.58 + height, span / 2, 0.337, 0.149, pale, tone, 0.17, 9)
+          f.box(x, 0.277, y + 0.242, span + 0.53, 0.716, 0.179, ivory)
+          rails(f, x, 0.621, y + 0.387, span + 0.39, 0.747)
         }
       }
     }
   }
-  for(let i=0;i<=count;i++) {
-    const y=4.16+i*dy
-    f.box(0,.233,y-.193,w+.069,modern?1.81:.553,.218,cornice)
-    if(modern&&i<count){
-      const n=Math.ceil(w/.196)
-      for(let k=0;k<n;k++)f.face((k/n-.5)*w,1.08,y,.047,.897,0x41586a)
-      f.box(0,1.08,y+.897,w,.071,.082,0x405267)
+  for (let i = 0; i <= count; i++) {
+    const y = 4.16 + i * dy
+    f.box(0, 0.233, y - 0.193, w + 0.069, modern ? 1.81 : 0.553, 0.218, cornice)
+    if (modern && i < count) {
+      const n = Math.ceil(w / 0.196)
+      for (let k = 0; k < n; k++) f.face((k / n - 0.5) * w, 1.08, y, 0.047, 0.897, 0x41586a)
+      f.box(0, 1.08, y + 0.897, w, 0.071, 0.082, 0x405267)
     }
   }
-  if(w>5&&id%3!==0&&!modern)f.box(0,.718,3.11,w-.36,1.31,.438,canvas[id%5])
-  if(!modern && ![34403781,34403743].includes(id))attic(f,id,h,top,depth,false)
+  if (w > 5 && id % 3 !== 0 && !modern) f.box(0, 0.718, 3.11, w - 0.36, 1.31, 0.438, canvas[id % 5])
+  if (!modern && ![34403781, 34403743].includes(id)) attic(f, id, h, top, depth, false)
 }

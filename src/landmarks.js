@@ -13,7 +13,6 @@ import {
   CLOCK,
   WATER,
   BRICK,
-  WALLPLAIN,
   LIMESTONE,
   CURTAIN,
 } from './geometry.js'

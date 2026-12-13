@@ -5,17 +5,15 @@ import {
   rng,
   BRICK,
   CURTAIN,
-  GLASS,
   LIMESTONE,
   SLATE,
   ZINC,
   FLAGS,
   SETTS,
   ROOFLIGHT,
-  SOIL,
 } from './geometry.js'
 import { street } from './downtown.js'
-import { sash,archHead } from './stonework.js'
+import { sash, archHead } from './stonework.js'
 import { tile } from './paving.js'
 import { arch } from './auditoriums.js'
 import { tree, bench } from './promenades.js'
@@ -78,7 +76,7 @@ function hallFront(g) {
   g.box(0, 0.677, 3.763, 9.65, 1.881, 0.212, iron)
   for (let j = -7; j <= 7; j++) g.box(j * 0.606, 0.758, 3.981, 0.071, 1.796, 0.054, stone)
 }
-function stall(f, random) {
+export function stall(f, random) {
   const colour = [0xa54632, 0xf1ede2, 0xb78647, 0x41685c, 0xf2ebe0, 0xb63430][Math.floor(random() * 6)]
   f.box(0, 0, 2.342, 4.54, 3.271, 0.938, colour, 0, 3.24, 0.046)
   f.box(0, 0, 2.105, 4.54, 3.269, 0.256, colour)
@@ -256,64 +254,69 @@ export function saints(b) {
 }
 
 // The folded stainless skin and former mill face each other across the public alley.
-export function folie(b){
-  const f=street(b,[-1105.5,1377.4],[-1090.4,1427])
-  const steel=0xbec5c1
-  f.box(0,-6.61,.12,51.56,12.75,12.63,brick,BRICK)
-  f.box(4.77,-8.96,.14,41.78,14.93,12.68,0x393d40)
-  f.box(4.77,-8.96,12.8,42.11,15.37,1.12,0xa7acaf,ZINC,40.9,1.02)
-  const cover=f.shift(4.77,-16.41,pi)
-  cover.face(0,.106,.183,41.94,12.76,0x48606c,CURTAIN,0,0,16,4)
-  function wave(g,w){
-    const point=(i,j)=>{
-      const u=i/120,v=j/36
-      const swell=.93+1.08*Math.sin(5*pi*u+2.22*v)+.51*Math.sin(10*v+7*u)
-      const recess=2.27*Math.exp(-((u-.64)**2*62+v*v*23))
-      return [(u-.5)*w,.287+13.11*v,2.27+.68*swell-recess]
+export function folie(b) {
+  const f = street(b, [-1105.5, 1377.4], [-1090.4, 1427])
+  const steel = 0xbec5c1
+  f.box(0, -6.61, 0.12, 51.56, 12.75, 12.63, brick, BRICK)
+  f.box(4.77, -8.96, 0.14, 41.78, 14.93, 12.68, 0x393d40)
+  f.box(4.77, -8.96, 12.8, 42.11, 15.37, 1.12, 0xa7acaf, ZINC, 40.9, 1.02)
+  const cover = f.shift(4.77, -16.41, pi)
+  cover.face(0, 0.106, 0.183, 41.94, 12.76, 0x48606c, CURTAIN, 0, 0, 16, 4)
+  function wave(g, w) {
+    const point = (i, j) => {
+      const u = i / 120,
+        v = j / 36
+      const swell = 0.93 + 1.08 * Math.sin(5 * pi * u + 2.22 * v) + 0.51 * Math.sin(10 * v + 7 * u)
+      const recess = 2.27 * Math.exp(-((u - 0.64) ** 2 * 62 + v * v * 23))
+      return [(u - 0.5) * w, 0.287 + 13.11 * v, 2.27 + 0.68 * swell - recess]
     }
-    for(let i=0;i<120;i++){
-      for(let j=0;j<36;j++){
-        const a=point(i,j),q=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1)
-        const mat=tint(steel,(i%10===0?.76:.94)+.055*Math.sin(i*93))
-        b.quad(g.p(...a),g.p(...q),g.p(...c),g.p(...d),mat,ZINC,i*.081,j*.08,.081,.08)
-        if(i%10===0)beam(g,a,d,.079,0xcacdc3)
-        if(!i||i===119){
-          const [u,v]=i?[q,c]:[a,d]
-          b.quad(g.p(...u),g.p(...v),g.p(v[0],v[1],0),g.p(u[0],u[1],0),0x3a4244)
+    for (let i = 0; i < 120; i++) {
+      for (let j = 0; j < 36; j++) {
+        const a = point(i, j),
+          q = point(i + 1, j),
+          c = point(i + 1, j + 1),
+          d = point(i, j + 1)
+        const mat = tint(steel, (i % 10 === 0 ? 0.76 : 0.94) + 0.055 * Math.sin(i * 93))
+        b.quad(g.p(...a), g.p(...q), g.p(...c), g.p(...d), mat, ZINC, i * 0.081, j * 0.08, 0.081, 0.08)
+        if (i % 10 === 0) beam(g, a, d, 0.079, 0xcacdc3)
+        if (!i || i === 119) {
+          const [u, v] = i ? [q, c] : [a, d]
+          b.quad(g.p(...u), g.p(...v), g.p(v[0], v[1], 0), g.p(u[0], u[1], 0), 0x3a4244)
         }
-        if(j===35)b.quad(g.p(...d),g.p(...c),g.p(c[0],c[1],0),g.p(d[0],d[1],0),0xa1a6a8,ZINC)
+        if (j === 35) b.quad(g.p(...d), g.p(...c), g.p(c[0], c[1], 0), g.p(d[0], d[1], 0), 0xa1a6a8, ZINC)
       }
     }
   }
-  wave(cover.shift(-4.21,0),30.61)
-  wave(f.shift(3.41,0),39.31)
-  const yard=f.shift(-9.71,-20.28)
-  tile(yard,0,0,.119,46.61,12.18,0xb4a694,SETTS)
-  const mill=yard.shift(-1.02,-5.51)
-  mill.box(0,-1.1,.07,36,2.57,8.67,brick,BRICK)
-  for(let j=-4;j<=4;j++){
-    const x=j*3.86
-    mill.box(x-1.86,.23,.136,.56,.58,8.58,brick,BRICK)
-    for(const y of [.53,4.62]){
-      sash(mill,x,.222,y,2.52,2.69,0x4d5458,iron,5,6)
-      archHead(mill,x,.224,y+2.69,1.26,.533,.252,0x763628,0x4d5458,.173,11)
-      mill.box(x,.31,y-.144,2.96,.51,.147,stone)
+  wave(cover.shift(-4.21, 0), 30.61)
+  wave(f.shift(3.41, 0), 39.31)
+  const yard = f.shift(-9.71, -20.28)
+  tile(yard, 0, 0, 0.119, 46.61, 12.18, 0xb4a694, SETTS)
+  const mill = yard.shift(-1.02, -5.51)
+  mill.box(0, -1.1, 0.07, 36, 2.57, 8.67, brick, BRICK)
+  for (let j = -4; j <= 4; j++) {
+    const x = j * 3.86
+    mill.box(x - 1.86, 0.23, 0.136, 0.56, 0.58, 8.58, brick, BRICK)
+    for (const y of [0.53, 4.62]) {
+      sash(mill, x, 0.222, y, 2.52, 2.69, 0x4d5458, iron, 5, 6)
+      archHead(mill, x, 0.224, y + 2.69, 1.26, 0.533, 0.252, 0x763628, 0x4d5458, 0.173, 11)
+      mill.box(x, 0.31, y - 0.144, 2.96, 0.51, 0.147, stone)
     }
   }
-  for(const y of [4.06,8.43])mill.box(0,.19,y,36.28,.744,.22,0x813f2c)
-  const g=f.shift(-18.21,-16.47,pi)
-  g.box(0,.19,.29,6.61,.633,4.56,0x20292d)
-  sash(g,0,.544,.34,5.74,3.15,0x3f5058,iron,4,2)
-  fascia(g,'folieW',0,.578,3.67,6.11,.753)
-  const stack=yard.shift(15.43,-3.04)
-  stack.round(0,0,.14,1.45,25.37,brick,.83,24,BRICK)
-  for(let j=0;j<8;j++)stack.round(0,0,2.86+j*3.129,1.44-j*.071,.12,iron,1.44-j*.071,24)
-  stack.round(0,0,25.39,1.073,.476,brick,1.081,24,BRICK)
-  stack.round(0,0,25.864,.717,.019,0x30201c,.702,22)
-  for(const x of [-13,-3,7]){
-    const a=yard.shift(x,-1.26)
-    a.round(0,0,.112,1.24,.366,0x835f51,1.38,18)
-    a.round(0,0,.466,1.21,.528,0x647831,.754,14)
+  for (const y of [4.06, 8.43]) mill.box(0, 0.19, y, 36.28, 0.744, 0.22, 0x813f2c)
+  const g = f.shift(-18.21, -16.47, pi)
+  g.box(0, 0.19, 0.29, 6.61, 0.633, 4.56, 0x20292d)
+  sash(g, 0, 0.544, 0.34, 5.74, 3.15, 0x3f5058, iron, 4, 2)
+  fascia(g, 'folieW', 0, 0.578, 3.67, 6.11, 0.753)
+  const stack = yard.shift(15.43, -3.04)
+  stack.round(0, 0, 0.14, 1.45, 25.37, brick, 0.83, 24, BRICK)
+  for (let j = 0; j < 8; j++)
+    stack.round(0, 0, 2.86 + j * 3.129, 1.44 - j * 0.071, 0.12, iron, 1.44 - j * 0.071, 24)
+  stack.round(0, 0, 25.39, 1.073, 0.476, brick, 1.081, 24, BRICK)
+  stack.round(0, 0, 25.864, 0.717, 0.019, 0x30201c, 0.702, 22)
+  for (const x of [-13, -3, 7]) {
+    const a = yard.shift(x, -1.26)
+    a.round(0, 0, 0.112, 1.24, 0.366, 0x835f51, 1.38, 18)
+    a.round(0, 0, 0.466, 1.21, 0.528, 0x647831, 0.754, 14)
   }
-  travellers(yard,9,24,2.2,19,.147,false)
+  travellers(yard, 9, 24, 2.2, 19, 0.147, false)
 }

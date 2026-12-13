@@ -259,6 +259,14 @@ export function easternBlocks(b) {
 function road(b, points, w, y, lanes, walk) {
   const r = path(b, points),
     random = rng(Math.floor(points[0][0]))
+  // The dual carriageway below the park runs underneath the surface network.
+  if (walk)
+    b.roads?.push({
+      name: 'turin' + points[0].join(','),
+      points,
+      radii: [w, w + walk, ROAD],
+      kerb: y + 0.016,
+    })
   r.band(-w, w, y, 0x545357, ROAD)
   for (let s of sides) {
     r.band(s * w, s * (w + 0.27), y + 0.016, stone, SETTS)
@@ -454,7 +462,8 @@ export function dondaines(b) {
   for (let [i, list] of tracks.entries()) {
     const track = path(b, list),
       w = i === 0 ? 2.52 : 1.38
-    track.band(-w, w, 0.181 + i * 0.004, 0xc7bba2, FLAGS)
+    // The paved Allée du Fort Sainte-Agnes crosses the park paths at 0.179 m.
+    track.band(-w, w, 0.158 + i * 0.004, 0xc7bba2, FLAGS)
     for (let s of sides) track.band(s * w, s * (w + 0.18), 0.208 + i * 0.004, 0x9c9381, SETTS)
     track.along((g, d, j) => {
       if (d > 27) travellers(g.shift(d / 2, 0), 3, d * 0.73, w, j * 17 + i, 0.2, false)

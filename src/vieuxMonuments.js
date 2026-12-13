@@ -1,5 +1,6 @@
 import { Frame, beam, BRICK, LIMESTONE, SLATE, SETTS, FLAGS } from './geometry.js'
 import { dormer, street } from './downtown.js'
+import { archHead, sash } from './stonework.js'
 import { arch } from './auditoriums.js'
 import { tile } from './paving.js'
 import { travellers } from './street.js'
@@ -228,7 +229,87 @@ function gand(b) {
   for (let s of sides) g.box(6 * s, 0.26, 8.43, 2.47, 0.41, 2.55, stone, LIMESTONE)
   travellers(f.shift(-3, 5.34), 6, 12, 2.41, 37, 0.14, false)
 }
+// The surveyed building spans the entire lane. Carry its upper floors over
+// a vaulted, paved passage, leaving the street open on both sides.
+function coveredLane(b) {
+  const f = street(b, [-50.2, -114.3], [-45.2, -116.3])
+  const depth = 7.09
+  f.box(0, -depth / 2, 4.65, f.w, depth, 10.71, 0xa66a4c, BRICK)
+  f.box(0, -depth / 2, 15.36, f.w + 0.33, depth + 0.29, 0.92, roof, SLATE, f.w - 0.3, 0.089)
+  f.slab(0, -depth / 2, 4.65, f.w, depth, stone, LIMESTONE)
+  for (const s of sides) {
+    f.box(s * 2.408, -depth / 2, 0.04, 0.553, depth, 4.68, stone, LIMESTONE)
+    f.box(s * 2.409, -depth / 2, 0.04, 0.64, depth, 0.836, 0x847567)
+    const g = s > 0 ? f : f.shift(0, -depth, pi)
+    archHead(g, 0, 0.015, 3.09, 2.17, 1.57, 0.329, cream, null, 0.22)
+    for (let y of [5.13, 8.48, 11.83]) {
+      g.box(0, 0.043, y - 0.196, f.w + 0.18, 0.31, 0.186, cream)
+      for (const t of sides) {
+        const x = t * 1.14
+        sash(g, x, 0.055, y, 1.621, 2.496, 0x40505e, stone, 4, 5)
+        for (const q of sides) g.box(x + 0.897 * q, 0.119, y, 0.177, 0.24, 2.49, cream)
+        g.box(x, 0.105, y + 2.47, 2.11, 0.29, 0.168, stone)
+      }
+    }
+    g.box(0, 0.122, 15.037, f.w + 0.166, 0.413, 0.32, cream)
+  }
+  const at = (a, d) => f.p(Math.cos(a) * 2.17, 3.09 + Math.sin(a) * 1.57, d)
+  for (let j = 0; j < 18; j++) {
+    const a = (pi * j) / 18,
+      c = (pi * (j + 1)) / 18
+    b.quad(at(a, 0), at(c, 0), at(c, -depth), at(a, -depth), stone, LIMESTONE, 0, 0, 0.36, depth)
+    for (let z of [0, -depth])
+      b.quad(
+        at(a, z),
+        at(c, z),
+        f.p(Math.cos(c) * 2.17, 4.66, z),
+        f.p(Math.cos(a) * 2.17, 4.66, z),
+        0xa66a4c,
+        BRICK,
+      )
+  }
+}
 export function oldMonuments(b) {
+  coveredLane(b)
+  // The deep parcel east of the passage shares a roof but has three street fronts.
+  for (const [a, c] of [
+    [
+      [-49.5, -127.3],
+      [-38, -98.5],
+    ],
+    [
+      [-37, -95.9],
+      [-31.5, -82.3],
+    ],
+    [
+      [-31.2, -82.4],
+      [-22.3, -59],
+    ],
+  ]) {
+    const f = street(b, a, c)
+    const n = Math.round(f.w / 2.74),
+      dx = f.w / n
+    f.box(0, 0.106, 0.03, f.w, 0.31, 12.97, 0x9e4c38, BRICK)
+    f.box(0, 0.264, 0.14, f.w, 0.2, 3.81, iron)
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5 - n * 0.5) * dx
+      sash(f, x, 0.374, 0.36, dx - 0.267, 2.85, 0x374753, 0x83775f, 2, 3)
+      f.box(x, 0.37, 3.28, dx - 0.23, 0.139, 0.45, 0x645241)
+      for (let j = 0; j < 3; j++) {
+        const y = 4.42 + j * 2.82
+        sash(f, x, 0.285, y, 1.53, 2.12, 0x465864, stone, 4, 5)
+        for (let s of sides) f.box(x + s * 0.861, 0.308, y, 0.177, 0.29, 2.16, stone)
+        f.box(x, 0.364, y - 0.117, 2.05, 0.319, 0.148, cream)
+        archHead(f, x, 0.291, y + 2.12, 0.787, 0.173, 0.136, cream, 0x4f504b, 0.128, 7)
+        if (j === 0) {
+          for (let k = -4; k <= 4; k++) f.face(x + k * 0.178, 0.562, y, 0.03, 0.55, iron)
+          f.box(x, 0.561, y + 0.54, 1.637, 0.065, 0.049, iron)
+        }
+      }
+    }
+    for (let y of [3.94, 7.08, 9.87, 12.64]) f.box(0, 0.298, y, f.w + 0.093, 0.385, 0.195, cream)
+    f.box(0, 0.368, 12.87, f.w + 0.219, 0.52, 0.303, stone)
+  }
   catherine(b)
   andre(b)
   gand(b)

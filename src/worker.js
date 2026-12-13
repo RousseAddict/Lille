@@ -1,7 +1,7 @@
-import { Batch, Frame, rng, tint, WALL, WALLPLAIN, CURTAIN, GLASS } from './geometry.js'
+import { Batch, Frame, rng, tint, WALL, WALLPLAIN, CURTAIN, GLASS, TERRACE, WORKSHOP } from './geometry.js'
 const clamp = (a, lo, hi) => Math.min(hi, Math.max(lo, a))
 
-function building(b, points, ends, faces, h, pitch, type, rnd, detail) {
+function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
   const n = ends[0]
   let best = Infinity,
     u = 0,
@@ -44,6 +44,9 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail) {
     }
   }
   const rise = span > 19 || span < 0.8 || h > 36 || pitch < 0.7 ? 0 : clamp(pitch, 0.8, span * 0.98)
+  const generic = (type & 4) !== 0,
+    industrial = (type & 8) !== 0
+  type &= 3
   const kind = type + 2
   let color = tint(type === 1 ? 0xffe8d2 : type === 2 ? 0xe9e8ea : 0xd5d3d3, 0.72 + rnd() * 0.42)
   if (!rise && h < 6) color = tint(color, 0.82)
@@ -93,7 +96,27 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail) {
         dx = xx - x,
         dz = zz - z,
         len = Math.hypot(dx, dz)
-      const walls = glazed ? CURTAIN : modern ? GLASS : h < 4 || len < 1.8 ? WALLPLAIN : WALL
+      // Use full-height atlases only for the old background. Other streets have
+      // one set of bays per storey with a separate entrance course.
+      const housing = generic && !industrial && !modern && h >= 4.2 && len >= 2.45
+      const shed = generic && industrial && len > 4.5
+      const walls = shed
+        ? WORKSHOP
+        : housing
+          ? TERRACE + (style % 3)
+          : glazed
+            ? CURTAIN
+            : modern
+              ? GLASS
+              : h < 4 || len < 1.8
+                ? WALLPLAIN
+                : WALL
+      const bays = Math.max(1, Math.round(len / (shed ? 5.8 : 2.86)))
+      const floors = Math.max(1, Math.round(h / 3.37))
+      if ((housing || shed || (generic && modern)) && start === 0 && len > 2.8) {
+        const eaves = rise && Math.abs(q[2] - p[2]) < len * 0.31 && Math.abs(p[2]) > span * 0.73
+        relief.push(x, z, xx, zz, h, eaves ? rise : 0, bays, floors, walls, style)
+      }
       const w = Math.max(1, Math.round(len / 8.6))
       b.quad(
         [x, -0.12, z],
@@ -102,10 +125,10 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail) {
         [x, h, z],
         base,
         walls,
-        style * 64,
+        housing || shed ? style * 128 : style * 64,
         0,
-        walls === WALL ? w : glazed ? len / 1.76 : len / 5,
-        walls === WALL ? 1 : glazed ? h / 3.52 : h / 5,
+        housing || shed ? bays : walls === WALL ? w : glazed ? len / 1.76 : len / 5,
+        housing || shed ? floors : walls === WALL ? 1 : glazed ? h / 3.52 : h / 5,
       )
       if (glazed && len > 5) {
         const wallFrame = new Frame(b, x, z, Math.atan2(dz, dx))
@@ -162,20 +185,29 @@ async function generate() {
   const data = new Int16Array(
     await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
   )
-  let i = 0
+  const relative = data[0] === -32768 && (data[1] === 2 || data[1] === 3)
+  let i = relative ? 2 : 0
   while (i < data.length) {
     const x = data[i++],
       z = data[i++],
       size = (data[i++] & 65535) + (data[i++] << 16)
+    const ox = relative ? x : 0,
+      oz = relative ? z : 0
     const end = i + size,
       b = new Batch(),
-      r = rng(end),
+      r = rng((x + 4608) * 8192 + z + 2048),
       tall = []
+    const relief = [],
+      fixtures = []
     const detail = Math.hypot(x, z) < 470
     while (i < end) {
       const n = data[i++]
+      if (n === -2) {
+        fixtures.push(ox + data[i++] / 10, oz + data[i++] / 10, data[i++] / 1000, data[i++])
+        continue
+      }
       if (n === -1) {
-        b.tree(data[i++] / 10, data[i++] / 10, data[i++] / 10, r)
+        b.tree(ox + data[i++] / 10, oz + data[i++] / 10, data[i++] / 10, r)
         continue
       }
       const holes = data[i++],
@@ -186,7 +218,7 @@ async function generate() {
       const ends = [n]
       for (let k = 0; k < holes; k++) ends.unshift(ends[0] - data[i++])
       const pts = []
-      for (let j = 0; j < n; j++) pts.push([data[i++] / 10, data[i++] / 10])
+      for (let j = 0; j < n; j++) pts.push([ox + data[i++] / 10, oz + data[i++] / 10])
       if (h + pitch > 28) {
         const xs = pts.map((p) => p[0]),
           zs = pts.map((p) => p[1])
@@ -194,14 +226,15 @@ async function generate() {
           cz = (Math.min(...zs) + Math.max(...zs)) * 0.5
         tall.push([cx, cz, h + pitch, Math.max(...pts.map(([x, z]) => Math.hypot(x - cx, z - cz)))])
       }
-      building(b, pts, ends, data.subarray(i, i + nt * 3), h, pitch, type, r, detail)
+      building(b, pts, ends, data.subarray(i, i + nt * 3), h, pitch, type, r, detail, relief)
       i += nt * 3
     }
     const batch = b.finish()
-    postMessage(
-      { batch, tall },
-      Object.values(batch).map((a) => a.buffer),
-    )
+    const fronts = new Float32Array(relief)
+    postMessage({ batch, tall, fronts, fixtures }, [
+      fronts.buffer,
+      ...Object.values(batch).map((a) => a.buffer),
+    ])
   }
   postMessage({ done: true })
 }

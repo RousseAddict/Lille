@@ -104,6 +104,13 @@ const accents = {
   PORTE: 'Porte',
   HOTEL: 'Hôtel',
   ARTS: 'Arts',
+  DEULE: 'Deûle',
+  FIVES: 'Fives',
+  EUGENE: 'Eugène',
+  CAIL: 'Cail',
+  ECOLES: 'Écoles',
+  BOURGEOIS: 'Bourgeois',
+  PIERRE: 'Pierre',
   ALLEE: 'Allée',
 }
 function label(str) {
@@ -125,7 +132,7 @@ function label(str) {
 const features = new Map(),
   routes = new Map()
 for (let j = 0; j < 4; j++)
-  for (let i = 0; i < 2; i++) {
+  for (let i = j === 0 ? 0 : -1; i < (j === 0 ? 2 : 3); i++) {
     const file = dir + '/network' + j + i + '.json',
       x = -2560 + i * 2304,
       z = -2048 + j * 1152
@@ -153,6 +160,9 @@ for (let j = 0; j < 4; j++)
 for (let { properties: p, geometry: g } of features.values()) {
   let title = label(p.nom_collaboratif_gauche || p.nom_collaboratif_droite || '')
   title = title
+    .replace(/^Port Fluvial (\d+)Eme /, 'Port fluvial · $1ᵉ ')
+    .replace(/^Port Fluvial 1Ere /, 'Port fluvial · 1ʳᵉ ')
+    .replace('du Prieure', 'du Prieuré')
     .replace('Saint Hubert', 'Saint-Hubert')
     .replace('Saint-Andre', 'Saint-André')
     .replace('Saint-Sebastien', 'Saint-Sébastien')
@@ -183,6 +193,9 @@ for (let { properties: p, geometry: g } of features.values()) {
   if (!routes.has(title)) routes.set(title, [])
   routes.get(title).push([rank, ...path])
 }
+// The older road axis cuts through the lycée. Follow the open F7 trusses
+// and the apron at the eastern entrance instead.
+routes.set('Passage de l’Internationale', [[0, 2030, 1087, 2049, 1079, 2117, 1053, 2164, 1035]])
 const rows = [...routes].sort(([a], [b]) => a.localeCompare(b, 'fr'))
 writeFileSync(
   'src/streetAxes.js',

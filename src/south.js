@@ -10,7 +10,6 @@ import {
   FLAGS,
   SOIL,
   SLATE,
-  PANEL,
   PANE,
   tint,
 } from './geometry.js'
@@ -73,38 +72,6 @@ export function quartier(b) {
       [-1031, 1202],
       [-960, 1171],
     ],
-    [
-      [-1115, 1358],
-      [-1091, 1421],
-    ],
-    [
-      [-1257, 1704],
-      [-1152, 1647],
-    ],
-    [
-      [-1152, 1647],
-      [-1002, 1597],
-    ],
-    [
-      [-1002, 1597],
-      [-955, 1582],
-    ],
-    [
-      [-955, 1582],
-      [-911, 1567],
-    ],
-    [
-      [-911, 1567],
-      [-707, 1549],
-    ],
-    [
-      [-707, 1549],
-      [-694, 1556],
-    ],
-    [
-      [-694, 1556],
-      [-664, 1565],
-    ],
   ]) {
     const g = street(b, p, q)
     b.roads?.push({ name: 'side' + p.join(','), points: [p, q], radii: [2.575, 5.71, ROAD] })
@@ -139,7 +106,7 @@ function boulevard(b, key, branches) {
     random = rng(monte ? 35 : 464)
   const { band, along } = path(b, points),
     edge = monte ? 7.132 : 6.961
-  b.roads?.push({ name: key, points, radii: [edge, 16.21, ROAD] })
+  b.roads?.push({ name: key, points, radii: [edge, 16.21, ROAD], kerb: 0.22 })
   band(-edge, edge, 0.111, ink, ROAD)
   for (let s of sides) {
     band(s * edge, s * 16.21, 0.204, stone, FLAGS)
@@ -188,30 +155,14 @@ function boulevard(b, key, branches) {
   for (let [i, q] of branches) sideStreet(b, points[i], q, edge, 5.53)
 }
 export function montebello(b) {
-  boulevard(b, 'montebello', [
-    [4, [-1481, 1517]],
-    [4, [-1383, 1427]],
-    [6, [-1317, 1467]],
-    [8, [-1253, 1586]],
-
-    [11, [-1240, 1819]],
-    [12, [-1100, 1790]],
-  ])
+  // Rue Moillet meets the boulevard on its surveyed axis.
+  boulevard(b, 'montebello', [])
   metro(new Frame(b, -1255, 1724, 0.906 + pi), 'mMonte')
   lycee(b)
 }
 export function victor(b) {
-  boulevard(b, 'victor', [
-    [5, [-691, 1878]],
-    [7, [-538, 1815]],
-    [7, [-441, 1916]],
-    [9, [-386, 1838]],
-    [10, [-364, 1660]],
-    [11, [-277, 1637]],
-    [12, [-158, 1592]],
-    [15, [46, 1604]],
-    [18, [206, 1613]],
-  ])
+  // IGN supplies the full side streets, including the bends beyond the kerbs.
+  boulevard(b, 'victor', [[18, [221, 1504]]])
   const g = new Frame(b, 391, 1413, -0.023)
   tile(g, 0, 0, 0.071, 109, 29, stone, FLAGS)
   for (let s of sides) {
@@ -290,8 +241,8 @@ function skylight(f, length) {
     for (let s of sides) f.b.tri(world(s * dx, 0, 0), world(s * dx, j, r), world(s * dx, j + 1, r), 0x5d5c59)
     for (let x = -dx; x <= dx + 0.001; x += length / 8)
       beam(f, p(x, j, r + 0.019), p(x, j + 1, r + 0.019), 0.081, 0xc4b8a5)
-    if(j%2===0)beam(f,p(-dx,j,r+.019),p(dx,j,r+.019),.058,iron)
-    if(j===0)for(let s of sides)f.box(0,s*(r+.067),.393,length+.18,.183,.314,pale)
+    if (j % 2 === 0) beam(f, p(-dx, j, r + 0.019), p(dx, j, r + 0.019), 0.058, iron)
+    if (j === 0) for (let s of sides) f.box(0, s * (r + 0.067), 0.393, length + 0.18, 0.183, 0.314, pale)
   }
   f.box(0, 0, 0.137, length + 0.179, 3.864, 0.463, 0x777367)
 }
@@ -300,48 +251,78 @@ export function porte(b) {
   const f = new Frame(b, -953.5, 2094, 0.47),
     r = rng(813)
   tile(f, 0, 0, 0.053, 103, 103, 0xb5aca1, FLAGS)
-  const ring=(a,c,y,mat,col,skip=[])=>{
-    const point=(k,radius)=>f.p(Math.cos(k*pi/96)*radius,y,Math.sin(k*pi/96)*radius)
-    for(let j=0;j<192;j++){
-      const angle=j*pi/96+.47
-      if(skip.some(t=>Math.abs(Math.atan2(Math.sin(t-angle),Math.cos(t-angle)))<.202))continue
-      f.b.quad(point(j,a),point(j+1,a),point(j+1,c),point(j,c),col,mat,j*pi*a/96,a,pi*a/96,c-a)
+  const ring = (a, c, y, mat, col, skip = []) => {
+    const point = (k, radius) => f.p(Math.cos((k * pi) / 96) * radius, y, Math.sin((k * pi) / 96) * radius)
+    for (let j = 0; j < 192; j++) {
+      const angle = (j * pi) / 96 + 0.47
+      if (skip.some((t) => Math.abs(Math.atan2(Math.sin(t - angle), Math.cos(t - angle))) < 0.202)) continue
+      f.b.quad(
+        point(j, a),
+        point(j + 1, a),
+        point(j + 1, c),
+        point(j, c),
+        col,
+        mat,
+        (j * pi * a) / 96,
+        a,
+        (pi * a) / 96,
+        c - a,
+      )
     }
   }
-  ring(30.1,45.32,.255,ROAD,ink)
-  ring(30.9,31.21,.273,SETTS,0x887e70)
-  ring(31.21,31.36,.279,FLAGS,pale)
-  ring(44.9,45.32,.28,FLAGS,stone,[-2.274,-1.159,-.51,.121,1.59,2.263,3.09,3.397])
-  ring(38.04,38.61,.261,ROAD,0x66615d)
+  ring(30.1, 45.32, 0.255, ROAD, ink)
+  ring(30.9, 31.21, 0.273, SETTS, 0x887e70)
+  ring(31.21, 31.36, 0.279, FLAGS, pale)
+  ring(44.9, 45.32, 0.28, FLAGS, stone, [-2.274, -1.159, -0.51, 0.121, 1.59, 2.263, 3.09, 3.397])
+  ring(38.04, 38.61, 0.261, ROAD, 0x66615d)
 
   f.round(0, 0, 0.26, 30.94, 0.157, pale, 30.94, 96)
   f.round(0, 0, 0.42, 30.36, 0.063, 0x66763f, 30.36, 96, SOIL)
   tile(f, 4, -1, 0.491, 5.974, 55.78, stone, SETTS)
-  ring(27.63,30.16,.488,SOIL,0x627446)
-  for(let j=0;j<132;j++){
-    const a=j*2*pi/132
-    const shrub=f.shift(28.68*Math.cos(a),28.68*Math.sin(a))
-    if(Math.cos(a)>.04&&Math.cos(a)<.24) continue
-    shrub.round(0,0,.47,.56+r()*.641,.14+r()*.389,tint(0x627341,.68+.727*r()),.6,7)
+  ring(27.63, 30.16, 0.488, SOIL, 0x627446)
+  for (let j = 0; j < 132; j++) {
+    const a = (j * 2 * pi) / 132
+    const shrub = f.shift(28.68 * Math.cos(a), 28.68 * Math.sin(a))
+    if (Math.cos(a) > 0.04 && Math.cos(a) < 0.24) continue
+    shrub.round(
+      0,
+      0,
+      0.47,
+      0.56 + r() * 0.641,
+      0.14 + r() * 0.389,
+      tint(0x627341, 0.68 + 0.727 * r()),
+      0.6,
+      7,
+    )
   }
-  for(let j=0;j<720;j++){
-    const x=r()*52-26,z=r()*51-26
-    if(x*x+z*z>26*26||Math.abs(z)<6.4||Math.abs(x-4)<3.52||(Math.abs(x-4)<10.52&&z<0))continue
-    const c=tint(0x708047,.61+.57*r())
-    f.round(x,z,.47,.46+r()*.49,.085+r()*.28,c,.2+r()*.27,5)
+  for (let j = 0; j < 720; j++) {
+    const x = r() * 52 - 26,
+      z = r() * 51 - 26
+    if (
+      x * x + z * z > 26 * 26 ||
+      Math.abs(z) < 6.4 ||
+      Math.abs(x - 4) < 3.52 ||
+      (Math.abs(x - 4) < 10.52 && z < 0)
+    )
+      continue
+    const c = tint(0x708047, 0.61 + 0.57 * r())
+    f.round(x, z, 0.47, 0.46 + r() * 0.49, 0.085 + r() * 0.28, c, 0.2 + r() * 0.27, 5)
   }
-  for(const z of [-6.3,6.3])tile(f,0,z,.502,43.3,.219,pale,FLAGS)
-  for(const x of [1,7])tile(f,x,17.69,.504,.19,22.4,pale,FLAGS)
-  for(const x of [-18.3,18.6]) for(const z of [-5.42,5.47])f.box(x,z,.483,.46,.48,.779,0x70766b)
+  for (const z of [-6.3, 6.3]) tile(f, 0, z, 0.502, 43.3, 0.219, pale, FLAGS)
+  for (const x of [1, 7]) tile(f, x, 17.69, 0.504, 0.19, 22.4, pale, FLAGS)
+  for (const x of [-18.3, 18.6])
+    for (const z of [-5.42, 5.47]) f.box(x, z, 0.483, 0.46, 0.48, 0.779, 0x70766b)
 
   tile(f, 0, 0, 0.494, 43.33, 12.323, stone, SETTS)
   tile(f, 4, -18, 0.49, 19.95, 15.998, stone, SETTS)
   for (let j = 0; j < 48; j++) {
     const t = f.shift(0, 0, (2 * pi * j) / 48)
     tile(t, 0, 39.29, 0.27, 2.61, 0.144, pale, FLAGS)
-    if(j%4===0){
-      const x=t.p(0,0,46.98),angle=Math.atan2(x[2]-2094,x[0]+953.5)
-      if(![-2.27,-1.16,-.51,.12,1.59,2.26,3.1,-2.97].some(a=>Math.cos(a-angle)>.975))lamp(t,0,46.98,.117,9.45)
+    if (j % 4 === 0) {
+      const x = t.p(0, 0, 46.98),
+        angle = Math.atan2(x[2] - 2094, x[0] + 953.5)
+      if (![-2.27, -1.16, -0.51, 0.12, 1.59, 2.26, 3.1, -2.97].some((a) => Math.cos(a - angle) > 0.975))
+        lamp(t, 0, 46.98, 0.117, 9.45)
     }
   }
   for (let [x, z, w] of [
@@ -354,6 +335,7 @@ export function porte(b) {
   ])
     skylight(f.shift(x, z), w)
 
+  b.roads?.push({ name: 'faubourg', points: south.faubourg, radii: [6.45, 6.45, ROAD], kerb: 0.213 })
   const road = path(b, south.faubourg)
   road.band(-6.45, 6.45, 0.213, ink, ROAD)
   const metroEast = new Frame(b, -880.8, 2084.54, 0.071)
@@ -403,14 +385,21 @@ export function porte(b) {
     tree(g, 0, 0, 8.046, r)
     travellers(g, 5, 10.3, 5.167, 112 + x, 0.147, false)
   }
-  for (let j of [0.983, 2.046, 2.643, 4.295, 5.472,5.868])
+  for (let j of [0.983, 2.046, 2.643, 4.295, 5.472, 5.868])
     carriage(f.shift(0, 0, j).shift(0, 36.342), j > 3 ? 0x404650 : 0xebe2d3, 0.261)
 }
 
 function streetsAroundDorez(b) {
   const g = new Frame(b, -953.5, 2094)
   tile(g, 0, -20, 0.042, 169, 108, stone, FLAGS)
-  tile(g, -7, 30, 0.041, 169, 61, 0x68714b, SOIL)
+  tile(g, -7, 60, 0.041, 197, 96, 0x68714b, SOIL)
+  const southBelt = rng(425)
+  for (let i = 0; i < 35; i++) {
+    const x = 7.9 + i * 2.29,
+      z = 47.2 + southBelt() * 31
+    if (x < z * 0.61 - 16) continue
+    tree(g, x, z, 6.9 + 3.11 * southBelt(), southBelt)
+  }
   tile(g, 85, 13, 0.078, 95, 58, 0xbab5ac, FLAGS)
   for (let [line, half] of [
     [
@@ -458,6 +447,9 @@ function streetsAroundDorez(b) {
   ]) {
     const { band, along } = path(b, line)
     const ring = half > 10
+    // Leave the grade-separated southern ring below the three local roads.
+    if (!ring)
+      b.roads?.push({ name: 'dorez' + line[0].join(','), points: line, radii: [half, half + 2.71, ROAD] })
     band(-half, half, ring ? 0.093 : 0.18, ink, ROAD)
     for (let s of sides) band(s * half, s * (half + (ring ? 1.65 : 2.71)), ring ? 0.114 : 0.162, stone, FLAGS)
     if (ring) band(-0.85, 0.85, 0.12, 0x828077, SETTS)

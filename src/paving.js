@@ -1,5 +1,6 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { Batch, Frame, ARCS, SETTS, FLAGS, ROAD, CLAY, SOIL, LIMESTONE, rng, beam } from './geometry.js'
+import { routes, nearbyAxes, distanceToAxis } from './perimeterStreets.js'
 import { neighbourhood } from './southernStreets.js'
 import { parkCorridors } from './parkStreets.js'
 import { oldStreets } from './oldStreets.js'
@@ -15,98 +16,10 @@ const sandstone = 0xb2a696,
   basalt = 0x615f5c,
   brick = 0x9c6e58,
   iron = 0x3c4042
-// Centre lines traced from IGN BD TOPO, with intermediate points for the curves.
-const routes = {
-  nationale: [
-    [-50, 3],
-    [-82, 24],
-    [-110, 42.7],
-    [-153, 71.6],
-    [-186, 93.9],
-    [-280, 157],
-    [-370, 217],
-    [-481, 291],
-    [-542, 331],
-    [-563, 345],
-    [-617, 381],
-    [-631, 391],
-    [-722, 451],
-    [-802, 504],
-    [-899, 570],
-  ],
-  solferino: [
-    [-888, 432],
-    [-802, 504],
-    [-708, 582],
-  ],
-  bethune: [
-    [82, 219],
-    [68, 228],
-    [63, 236],
-    [43, 274],
-    [18, 318],
-    [-62, 460],
-    [-67, 470],
-  ],
-  esquermoise: [
-    [-48, -8],
-    [-58, -22],
-    [-65.6, -32.7],
-    [-77, -47.6],
-    [-91, -60.6],
-    [-105, -72],
-    [-164, -108],
-    [-204, -131],
-    [-246, -153],
-    [-281, -170],
-    [-317, -186],
-    [-339, -196],
-    [-374, -190],
-    [-403, -187],
-  ],
-  royale: [
-    [-337, -196],
-    [-337.5, -202],
-    [-340, -210],
-    [-360.7, -251],
-    [-381, -292],
-    [-398, -328],
-    [-434, -403],
-    [-497, -537],
-  ],
-  debris: [
-    [-13.4, -27],
-    [-18.3, -39.5],
-    [-23.5, -52],
-    [-43, -102],
-    [-50, -120],
-  ],
-  rihour: [
-    [1, 94],
-    [-22, 114],
-    [-49, 134],
-    [-72, 150],
-    [-113, 176],
-  ],
-  basse: [
-    [-250, -157],
-    [-235, -169],
-    [-188, -183],
-    [-153, -191],
-    [-100, -195],
-  ],
-  thiers: [
-    [-284, -168],
-    [-296, -143],
-    [-320, -90],
-  ],
-  station: [
-    [-110, 42],
-    [-86, 80],
-    [-52, 134],
-  ],
-}
-const historic = Object.fromEntries([...oldStreets,...neighbourhood].map(({ points }, i) => ['historic' + i, points]))
+export { routes }
+const historic = Object.fromEntries(
+  [...oldStreets, ...neighbourhood].map(({ points }, i) => ['historic' + i, points]),
+)
 const corridors = {
   ...historic,
   ...parkCorridors,
@@ -122,8 +35,40 @@ const corridors = {
   east: solferino[1],
 }
 const openings = [
-  [240,1231,6],[-1131,1385,7],
-  [-1083,1382,7],[-1089,1366,7],[-1108,1388,8],[-1130,1362,9],[614,2086,22],[-88,2160,6], [85,6,19],[91,-13,14],[103,7,10],[78,-28,13],[81,17,10],[73,28,10],[65,36,8],
+  [1657, 54, 16],
+  [1738, 359, 9],
+  [1871, 439, 5.7],
+  [1865, 482, 16],
+  [1674, 58, 12],
+  [1875, 452, 12],
+  [1879, 465, 15],
+  [2089, 1098, 19],
+  [2125, 1117, 7],
+  [2164, 1035, 6],
+  [2036, 1084, 11],
+  [2050, 1079, 10],
+  [2066, 1073, 9],
+  [2083, 1066, 9],
+  [2100, 1060, 9],
+  [2117, 1053, 9],
+  [2135, 1046, 12],
+
+  [240, 1231, 6],
+  [-1131, 1385, 7],
+  [-1083, 1382, 7],
+  [-1089, 1366, 7],
+  [-1108, 1388, 8],
+  [-1130, 1362, 9],
+  [614, 2086, 22],
+  [-88, 2160, 6],
+  [68, -12, 8],
+  [85, 6, 19],
+  [91, -13, 14],
+  [103, 7, 10],
+  [78, -28, 13],
+  [81, 17, 10],
+  [73, 28, 10],
+  [65, 36, 8],
   [39, -493, 27],
   [-14, -606, 22],
   [-43, -654, 13],
@@ -166,7 +111,8 @@ const openings = [
   [530, 1111, 21],
   [-1120, -355, 18],
   [-1350, -429, 55],
-  [-1255,-398,11],[-1279,-402,12],
+  [-1255, -398, 11],
+  [-1279, -402, 12],
 
   [395, 1418, 25],
   [394, 1434, 10],
@@ -301,8 +247,11 @@ const smooth = (a, b, x) => {
 }
 // Lower the orbit floor where there is clearance on the squares and pedestrian lanes.
 export function orbitFloor(x, z) {
-  if (x > 1350 || x < -2460 || z > 2540 || z < -1410) return 31
+  if (x > 4096 || x < -4608 || z > 2540 || z < -1810) return 31
   let clearance = -8
+  if (Math.hypot(x, z) > 470)
+    for (const seg of nearbyAxes(x, z)) clearance = Math.max(clearance, 4.73 - distanceToAxis(x, z, seg))
+  if (x < -2535 && x > -3240 && z > 1090 && z < 1600) clearance = Math.max(clearance, 4)
   for (const [cx, cz, r] of openings) clearance = Math.max(clearance, r - Math.hypot(x - cx, z - cz))
   for (const [name, path] of Object.entries(corridors)) {
     if (
@@ -328,38 +277,39 @@ export function orbitFloor(x, z) {
         clearance,
         (name in historic
           ? 5.23
-          : name in parkCorridors ? 5.85
-          : name === 'canal'
-            ? 32
-            : name === 'approach'
-              ? 7
-              : name in waterfront
-                ? name === 'facade'
-                  ? 16
-                  : 6
-                : name in south
-                  ? ['montebello', 'victor'].includes(name)
-                    ? 14
-                    : 6.5
-                  : name in extension
-                    ? [
-                        'bonte',
-                        'desmoulins',
-                        'bonteCour',
-                        'vergniaud',
-                        'jardin',
-                        'leclerc',
-                        'cormontaigne',
-                      ].includes(name)
-                      ? 5.9
-                      : 9.2
-                    : ['liberte', 'vauban', 'east', 'west', 'nationale', 'solferino'].includes(name)
-                      ? 9.5
-                      : name === 'bethune'
-                        ? 4.07
-                        : name === 'rihour'
-                          ? 4.9
-                          : 3.6) - d,
+          : name in parkCorridors
+            ? 5.85
+            : name === 'canal'
+              ? 32
+              : name === 'approach'
+                ? 7
+                : name in waterfront
+                  ? name === 'facade'
+                    ? 16
+                    : 6
+                  : name in south
+                    ? ['montebello', 'victor'].includes(name)
+                      ? 14
+                      : 6.5
+                    : name in extension
+                      ? [
+                          'bonte',
+                          'desmoulins',
+                          'bonteCour',
+                          'vergniaud',
+                          'jardin',
+                          'leclerc',
+                          'cormontaigne',
+                        ].includes(name)
+                        ? 5.9
+                        : 9.2
+                      : ['liberte', 'vauban', 'east', 'west', 'nationale', 'solferino'].includes(name)
+                        ? 9.5
+                        : name === 'bethune'
+                          ? 4.07
+                          : name === 'rihour'
+                            ? 4.9
+                            : 3.6) - d,
       )
     }
   }
@@ -472,13 +422,14 @@ function carriageway(b, points, start) {
     }
     for (let x = 12; x < d - 2; x += 6.4) tile(f, x, 0, 0.06, 2.861, 0.114, 0xd9cfc0, FLAGS)
     for (const s of sides) {
-      for (let x = i === 13 ? 19 : 3.7; x < d - (i === 12 ? 19 : 1); x += 3.34) posts(f, x, s * 4.897, 0.832)
+      for (let x = i === 13 || i === 7 ? 19 : 3.7; x < d - (i === 12 || i === 6 ? 19 : 1); x += 3.34)
+        posts(f, x, s * 4.897, 0.832)
       for (let x = 2.33; x < d; x += 14.3) grate(f, x, s * 4.082, 0.056)
-      for (let x = 11.93; x < d - 2; x += 26.2) lights(f, x, s * 7.03)
+      for (let x = i === 7 ? 21 : 11.93; x < d - (i === 6 ? 18 : 2); x += 26.2) lights(f, x, s * 7.03)
       travellers(
-        f.shift(d * 0.49, s * 8.04),
+        f.shift(d * 0.49 + (i === 6 ? -9 : i === 7 ? 9 : 0), s * 8.04),
         Math.ceil(d * (i > 6 ? 0.22 : 0.56)),
-        d - 1,
+        d - (i === 6 || i === 7 ? 20 : 1),
         2.92,
         1987 + i * 21 + s,
         0.14,
@@ -838,9 +789,8 @@ export function paving() {
   lane(b, 'esquermoise', 2.49, 0.083, 9.7)
   lane(b, 'royale', 2.74, 0.105, 8.41, CLAY)
   lane(b, 'debris', 2.16, 0.071, 6.4)
-  lane(b, 'basse', 2.31, 0.055, 7.61)
   lane(b, 'thiers', 3.86, 0.055, 9.78)
-  lane(b, 'station', 2.75, 0.027, 8.27, CLAY)
+  lane(b, 'station', 2.75, 0.071, 8.27, CLAY)
   return b.finish()
 }
 

@@ -42,6 +42,8 @@ async function ensure(name, url) {
   return file
 }
 for (const [name, width, resolution, west = -width / 2, north = -width / 2] of [
+  ['portOrtho', 3072, 3072, -4608, -768],
+  ['fivesOrtho', 3072, 3072, 1536, -768],
   ['westOrtho', 1536, 2048, -2560, 640],
   ['old', 1024, 3072],
   ['stations', 1024, 4096, 300, -370],
@@ -87,24 +89,32 @@ const lower = execFileSync(
   [southPhoto, '-crop', '3072x512+0+512', '+repage', '-depth', '8', 'rgb:-'],
   { maxBuffer: 6e6 },
 )
-const stride = 4608
-const pixels = new Uint8Array(stride * 4608 * 3)
-for (let z = 0; z < 4096; z++) {
-  const i = z * 4096 * 3
-  pixels.set(core.subarray(i, i + 4096 * 3), (z * stride + 512) * 3)
-  if (z >= 2688) {
-    const j = (z - 2688) * 1536 * 3
-    pixels.set(west.subarray(j, j + 512 * 3), z * stride * 3)
-  }
+// One-metre sampling grid for material detection and the tree mask.
+const stride = 8704,
+  rows = 4608
+const pixels = new Uint8Array(stride * rows * 3)
+function paste(photo, x, z, w, h) {
+  for (let i = 0; i < h; i++)
+    pixels.set(photo.subarray(i * w * 3, (i + 1) * w * 3), ((z + 2048 + i) * stride + x + 4608) * 3)
 }
-for (let z = 0; z < 512; z++)
-  pixels.set(lower.subarray(z * 9216, (z + 1) * 9216), ((4096 + z) * stride + 512) * 3)
+for (const [name, x] of [
+  ['portOrtho', -4608],
+  ['fivesOrtho', 1536],
+]) {
+  const photo = execFileSync('magick', [dir + '/' + name + '.jpg', '-depth', '8', 'rgb:-'], {
+    maxBuffer: 31e6,
+  })
+  paste(photo, x, -768, 3072, 3072)
+}
+paste(west, -2560, 640, 1536, 1536)
+paste(core, -2048, -2048, 4096, 4096)
+paste(lower, -2048, 2048, 3072, 512)
 import { historicEdges } from './oldTown.mjs'
 import { rim } from '../src/citadelle.js'
 import { oldStreets } from '../src/oldStreets.js'
 const buildings = new Map()
 for (let j = 0; j < 9; j++)
-  for (let i = j >= 5 && j < 8 ? -1 : 0; i < (j === 8 ? 6 : 8); i++) {
+  for (let i = j < 3 || j === 8 ? 0 : j < 6 ? -4 : -5; i < (j === 8 ? 6 : j < 3 ? 8 : 12); i++) {
     const file = await ensure(
       'block' + j + i + '.json',
       wfs + box((i - 4) * 512, (j - 4) * 512, 512) + ',EPSG:4326',
@@ -135,7 +145,7 @@ function simplify(ring) {
   return points
 }
 const tiles = new Map(),
-  built = new Uint8Array(stride * 4608)
+  built = new Uint8Array(stride * rows)
 let seed = 120607
 function random() {
   seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
@@ -147,7 +157,8 @@ function cell(x, z) {
     tiles.set(key, { x: Math.floor(x / 256) * 256 + 128, z: Math.floor(z / 256) * 256 + 128, records: [] })
   return tiles.get(key).records
 }
-const pixel = (x, z) => Math.floor(x + 2560) + stride * Math.floor(z + 2048)
+const pixel = (x, z) =>
+  x < -4608 || x >= 4096 || z < -2048 || z >= 2560 ? -1 : Math.floor(x + 4608) + stride * Math.floor(z + 2048)
 // Rasterise these footprints for the vegetation mask before replacing their meshes.
 const detailed = new Set(
   [
@@ -391,6 +402,13 @@ for (const { geometry, properties: p, id } of buildings.values())
     const pitch =
       streetRoofs.has(id) || rearLots.has(id) ? 0 : rise > 0 ? Math.min(8, rise) : roof === 3 ? 0 : 3
     if (!triangles.length) continue
+    // Tile-relative decimetres preserve the precision beyond ±3276 metres.
+    const ox = (Math.floor(x / 256) * 256 + 128) * 10,
+      oz = (Math.floor(z / 256) * 256 + 128) * 10
+    const generic = !streetRoofs.has(id) && !rearLots.has(id)
+    const industrial =
+      /industriel|agricole|entrepôt/i.test(p.nature) ||
+      (x < -2200 && z > 900 && z < 1660 && Math.abs(ShapeUtils.area(outer)) > 80000)
     const record = cell(x, z)
     record.push(
       points.length,
@@ -398,24 +416,37 @@ for (const { geometry, properties: p, id } of buildings.values())
       triangles.length,
       Math.round(h * 10),
       Math.round(pitch * 10),
-      roof,
+      roof | (generic ? 4 : 0) | (industrial ? 8 : 0),
       ...holes.map((a) => a.length),
-      ...points.flatMap((p) => [p.x, p.y]),
+      ...points.flatMap((p) => [p.x - ox, p.y - oz]),
       ...triangles.flat(),
     )
     count++
   }
 // Omit sampled crowns where surveyed avenues and forecourts have explicit planting.
-const axes = Object.values({ ...boulevards, ...extension, ...south, ...parkCorridors, ...waterfront, approach }).flatMap(
-  (points) =>
-    points.slice(1).map(([u, v], i) => {
-      const [x, z] = points[i],
-        dx = u - x,
-        dz = v - z
-      return [x, z, dx, dz, dx * dx + dz * dz]
-    }),
+const axes = Object.values({
+  ...boulevards,
+  ...extension,
+  ...south,
+  ...parkCorridors,
+  ...waterfront,
+  approach,
+}).flatMap((points) =>
+  points.slice(1).map(([u, v], i) => {
+    const [x, z] = points[i],
+      dx = u - x,
+      dz = v - z
+    return [x, z, dx, dz, dx * dx + dz * dz]
+  }),
 )
 function planted(x, z) {
+  if (
+    (x > 1610 && x < 1700 && z > 25 && z < 83) ||
+    (x > 1994 && x < 2230 && z > 930 && z < 1175) ||
+    (x > 1853 && x < 1892 && z > 413 && z < 447) ||
+    (x > 1709 && x < 1755 && z > 297 && z < 371)
+  )
+    return true
   if (
     x < -1000 &&
     x > -1700 &&
@@ -463,7 +494,7 @@ function planted(x, z) {
     })
   )
     return true
-  if (x>72 && x<208 && z>-145 && z<0 && Math.abs(x+z*.55-123)<30) return true
+  if (x > 72 && x < 208 && z > -145 && z < 0 && Math.abs(x + z * 0.55 - 123) < 30) return true
   if (Math.hypot(x + 1346, z + 426) < 148) return true
 
   if (Math.hypot(x + 954, z - 2094) < 62 || Math.hypot(x + 978, z - 1220) < 66) return true
@@ -477,9 +508,22 @@ function planted(x, z) {
     return (x - a - t * dx) ** 2 + (z - c - t * dz) ** 2 < 14 * 14
   })
 }
+import { roadMask, roadside } from './roadside.mjs'
+const local = (v) => Math.round((v - Math.floor(v / 256) * 256 - 128) * 10)
+roadside(
+  (x, z) => built[pixel(x, z)],
+  (x, z, angle, kind) => {
+    cell(x, z).push(-2, local(x), local(z), Math.round(angle * 1000), kind)
+  },
+)
+const onRoad = roadMask(pixel, built)
 let trees = 0
-for (let i = -2556; i < 2040; i += 6)
-  for (let j = i < -2040 ? 648 : -2040; j < (i >= -2040 && i < 1014 ? 2550 : 2040); j += 6) {
+for (let i = -4602; i < 4090; i += 6)
+  for (
+    let j = i < -4096 ? 1032 : i < -2048 || i >= 2048 ? -504 : -2040;
+    j < (i >= -2040 && i < 1014 ? 2550 : 2040);
+    j += 6
+  ) {
     const x = i + random() * 6,
       z = j + random() * 6,
       k = pixel(x, z)
@@ -503,11 +547,12 @@ for (let i = -2556; i < 2040; i += 6)
       if (g > r * 1.046 && g > b * 1.043 && g > 31 && g < 127 && !built[k + off]) leafy++
     }
     if (leafy >= 5 && !planted(x, z)) {
-      cell(x, z).push(-1, Math.round(10 * x), Math.round(10 * z), Math.round(65 + random() * 100))
+      if (onRoad(x, z)) continue
+      cell(x, z).push(-1, local(x), local(z), Math.round(65 + random() * 100))
       trees++
     }
   }
-const packed = []
+const packed = [-32768, 3]
 for (const tile of [...tiles.values()].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
   packed.push(tile.x, tile.z, tile.records.length & 65535, tile.records.length >>> 16)
   for (const n of tile.records) packed.push(n)

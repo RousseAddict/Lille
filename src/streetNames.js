@@ -30,7 +30,7 @@ function indexAxes() {
 // Rasterise the tops of long walls from both bespoke and streamed buildings.
 // A two-metre grid avoids raycasting the entire city for each pin during a drag.
 function occluders(scene) {
-  const heights = new Uint8Array(2304 * 2304)
+  const heights = new Uint8Array(4352 * 2304)
   for (let mesh of scene.children) {
     const g = mesh.geometry
     if (!g?.attributes.ink || !g.index) continue
@@ -57,7 +57,7 @@ function occluders(scene) {
     }
   }
   function cell(x, z) {
-    return Math.floor((x + 2560) / 2) + Math.floor((z + 2048) / 2) * 2304
+    return Math.floor((x + 4608) / 2) + Math.floor((z + 2048) / 2) * 4352
   }
   return (x, z, y, eye) => {
     const dx = eye.x - x,

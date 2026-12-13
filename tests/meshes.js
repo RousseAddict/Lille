@@ -1,9 +1,14 @@
+import './junctions.js'
 import { esplanade } from '../src/deule.js'
 import { waterfront } from '../src/waterfront.js'
 import { south } from '../src/routes.js'
 import { axes } from '../src/streetAxes.js'
 import { graph, oldPaving } from '../src/crossings.js'
 import { oldStreets } from '../src/oldStreets.js'
+import { parkStreets, parkCorridors } from '../src/parkStreets.js'
+import { insideWazemmes, neighbourhood } from '../src/southernStreets.js'
+import { parkQuarter } from '../src/parkQuarter.js'
+import { landmarks } from '../src/landmarks.js'
 import { Batch, ROAD, SETTS, CLAY } from '../src/geometry.js'
 import { oldBlocks } from '../src/oldBlocks.js'
 import { waterBlocks } from '../src/waterBlocks.js'
@@ -29,10 +34,15 @@ function mesh(batch) {
   assert(n > 0 && batch.coords.length === 2 * n && batch.colors.length === 4 * n)
   assert(batch.positions.every(Number.isFinite) && batch.coords.every(Number.isFinite))
   assert(batch.indices.length % 3 === 0 && batch.indices.every((i) => i < n))
+  if (batch.distantCount !== undefined) {
+    assert(batch.distantCount > 0 && batch.distantCount <= batch.indices.length)
+    assert.equal(batch.distantCount % 3, 0)
+  }
 }
 for (const collection of [quarters, civicDistrict, districts, district])
   for (const batch of collection()) mesh(batch)
 mesh(paving())
+mesh(landmarks())
 // Rue Solférino and Boulevard Vauban have independent batches for the same neighbourhood.
 let groups = 0
 for (const batch of elevations()) if (batch.indices.length) groups++
@@ -67,8 +77,24 @@ for (const [i, key] of [
     'Rue des Canonniers at ' + key,
   )
 }
-for (const rows of Object.values({ ...westBlocks, ...southBlocks, ...waterBlocks, ...oldBlocks })) {
+for (const rows of [westBlocks, southBlocks, waterBlocks, oldBlocks].flatMap(Object.values)) {
   for (const [id] of rows) assert(!dedicated.includes(id), 'Overlapping façade on building ' + id)
+}
+for (const id of [34373521, 34374375, 34371520, 34403532]) {
+  assert(dedicated.includes(id), 'The city tiles must omit custom building ' + id)
+}
+const local = neighbourhood.filter((road) => road.points.some(([x, z]) => insideWazemmes(x, z)))
+assert(new Set(local.map((road) => road.name)).size >= 160)
+for (const [prefix, minimum] of [
+  ['park', 250],
+  ['waz', 3000],
+  ['moulins', 2000],
+  ['southAxis', 275],
+]) {
+  const plots = Object.entries(oldBlocks)
+    .filter(([key]) => key.startsWith(prefix))
+    .flatMap(([, rows]) => rows)
+  assert(new Set(plots.map((row) => row[0])).size >= minimum, prefix + ' street frontage coverage')
 }
 for (const name of [
   'Rue des Canonniers',
@@ -119,6 +145,47 @@ for (const key of ['-594:-748', '-26:-592', '-158:-801', '-690:-955', '-353:-756
       const d = Math.min(arm.d / 2, 2.1)
       const material = topSurface(node.x + c * d - s * offset * arm.r, node.z + s * d + c * offset * arm.r)
       assert([ROAD, SETTS, CLAY].includes(material), 'Paved crossing on ' + arm.name + ' at ' + key)
+    }
+  }
+}
+const quarter = new Batch()
+parkQuarter(quarter)
+const southGraph = graph(parkStreets)
+const { arras, pontArras, faubourgArras, douai, porteDouai, strasbourg, strasbourgSud, febvrier } =
+  parkCorridors
+assert.deepEqual(arras.at(-1), pontArras[0])
+assert.deepEqual(pontArras.at(-1), faubourgArras[0])
+assert.deepEqual(douai.at(-1), porteDouai[0])
+assert.deepEqual(strasbourg[0], south.dorez[4])
+for (const end of [
+  strasbourg.at(-1),
+  strasbourgSud.at(-1),
+  parkCorridors.alsace[0],
+  parkCorridors.alsaceSud[0],
+])
+  assert(febvrier.some(([x, z]) => x === end[0] && z === end[1]))
+// Sample the wearing course beneath painted lines along each approach.
+for (const key of [
+  '346:1038',
+  '348:1126',
+  '350:1221',
+  '436:1302',
+  '334:1443',
+  '359:1410',
+  '6:2162',
+  '710:2093',
+  '-181:2156',
+]) {
+  const node = southGraph.nodes.get(key)
+  assert(node.arms.length >= 3, key)
+  for (const arm of node.arms) {
+    const along = Math.min(2, arm.d / 2)
+    const c = Math.cos(arm.angle),
+      s = Math.sin(arm.angle)
+    for (const offset of [-0.65, 0, 0.65]) {
+      const x = node.x + c * along - s * offset * arm.r
+      const z = node.z + s * along + c * offset * arm.r
+      assert.equal(topSurface(x, z, quarter), ROAD, arm.name + ' at ' + key)
     }
   }
 }
@@ -181,9 +248,38 @@ for (const [x, z] of [
 ])
   assert(orbitFloor(x, z) < 5, 'Street camera at ' + x + ',' + z)
 
-for (const preset of places.slice(
-  places.findIndex((p) => p.file === 'stso'),
-  -2,
+const approaches = places.filter((p) =>
+  [
+    'parvis',
+    'trulin',
+    'clef',
+    'carnotarts',
+    'dome',
+    'lebasouest',
+    'lebasest',
+    'mhn',
+    'jeanbart',
+    'malus',
+    'maubeuge',
+    'gosselet',
+    'folie',
+    'quartierwaz',
+    'artois',
+    'meuniers',
+    'bdstrasbourg',
+    'febvrier',
+    'portearras',
+    'arras',
+    'douai',
+    'moulins',
+    'portedouai',
+  ].includes(p.file),
+)
+for (const preset of approaches.concat(
+  places.slice(
+    places.findIndex((p) => p.file === 'stso'),
+    -2,
+  ),
 )) {
   for (const { x, z, y, d, pitch, angle } of [preset, preset.portrait]) {
     const span = d * Math.cos(pitch)
@@ -209,3 +305,5 @@ for (const p of places) {
 }
 assert.equal(previews.size, places.length, 'Each viewpoint must have its own preview')
 console.log('Downtown geometry and viewpoint assets passed')
+
+await import('./stream.js')

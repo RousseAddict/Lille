@@ -28,7 +28,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 141, 'view selector')
+  assert((await page.locator('.card').count()) === 180, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -148,6 +148,13 @@ export async function explore(page, base, standalone = false) {
     'Parc Jean-Baptiste Lebas',
     'Portes du parc Lebas',
     'Allée Jean-Baptiste Lebas',
+    'Boulevard Jean-Baptiste Lebas · ouest',
+    'Rue Jean Bart',
+    'Rue Malus',
+    'Rue Gosselet',
+    'Musée d’histoire naturelle',
+    'Boulevard Jean-Baptiste Lebas · est',
+    'Rue de Maubeuge',
     'Rue Faidherbe',
     'Rue Faidherbe · vers l’Opéra',
     'Église Saint-Maurice',
@@ -192,6 +199,10 @@ export async function explore(page, base, standalone = false) {
     'Marché de Wazemmes',
     'Église Saint-Pierre-Saint-Paul',
     'Rue des Sarrazins',
+    'Maison Folie Wazemmes',
+    'Wazemmes · vue d’ensemble',
+    'Rue des Meuniers',
+    'Rue d’Artois',
     'Rue Jules Guesde',
     'Rue des Postes',
     'Boulevard Montebello',
@@ -199,6 +210,13 @@ export async function explore(page, base, standalone = false) {
     'Lycée international Montebello',
     'Place Barthélemy-Dorez',
     'Porte des Postes',
+    'Boulevard de Strasbourg',
+    'Place Jacques-Febvrier',
+    'Porte d’Arras',
+    'Rue d’Arras',
+    'Rue de Douai',
+    'Rue de Douai · vers Moulins',
+    'Porte de Douai · place Fernig',
     'Boulevard Victor Hugo',
     'Rue de Wazemmes',
     'Victor Hugo · vers le parc',
@@ -230,6 +248,27 @@ export async function explore(page, base, standalone = false) {
     'Maison de Gilles de la Boë',
     'Rue des Tours',
     'Porte de Gand',
+    'Rue des Débris-Saint-Étienne',
+    'Port de Lille',
+    'Terminal à conteneurs',
+    'Portiques du port',
+    'Darse du port',
+    'Avenue de Dunkerque',
+    'Quai du port',
+    'Port fluvial · 10ᵉ Rue',
+    'Fives',
+    'Place Madeleine Caulier',
+    'Notre-Dame de Fives',
+    'Rue du Prieuré',
+    'Mairie de Fives',
+    'Place Pierre Degeyter',
+    'Rue Pierre Legrand',
+    'Rue de Lannoy',
+    'Rue du Long Pot',
+    'Fives Cail',
+    'Passage de l’Internationale',
+    'Sous la verrière',
+    'Chaud Bouillon',
     'Porte Royale',
     'Citadelle · place d’armes',
     'Chapelle de la Citadelle',
@@ -245,6 +284,22 @@ export async function explore(page, base, standalone = false) {
     assert((await title()) === label, 'card ' + label)
     if (
       label === 'CIC Nord Ouest' ||
+      label === 'Rue Léon Trulin' ||
+      label === 'Rue Jean Bart' ||
+      label === 'Avenue de Dunkerque' ||
+      label === 'Port fluvial · 10ᵉ Rue' ||
+      label === 'Rue Pierre Legrand' ||
+      label === 'Rue du Prieuré' ||
+      label === 'Place Madeleine Caulier' ||
+      label === 'Rue du Long Pot' ||
+      label === 'Rue de Lannoy' ||
+      label === 'Passage de l’Internationale' ||
+      label === 'Rue Gosselet' ||
+      label === 'Rue des Meuniers' ||
+      label === 'Rue d’Artois' ||
+      label === 'Boulevard de Strasbourg' ||
+      label === 'Rue d’Arras' ||
+      label === 'Rue de Douai' ||
       label === 'Avenue du Peuple-Belge' ||
       label === 'Quai du Wault' ||
       label === 'Façade de l’Esplanade' ||

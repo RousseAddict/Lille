@@ -1,4 +1,5 @@
 import { rng, FLAGS, SOIL, SETTS, ROAD } from './geometry.js'
+import { crosswalk } from './junctions.js'
 import { path, tile } from './paving.js'
 import { tree, bench } from './promenades.js'
 import { travellers, lamp } from './street.js'
@@ -64,7 +65,11 @@ function avenue(b, name) {
       }
     }
     if (d > 39) {
-      for (let j = -10; j <= 10; j++) tile(f, 9, j * 0.734, 0.303, 3.93, 0.368, paint, FLAGS)
+      crosswalk(f, 9, 7.83, 0.303, 3.72)
+      // The two busiest intersections have pedestrian crossings on both approaches.
+      const [u, , v] = f.p(d, 0, 0)
+      if (Math.hypot(u + 479, v - 289) < 1 || Math.hypot(u + 1046, v - 300) < 1)
+        crosswalk(f, d - 9, 7.83, 0.303, 3.72)
       for (let s of sides) {
         const g = f.shift(s > 0 ? 6 : 12, s * 8.27, s < 0 ? -Math.PI / 2 : Math.PI / 2)
         signal(g, name)

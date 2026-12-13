@@ -19,7 +19,7 @@ import {
 } from './geometry.js'
 import { travellers, lamp } from './street.js'
 import { tile, path } from './paving.js'
-import { archHead,segmentalCornice,sash } from './stonework.js'
+import { archHead, segmentalCornice, sash } from './stonework.js'
 import { fascia } from './signs.js'
 
 const cream = 0xe3d5bf,
@@ -226,28 +226,36 @@ function carlton(b) {
         f.box(x - width * 0.423, 0.091, y + 4.03, 0.36, 0.34, 0.33, bright)
       }
       // The five street-level arches wrap around the hotel entrance.
-      if(i>=2 && i<=6){
-        const span=i===4?2.99:2.57
-        sash(f,x,.12,.179,span,3.78,0x242832,iron,4,2)
-        archHead(f,x,.135,3.95,span/2,1.286,.225,cream,0x2a303b,.294)
-        for(let k=1;k<=7;k++)beam(f,[x,3.96,.179],[x+span*.5*Math.cos(k*pi/8),3.96+1.28*Math.sin(k*pi/8),.179],.051,metal)
-        for(const s of sides){
-          f.box(x+s*(width/2-.21),.113,.16,.43,.43,3.78,cream,LIMESTONE)
-          for(let j=0;j<8;j++)f.box(x+s*(width/2-.21),.21,.45+j*.431,.48,.34,.067,ivory)
-          f.box(x+s*(width/2-.24),.18,3.813,.596,.516,.224,ivory)
-          if(i===4)f.box(x+s*.154,.173,1.19,.048,.146,.719,gold)
+      if (i >= 2 && i <= 6) {
+        const span = i === 4 ? 2.99 : 2.57
+        sash(f, x, 0.12, 0.179, span, 3.78, 0x242832, iron, 4, 2)
+        archHead(f, x, 0.135, 3.95, span / 2, 1.286, 0.225, cream, 0x2a303b, 0.294)
+        for (let k = 1; k <= 7; k++)
+          beam(
+            f,
+            [x, 3.96, 0.179],
+            [x + span * 0.5 * Math.cos((k * pi) / 8), 3.96 + 1.28 * Math.sin((k * pi) / 8), 0.179],
+            0.051,
+            metal,
+          )
+        for (const s of sides) {
+          f.box(x + s * (width / 2 - 0.21), 0.113, 0.16, 0.43, 0.43, 3.78, cream, LIMESTONE)
+          for (let j = 0; j < 8; j++)
+            f.box(x + s * (width / 2 - 0.21), 0.21, 0.45 + j * 0.431, 0.48, 0.34, 0.067, ivory)
+          f.box(x + s * (width / 2 - 0.24), 0.18, 3.813, 0.596, 0.516, 0.224, ivory)
+          if (i === 4) f.box(x + s * 0.154, 0.173, 1.19, 0.048, 0.146, 0.719, gold)
         }
-        f.box(x,.229,3.43,span,.52,.319,iron)
-        f.box(x,.327,5.081,.29,.48,.492,ivory,0,.48,.557)
-        for(let j=0;j<2;j++){
-          const y=11.01+j*4.4
-          for(let k=-3;k<=3;k++){
-            const at=a=>[x+k*.239+.112*Math.cos(a),y+.374+.254*Math.sin(a),.492]
-            for(let q=0;q<10;q++)beam(f,at(q*pi/5),at((q+1)*pi/5),.032,iron)
+        f.box(x, 0.229, 3.43, span, 0.52, 0.319, iron)
+        f.box(x, 0.327, 5.081, 0.29, 0.48, 0.492, ivory, 0, 0.48, 0.557)
+        for (let j = 0; j < 2; j++) {
+          const y = 11.01 + j * 4.4
+          for (let k = -3; k <= 3; k++) {
+            const at = (a) => [x + k * 0.239 + 0.112 * Math.cos(a), y + 0.374 + 0.254 * Math.sin(a), 0.492]
+            for (let q = 0; q < 10; q++) beam(f, at((q * pi) / 5), at(((q + 1) * pi) / 5), 0.032, iron)
           }
         }
-        segmentalCornice(f,x,.17,17.92,.642,2.46,.108,ivory,.266)
-      }else curtain(f, x, 4.61, width * 0.734, 0.87, 0x24252b)
+        segmentalCornice(f, x, 0.17, 17.92, 0.642, 2.46, 0.108, ivory, 0.266)
+      } else curtain(f, x, 4.61, width * 0.734, 0.87, 0x24252b)
       if (i !== 4) {
         portico(f, x, -0.2, 19.88, 1.87, 2.41)
         f.box(x, 0.04, 22.44, 2.14, 0.46, 0.78, ivory, 0, 0.052, 0.46)
@@ -256,13 +264,13 @@ function carlton(b) {
     f.box(-f.w / 2, 0.04, 0, 0.24, 0.32, h, cream, LIMESTONE)
     course(f, 6.07, 0.49, 0.92, cream, f.w + 0.17)
     course(f, 6.55, 0.134, 0.93, bright, f.w + 0.193)
-    if(i!==4){
-      const n=Math.ceil(f.w/.236)
-      f.box(0,.51,7.02,f.w+.18,.24,.106,ivory)
-      for(let k=0;k<n;k++){
-        const x=((k+.5)/n-.5)*f.w
-        f.box(x,.51,6.67,.131,.132,.18,cream,0,.087,.097)
-        f.box(x,.51,6.85,.084,.096,.172,ivory,0,.122,.124)
+    if (i !== 4) {
+      const n = Math.ceil(f.w / 0.236)
+      f.box(0, 0.51, 7.02, f.w + 0.18, 0.24, 0.106, ivory)
+      for (let k = 0; k < n; k++) {
+        const x = ((k + 0.5) / n - 0.5) * f.w
+        f.box(x, 0.51, 6.67, 0.131, 0.132, 0.18, cream, 0, 0.087, 0.097)
+        f.box(x, 0.51, 6.85, 0.084, 0.096, 0.172, ivory, 0, 0.122, 0.124)
       }
     }
     course(f, h - 0.68, 0.38, 0.51, cream, f.w + 0.2)
@@ -280,12 +288,12 @@ function carlton(b) {
       0.54,
     )
     if (i === 4) {
-      f.box(0, .797, 5.94, 4.99, 0.223, .98, 0x534b42)
+      f.box(0, 0.797, 5.94, 4.99, 0.223, 0.98, 0x534b42)
       fascia(f, 'carlton', 0, 0.938, 5.923, 4.891, 1.008)
       f.box(0, 0.51, 10.09, 3.48, 0.38, 0.93, 0x59524a)
       fascia(f, 'hotel', 0, 0.735, 10.07, 3.52, 1.09)
       fascia(f, 'stars', 0, 0.58, 9.56, 1.94, 0.61)
-      for(const s of sides) f.round(s*1.612,.31,3.88,.194,1.72,ivory,.221,10)
+      for (const s of sides) f.round(s * 1.612, 0.31, 3.88, 0.194, 1.72, ivory, 0.221, 10)
     }
   }
   // The drum is set into the mansard, with paired pilasters and projecting oculi.
@@ -304,8 +312,8 @@ function carlton(b) {
       b.tri(pos(j, 0.46), pos(j + 1, 0.46), pos(j, 0), iron)
       b.quad(pos(j, 0.46), pos(j + 1, 0.46), pos(j + 1, 0.68), pos(j, 0.68), ivory)
     }
-    if(i%3===0){
-      segmentalCornice(f,0,5.63,25.73,.657,2.93,.182,bright,.68)
+    if (i % 3 === 0) {
+      segmentalCornice(f, 0, 5.63, 25.73, 0.657, 2.93, 0.182, bright, 0.68)
       for (const s of sides) f.round(s * 0.87, 5.4, 26.93, 0.23, 1.73, cream, 0.1, 8)
       f.box(0, 5.36, 28.16, 2.03, 0.8, 1.15, cream, 0, 0.53, 0.54)
       f.round(0, 5.36, 29.31, 0.235, 0.62, gold, 0.035, 7)
@@ -324,7 +332,7 @@ function carlton(b) {
   for (let i = 1; i < dome.length; i++) {
     const [y, r] = dome[i - 1],
       [v, s] = dome[i]
-    t.round(0, 0, y, r, v - y, 0x434956, s, 64,SLATE)
+    t.round(0, 0, y, r, v - y, 0x434956, s, 64, SLATE)
     for (let k = 0; k < 16; k++) beam(t.shift(0, 0, (k * pi) / 8), [0, y, r], [0, v, s], 0.138, 0x7c8386)
   }
   for (const [y, r, h, s] of [
