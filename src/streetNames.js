@@ -5,6 +5,31 @@ import { axes } from './streetAxes.js'
 // label in view. Only cells near the camera target need to be projected.
 const size = 128,
   key = (x, z) => Math.floor(x / size) * 256 + Math.floor(z / size)
+let streets
+function streetDistance({ x, z }, a) {
+  const dx = x - a.x, dz = z - a.z
+  const t = Math.max(-0.5, Math.min(0.5, (dx * a.dx + dz * a.dz) / (a.length * a.length)))
+  return Math.hypot(dx - a.dx * t, dz - a.dz * t)
+}
+
+export function nearestStreet(point) {
+  streets ??= indexAxes()
+  let nearest = 32, name = ''
+  const cell = key(point.x, point.z)
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      for (const a of streets.get(cell + i * 256 + j) || []) {
+        const distance = streetDistance(point, a)
+        if (distance < nearest) {
+          nearest = distance
+          name = a.name
+        }
+      }
+    }
+  }
+  return name
+}
+
 function indexAxes() {
   const cells = new Map()
   for (const [name, lines] of axes)
@@ -79,7 +104,7 @@ export function streetNames(layer, button, redraw) {
   const matrix = new Matrix4(),
     point = new Vector3(),
     nodes = []
-  let cells, blocked
+  let blocked
   const nearby = document.getElementById('nearby')
   const set = (on) => {
     nearby.hidden = true
@@ -102,7 +127,7 @@ export function streetNames(layer, button, redraw) {
   }
   return (city, pose) => {
     if (layer.hidden) return
-    cells ??= indexAxes()
+    streets ??= indexAxes()
     blocked ??= occluders(city.scene)
     const camera = city.camera,
       eye = camera.position
@@ -123,17 +148,13 @@ export function streetNames(layer, button, redraw) {
     const maxY = h - (h < 630 ? 95 : small ? 156 : 142)
     for (let i = Math.floor((pose.x - range) / size); i <= Math.floor((pose.x + range) / size); i++)
       for (let j = Math.floor((pose.z - range) / size); j <= Math.floor((pose.z + range) / size); j++) {
-        const bucket = cells.get(i * 256 + j)
+        const bucket = streets.get(i * 256 + j)
         if (!bucket) continue
         for (const a of bucket) {
           const dist = Math.hypot(a.x - pose.x, a.z - pose.z)
           if (dist > range) continue
           // Project onto the actual segment for the location readout. Labels use stable midpoints.
-          const t = Math.max(
-            -0.5,
-            Math.min(0.5, ((pose.x - a.x) * a.dx + (pose.z - a.z) * a.dz) / (a.length * a.length)),
-          )
-          const distanceToRoad = Math.hypot(pose.x - a.x - a.dx * t, pose.z - a.z - a.dz * t)
+          const distanceToRoad = streetDistance(pose, a)
           if (distanceToRoad < nearest) {
             nearest = distanceToRoad
             street = a.name

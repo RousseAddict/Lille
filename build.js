@@ -6,6 +6,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 mkdirSync('dist', { recursive: true })
 cpSync('public', 'dist', { recursive: true })
 cpSync('index.html', 'dist/index.html')
+writeFileSync('dist/style.css', ['style.css', 'report.css'].map(file => readFileSync('public/' + file, 'utf8')).join('\n'))
 const notices = [
   'node_modules/three/LICENSE',
   'node_modules/lucide/LICENSE',
@@ -19,6 +20,7 @@ execFileSync(process.execPath, ['scripts/mobile.mjs'], { stdio: 'inherit' })
 const project = await context({
   entryPoints: ['src/main.js', 'src/worker.js'],
   bundle: true,
+  define: { 'globalThis.lilleRevision': JSON.stringify(process.env.GITHUB_SHA?.slice(0, 8) || 'local') },
   format: 'esm',
   outdir: 'dist',
   minify: !dev,

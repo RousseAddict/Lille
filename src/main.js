@@ -1,6 +1,9 @@
+import { reportControls } from './report.js'
+import { coordinates, readScene } from './reportData.js'
 import { streetNames } from './streetNames.js'
 import {
   createElement,
+  Flag,
   ChevronDown,
   CircleQuestionMark,
   LayoutGrid,
@@ -34,6 +37,7 @@ import { searchViewpoints } from './viewpointSearch.js'
 const $ = (id) => document.getElementById(id)
 const canvas = $('city')
 const icons = {
+  Flag,
   ChevronDown,
   CircleHelp: CircleQuestionMark,
   LayoutGrid,
@@ -104,6 +108,19 @@ function view(i) {
 }
 const drawNames = streetNames($('streetNames'), $('names'), requestDraw)
 const pose = view(active)
+const reports = reportControls({
+  canvas, pose, mobile, takeControl, requestDraw,
+  pick: (x, y) => ready ? city.pick(x, y) : null,
+  lighting: () => light,
+  restore: scene => {
+    clearTimeout(linkTimer)
+    takeControl()
+    Object.assign(pose, scene.pose)
+    select(active, true)
+    chooseLight(scene.light)
+    requestDraw()
+  },
+})
 
 function requestDraw() {
   if (!dirty) {
@@ -156,8 +173,9 @@ function frame(now) {
   pose.d = clamp(pose.d, nearLimit, 2350)
   city.draw(pose)
   drawNames(city, pose)
-  $('coordinates').textContent =
-    (50.63715 - pose.z / 111240).toFixed(4) + '° N　' + (3.0635 + pose.x / 70750).toFixed(4) + '° E'
+  reports.draw(city.camera)
+  const [lat, lon] = coordinates(pose)
+  $('coordinates').textContent = lat.toFixed(4) + '° N　' + lon.toFixed(4) + '° E'
   $('needle').style.transform = 'rotate(' + pose.angle + 'rad)'
   const top = isOverhead()
   $('top').textContent = top ? '3D' : '2D'
@@ -333,6 +351,7 @@ function updateLink(file) {
 }
 
 function go(i, automatic = false) {
+  reports.dismiss()
   if (!automatic) stopTour()
   i = (i + places.length) % places.length
   select(i)
@@ -356,6 +375,7 @@ function stopTour() {
   $('tour').setAttribute('aria-pressed', 'false')
 }
 function toggleTour() {
+  reports.dismiss()
   if (tour) {
     const state = { tour, flying, time: performance.now() }
     stopTour()
@@ -467,6 +487,7 @@ canvas.addEventListener(
   { passive: false },
 )
 canvas.addEventListener('dblclick', (e) => {
+  if (reports.active()) return
   takeControl()
   if (!ready) return
   const at = city.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
@@ -538,7 +559,7 @@ document.addEventListener('fullscreenchange', () => {
   $('expand').title = fullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'
 })
 document.addEventListener('keydown', (e) => {
-  if (e.isComposing || e.altKey || $('guide').open) return
+  if (e.isComposing || e.altKey || $('guide').open || $('reportDialog').open) return
   const key = e.key.toLowerCase()
   const modified = e.metaKey || e.ctrlKey
   const searchShortcut = modified ? key === 'k' && !e.shiftKey : key === '/' && e.target !== query
@@ -550,6 +571,7 @@ document.addEventListener('keydown', (e) => {
   if (modified || gallery.open || e.defaultPrevented) return
   if (key === 'escape') document.body.classList.remove('clear')
   const action = {
+    p: () => $('report').click(),
     v: () => document.body.classList.toggle('clear'),
     h: () => $('help').click(),
     g: () => $('allPlaces').click(),
@@ -563,6 +585,7 @@ document.addEventListener('keydown', (e) => {
     '=': () => zoom(0.8),
     '-': () => zoom(1.25),
     escape: () => {
+      reports.dismiss()
       menu(false)
       stopTour()
     },
@@ -587,9 +610,18 @@ window.addEventListener('resize', () => {
   city.resize()
   requestDraw()
 })
-window.addEventListener('hashchange', () => go(linkedPlace()))
+function openScene() {
+  const scene = readScene(location.hash)
+  if (scene) reports.open(scene)
+  else {
+    go(linkedPlace())
+    if (location.hash.startsWith('#report=')) reports.invalid()
+  }
+}
+window.addEventListener('hashchange', openScene)
 select(active)
 chooseLight(light)
+if (location.hash.startsWith('#report=')) openScene()
 try {
   city = new CityRenderer(canvas, { mobile, asset, pose, requestDraw })
   city.resize()
@@ -597,6 +629,7 @@ try {
   function show() {
     if (!loaded || city.renderer.getContext().isContextLost()) return
     ready = true
+    $('report').disabled = false
     frame(performance.now())
     $('poster').hidden = true
     $('progress').hidden = true
@@ -605,6 +638,7 @@ try {
     e.preventDefault()
     stopTour()
     pointers.clear()
+    $('report').disabled = true
     ready = false
     city.releaseContext()
     $('poster').hidden = false

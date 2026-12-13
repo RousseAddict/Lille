@@ -27,6 +27,7 @@ jobs:
       - run: npm run build
       - run: node tests/meshes.js
       - run: node tests/mobile.js
+      - run: node tests/reports.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

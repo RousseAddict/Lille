@@ -47,6 +47,10 @@
           <span>Lille</span><span class="country">France</span>
         </button>
         <div class="actions">
+          <button id="report" class="glass" title="Report a map issue (P)" aria-label="Report a map issue"
+            aria-keyshortcuts="P" aria-pressed="false" disabled>
+            <i data-icon="Flag"></i><span>Report</span>
+          </button>
           <div class="lighting">
             <button class="glass" id="light" aria-expanded="false" aria-controls="times">
               <span id="sun"></span><span id="time"></span><i data-icon="ChevronDown"></i>
@@ -145,9 +149,40 @@
       <button class="attribution" id="credit" title="Data sources and credits">
         © IGN · BD TOPO &amp; BD ORTHO
       </button>
+      <div id="reportPin" hidden aria-hidden="true"><i data-icon="MapPin"></i></div>
+      <div id="reportTarget" hidden aria-hidden="true"></div>
+      <div id="reportBar" class="glass" hidden>
+        <span id="reportHint" role="status"></span>
+        <button id="reportCenter"></button>
+        <button id="reportCancel" aria-label="Close report"><i data-icon="X"></i></button>
+      </div>
       <div id="progress" role="status">Loading Lille in 3D…</div>
       <noscript>Please enable JavaScript to explore this 3D city.</noscript>
     </main>
+    <dialog id="reportDialog" class="glass" aria-labelledby="reportTitle">
+      <button id="reportClose" class="round" aria-label="Close report"><i data-icon="X"></i></button>
+      <h2 id="reportTitle">Report a map issue</h2>
+      <div id="reportLocation">
+        <i data-icon="MapPin"></i>
+        <div><strong id="reportStreet"></strong><span id="reportCoords"></span></div>
+        <button id="reportMove">Move pin</button>
+      </div>
+      <form id="reportForm">
+        <label for="reportCategory">Category</label>
+        <select id="reportCategory"></select>
+        <label for="reportComment">What should we change?</label>
+        <textarea id="reportComment" required maxlength="600" rows="3" placeholder="For example, this building is missing a floor."></textarea>
+        <p id="reportNotice">Your comment, pin and a link to this view will be public on GitHub. Leave out personal information.</p>
+        <button id="reportSend" type="submit">Publish on GitHub</button>
+        <div id="reportTools">
+          <button id="copyReport" type="button">Copy report</button>
+          <a id="reportPreview" target="_blank" rel="noopener">Preview map link</a>
+        </div>
+      </form>
+      <div id="reportStatus" role="status"></div>
+      <a id="reportLink" target="_blank" rel="noopener" hidden></a>
+      <textarea id="reportText" readonly hidden aria-label="Report text"></textarea>
+    </dialog>
     <dialog id="guide" class="glass" aria-labelledby="guide-title">
       <button class="round" id="close" aria-label="Close"><i data-icon="X"></i></button>
       <h2 id="guide-title">Explore Lille</h2>
@@ -169,6 +204,7 @@
       <p>
         Press L or select the map pin to show street names. Press G to browse viewpoints or / to search.
         Ctrl K or ⌘ K also opens search. Press Enter to open the first match and Escape to clear the search.
+        Select the flag or press P to report a problem at a point on the map.
         Drag the scene at any time to take control. Press V to hide or show the controls.
       </p>
       <h3>About the model</h3>

@@ -1,0 +1,13 @@
+name = "lille-reports"
+main = "worker.js"
+compatibility_date = "2025-05-30"
+workers_dev = true
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "INBOX"
+class_name = "ReportInbox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ReportInbox"]

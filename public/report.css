@@ -1,0 +1,247 @@
+#report {
+  border-radius: 32px;
+  gap: 8px;
+  font-weight: 600;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+}
+#report svg {
+  width: 18px;
+}
+#report[aria-pressed='true'],
+#reportSend,
+#reportCenter {
+  color: #281e14;
+  background: var(--gold);
+  font-weight: 700;
+}
+.reporting :is(.focus, #viewPanel, #places, #credit) {
+  visibility: hidden;
+}
+.reporting #city:not(:active) {
+  cursor: crosshair;
+}
+#reportPin,
+#reportTarget {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+#reportPin {
+  transform: translate(-50%, -93%);
+  filter: drop-shadow(0 3px 5px #180d0d99);
+  line-height: 0;
+}
+#reportPin svg {
+  width: 41px;
+  height: 41px;
+  stroke-width: 1.6;
+  stroke: #fff8ec;
+  fill: #c04a25;
+}
+#reportPin circle {
+  fill: #fff8ec;
+}
+#reportTarget {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 1px #34221990,
+    0 1px 5px #0008;
+  background: radial-gradient(circle, #311e0e 2px, var(--gold) 2px 3px, transparent 3px);
+}
+#reportBar {
+  display: flex;
+  position: absolute;
+  z-index: 3;
+  align-items: center;
+  gap: 10px;
+  border-radius: 28px;
+  background: #201d1beb;
+  padding: 7px 7px 7px 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+#reportBar button,
+#reportDialog button {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 24px;
+}
+#reportHint {
+  max-width: 40ch;
+  overflow-wrap: anywhere;
+}
+#reportCenter {
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+#reportDialog {
+  width: 430px;
+  max-height: min(92dvh, var(--reportHeight, 92dvh));
+  overflow: auto;
+  padding: 26px;
+  border-radius: 24px;
+  color: #fffaf5;
+  background: #211f1ef7;
+  box-shadow: 0 12px 65px #0c080844;
+}
+#reportDialog::backdrop {
+  backdrop-filter: none;
+}
+#reportClose {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+}
+#reportTitle {
+  margin: 0 26px 18px 0;
+  font:
+    520 27px/1.12 Source,
+    serif;
+}
+#reportLocation,
+#reportTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#reportLocation {
+  border-block: 1px solid #ffffff24;
+  padding: 11px 0;
+}
+#reportLocation svg {
+  color: var(--gold);
+  flex-shrink: 0;
+  width: 21px;
+}
+#reportLocation div {
+  min-width: 0;
+}
+#reportStreet,
+#reportCoords {
+  display: block;
+}
+#reportCoords {
+  font-size: 12px;
+  color: #dbd6ce;
+  font-variant-numeric: tabular-nums;
+  margin-top: 3px;
+}
+#reportMove {
+  color: var(--gold);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+#reportForm label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 650;
+}
+#reportDialog select {
+  min-height: 44px;
+}
+#reportDialog :is(select, textarea) {
+  width: 100%;
+  display: block;
+  font:
+    450 16px/1.4 DM,
+    sans-serif;
+  color: inherit;
+  padding: 10px 12px;
+  border: 1px solid #ffffff3b;
+  background-color: #33312f;
+  border-radius: 12px;
+  resize: vertical;
+  outline-color: var(--gold);
+  user-select: text;
+}
+#reportDialog textarea::placeholder {
+  color: #c5c1bb;
+}
+#reportNotice,
+#reportTools {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #dedad4;
+}
+#reportSend {
+  width: 100%;
+  margin-top: 15px;
+}
+#reportTools {
+  justify-content: space-between;
+}
+#reportDialog a {
+  color: var(--gold);
+  text-underline-offset: 3px;
+}
+#reportStatus:not(:empty) {
+  margin: 16px 0 8px;
+}
+#reportLink {
+  display: inline-block;
+  padding: 8px 0;
+}
+#reportDialog :is(button, a):hover {
+  text-decoration: underline;
+}
+#reportSend:hover,
+#reportCenter:hover {
+  background: #ffe0af;
+}
+#reportDialog [hidden],
+#reportBar[hidden],
+#reportBar [hidden] {
+  display: none;
+}
+@media (max-width: 740px) {
+  #report {
+    padding: 0;
+  }
+  #report span {
+    display: none;
+  }
+  #reportBar {
+    font-size: 13px;
+    gap: 4px;
+    padding-left: 16px;
+  }
+  #reportCenter {
+    padding: 0 12px;
+  }
+  #reportDialog {
+    padding: 22px 18px 12px;
+  }
+  #reportTitle {
+    font-size: 25px;
+  }
+}
+@media (max-width: 405px) {
+  #light #time {
+    display: none;
+  }
+  .actions {
+    gap: 5px;
+  }
+  #reportLocation {
+    gap: 7px;
+  }
+}
+@media (max-width: 360px) {
+  #reportLocation svg {
+    display: none;
+  }
+  .brand svg {
+    display: none;
+  }
+}
