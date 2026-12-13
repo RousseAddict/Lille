@@ -1,3 +1,4 @@
+import { clamp, wrap, nearLimit, farLimit, overhead, moveMap, pair, isTilt, orbit, movePair, glide } from './navigation.js'
 import { reportControls } from './report.js'
 import { coordinates, readScene } from './reportData.js'
 import { streetNames } from './streetNames.js'
@@ -66,9 +67,7 @@ const mobile = !globalThis.localFiles && (
 )
 const asset = (file) => globalThis.localFiles?.[file] ?? (mobile ? './mobile/' : './assets/') + file + '.webp'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
 const rad = Math.PI / 180
-const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
 $('poster').src = asset('poster')
 document.querySelectorAll('[data-icon]').forEach((el) => el.replaceWith(icon(icons[el.dataset.icon])))
@@ -86,8 +85,6 @@ let active = linkedPlace(),
   tour,
   paused,
   moved = false
-const overhead = 89.99 * rad
-const nearLimit = 10
 const poseFields = ['x', 'z', 'd', 'pitch', 'angle', 'y']
 const isOverhead = () => pose.pitch > 89 * rad
 function view(i) {
@@ -141,13 +138,17 @@ function frame(now) {
     return
   }
   lastFrame = now
+  if (gesture?.pending) applyPair()
   if (flying) {
     const { from, to, time, duration, arc } = flying
     const t = clamp((now - time) / duration, 0, 1)
-    const s = t * t * (3 - 2 * t)
+    const s = flying.glide ? 1 - (1 - t) ** 3 : t * t * (3 - 2 * t)
     for (const k of poseFields) pose[k] = from[k] + (to[k] - from[k]) * s
     pose.d += Math.sin(s * Math.PI) * arc
-    if (t === 1) flying = null
+    if (t === 1) {
+      pose.angle = flying.angle
+      flying = null
+    }
   }
   if (tour && !flying) {
     if (!tour.started) tour.started = now
@@ -173,7 +174,11 @@ function frame(now) {
   pose.x = clamp(pose.x, -4490, 4010)
   pose.z = clamp(pose.z, -1850, 2520)
   pose.pitch = clamp(pose.pitch, -0.16, overhead)
-  pose.d = clamp(pose.d, nearLimit, 2350)
+  pose.d = clamp(pose.d, nearLimit, farLimit)
+  if (moved && !tour && cards[active].getAttribute('aria-current') === 'true') {
+    const mark = places[active]
+    if (Math.hypot(pose.x - mark.x, pose.z - mark.z) > Math.max(85, mark.d * 0.38)) select(active, true)
+  }
   city.draw(pose)
   drawNames(city, pose)
   reports.draw(city.camera)
@@ -186,14 +191,15 @@ function frame(now) {
   $('top').title = viewLabel + (compact.matches ? '' : ' (M)')
   $('top').setAttribute('aria-label', viewLabel)
   $('in').disabled = pose.d < nearLimit + 0.001
-  $('out').disabled = pose.d >= 2349.999
+  $('out').disabled = pose.d >= farLimit - 0.001
   if (flying || tour) requestDraw()
 }
 
 function fly(target, duration = 850, arc = 0) {
   const to = { ...pose, ...target }
-  to.angle = pose.angle + wrap(to.angle - pose.angle)
-  flying = { from: { ...pose }, to, duration: reduced.matches ? 1 : duration, time: performance.now(), arc }
+  const angle = to.angle
+  to.angle = pose.angle + wrap(angle - pose.angle)
+  flying = { from: { ...pose }, to, angle, duration: reduced.matches ? 1 : duration, time: performance.now(), arc }
   requestDraw()
 }
 const cards = places.map((place, i) => {
@@ -406,27 +412,18 @@ function takeControl() {
   moved = true
   flying = null
 }
-function zoom(by, instant = false) {
-  const d = clamp((flying?.zoom ? flying.to.d : pose.d) * by, nearLimit, 2350)
+function zoom(by) {
+  const d = clamp((flying?.zoom ? flying.to.d : pose.d) * by, nearLimit, farLimit)
   takeControl()
-  if (instant) {
-    pose.d = d
-    requestDraw()
-  } else {
-    fly({ d }, 255)
-    flying.zoom = true
-  }
+  fly({ d }, 255)
+  flying.zoom = true
+}
+function viewport() {
+  return { width: innerWidth, height: innerHeight, fov: city?.camera.fov ?? 42 }
 }
 function pan(dx, dy) {
-  const scale = (pose.d * 0.77) / innerHeight
-  const c = Math.cos(pose.angle),
-    s = Math.sin(pose.angle)
-  const across = dx * scale,
-    forward = (dy * scale) / Math.max(0.31, Math.sin(pose.pitch))
-  pose.x -= across * c + forward * s
-  pose.z += across * s - forward * c
-  const mark = places[active]
-  if (Math.hypot(pose.x - mark.x, pose.z - mark.z) > Math.max(85, mark.d * 0.38)) select(active, true)
+  const centre = { x: innerWidth / 2, y: innerHeight / 2 }
+  Object.assign(pose, moveMap(pose, centre, { x: centre.x + dx, y: centre.y + dy }, viewport()))
 }
 let previousPitch = 0.48
 function toggleTop() {
@@ -437,9 +434,13 @@ function toggleTop() {
 }
 function north() {
   takeControl()
-  fly({ angle: 0 }, 600)
+  fly({ angle: 0 }, 460)
 }
-$('compass').onclick = north
+const compass = $('compass')
+// Pointer taps are handled on release so dragging the compass never resets it.
+compass.onclick = (e) => {
+  if (e.detail === 0) north()
+}
 $('top').onclick = toggleTop
 $('in').onclick = () => zoom(0.73)
 $('out').onclick = () => zoom(1 / 0.73)
@@ -451,79 +452,173 @@ $('home').onclick = () => go(0)
 
 const pointers = new Map()
 const mapControls = document.querySelector('aside')
-let restoreTimer
-let dragging = false
+let restoreTimer, gesture, lastTap, trackpad
 function showMapControls() {
   clearTimeout(restoreTimer)
   mapControls.inert = false
 }
-window.addEventListener('blur', showMapControls)
-
-function gesture() {
-  const [p, q] = pointers.values()
-  return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, size: Math.hypot(q.x - p.x, q.y - p.y) }
+function cancelGesture() {
+  pointers.clear()
+  gesture = lastTap = trackpad = null
+  if (flying?.glide) flying = null
+  showMapControls()
 }
-canvas.addEventListener('pointerdown', (e) => {
+window.addEventListener('blur', cancelGesture)
+
+function tap(e) {
+  const here = { x: e.clientX, y: e.clientY, time: e.timeStamp, target: e.currentTarget }
+  const twice = lastTap && lastTap.target === here.target && here.time - lastTap.time < 330 &&
+    Math.hypot(here.x - lastTap.x, here.y - lastTap.y) < 24
+  lastTap = twice ? null : here
+  if (here.target === compass) {
+    if (twice) fly({ angle: 0, pitch: 0.48 }, 460)
+    else north()
+  } else if (twice && ready && !reports.active()) {
+    const at = city.pick((here.x / innerWidth) * 2 - 1, 1 - (here.y / innerHeight) * 2)
+    if (at) fly({ x: at.x, z: at.z, d: Math.max(nearLimit, pose.d * 0.6), y: Math.max(0.85, at.y) }, 660)
+  }
+}
+
+function beginGesture(e) {
+  if (pointers.size && (gesture.target !== e.currentTarget || e.currentTarget === compass)) return
+  if (gesture?.pending) applyPair()
+  trackpad = null
   if (e.pointerType === 'touch') {
     document.body.classList.remove('clear')
     clearTimeout(restoreTimer)
   } else showMapControls()
-  canvas.setPointerCapture(e.pointerId)
-  const { clientX: x, clientY: y } = e
-  pointers.set(e.pointerId, { x, y, startX: x, startY: y, pan: e.button !== 0 || e.shiftKey })
+  e.currentTarget.setPointerCapture(e.pointerId)
+  const point = { x: e.clientX, y: e.clientY }
+  pointers.set(e.pointerId, point)
   takeControl()
-})
-canvas.addEventListener('pointermove', (e) => {
-  const p = pointers.get(e.pointerId)
-  if (!p) return
-  const before = pointers.size === 2 ? gesture() : null
-  if (
-    e.pointerType === 'touch' && !dragging &&
-    (before || Math.hypot(e.clientX - p.startX, e.clientY - p.startY) > 6)
-  ) {
-    dragging = true
-    mapControls.inert = true
+  if (pointers.size === 1) {
+    gesture = {
+      target: e.currentTarget,
+      orbit: e.currentTarget === compass || e.button !== 0 || e.shiftKey,
+      velocity: { x: 0, z: 0, time: e.timeStamp },
+      start: { ...pose },
+      from: { ...point },
+    }
+  } else {
+    lastTap = null
+    gesture.multi = true
+    gesture.start = { ...pose }
+    gesture.from = pair(...pointers.values())
   }
-  const dx = e.clientX - p.x,
-    dy = e.clientY - p.y
-  p.x = e.clientX
-  p.y = e.clientY
-  if (before) {
-    const now = gesture()
-    pose.d *= Math.max(1, before.size) / Math.max(1, now.size)
-    pan(now.x - before.x, now.y - before.y)
-  } else if (p.pan || isOverhead() || e.shiftKey) pan(dx, dy)
-  else {
-    pose.angle = wrap(pose.angle - dx * 0.005)
-    pose.pitch = clamp(pose.pitch + dy * 0.004, -0.16, 1.53)
-  }
-  requestDraw()
-})
-for (const event of ['lostpointercapture', 'pointerup', 'pointercancel']) {
-  canvas.addEventListener(event, (e) => {
-    if (!pointers.delete(e.pointerId) || pointers.size) return
-    if (dragging && event === 'pointerup') restoreTimer = setTimeout(showMapControls, 1500)
-    else showMapControls()
-    dragging = false
-  })
 }
-canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+
+// Merge pointer events from the same frame before deciding whether both
+// fingers moved together. A stationary second finger still allows a pinch.
+function applyPair() {
+  const { start, from } = gesture
+  const to = pair(...pointers.values())
+  gesture.pending = false
+  gesture.tilt ??= isTilt(from, to)
+  const next = movePair(start, from, to, viewport(), gesture.tilt)
+  if (next.angle !== start.angle) gesture.turned = true
+  Object.assign(pose, next)
+}
+
+function moveGesture(e) {
+  const point = pointers.get(e.pointerId)
+  if (!point) return
+  point.x = e.clientX
+  point.y = e.clientY
+  if (pointers.size > 2) return
+  const { start, from, velocity } = gesture
+  if (pointers.size === 2) {
+    const to = pair(...pointers.values())
+    const motion = Math.max(Math.hypot(to.x - from.x, to.y - from.y), Math.hypot(to.dx - from.dx, to.dy - from.dy))
+    if (gesture.tilt === undefined && motion < 6) return
+    gesture.pending = true
+  } else {
+    const dx = point.x - from.x
+    const dy = point.y - from.y
+    if (!gesture.drag && Math.hypot(dx, dy) < (e.pointerType === 'touch' ? 6 : 3)) return
+    if (gesture.orbit) {
+      Object.assign(pose, orbit(start, dx, dy, viewport()))
+      if (dx) gesture.turned = true
+    } else {
+      const next = moveMap(start, from, point, viewport())
+      const dt = Math.max(8, e.timeStamp - velocity.time)
+      const weight = Math.min(1, dt / 40)
+      for (const k of ['x', 'z']) velocity[k] += weight * ((next[k] - pose[k]) / dt - velocity[k])
+      velocity.time = e.timeStamp
+      Object.assign(pose, next)
+    }
+  }
+  lastTap = null
+  gesture.drag = true
+  if (e.pointerType === 'touch' && gesture.target === canvas) mapControls.inert = true
+  requestDraw()
+}
+
+function endGesture(e) {
+  if (!pointers.has(e.pointerId)) return
+  if (e.type !== 'pointerup') return cancelGesture()
+  if (gesture.pending) applyPair()
+  pointers.delete(e.pointerId)
+  if (pointers.size) {
+    // Rebase when a finger lifts, without reusing the pinch as a tap or fling.
+    const [p, q] = pointers.values()
+    gesture.from = q ? pair(p, q) : { ...p }
+    gesture.start = { ...pose }
+    gesture.tilt = undefined
+    return
+  }
+  const { drag, orbit, multi, turned, velocity } = gesture
+  gesture = null
+  if (mapControls.inert && drag) restoreTimer = setTimeout(showMapControls, 1500)
+  else showMapControls()
+  if (!drag && !multi && e.button === 0 && e.timeStamp - velocity.time < 400) tap(e)
+  else if (turned && Math.abs(wrap(pose.angle)) < 4 * rad) fly({ angle: 0 }, 200)
+  else if (drag && !orbit && !multi && !reduced.matches && !reports.active()) {
+    const target = glide(pose, velocity, e.timeStamp)
+    if (target) {
+      fly(target, 300)
+      flying.glide = true
+    }
+  }
+}
+for (const surface of [canvas, compass]) {
+  surface.addEventListener('pointerdown', beginGesture)
+  surface.addEventListener('pointermove', moveGesture)
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) surface.addEventListener(name, endGesture)
+  surface.addEventListener('contextmenu', (e) => e.preventDefault())
+}
 canvas.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault()
-    zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 0.04 : e.ctrlKey ? 0.008 : 0.00145), -0.45, 0.45)), true)
+    if (pointers.size || trackpad) return
+    takeControl()
+    const point = { x: e.clientX, y: e.clientY }
+    const factor = e.deltaMode ? 0.04 : e.ctrlKey ? 0.008 : 0.00145
+    const zoom = Math.exp(clamp(e.deltaY * factor, -0.45, 0.45))
+    Object.assign(pose, moveMap(pose, point, point, viewport(), zoom))
+    requestDraw()
   },
   { passive: false },
 )
-canvas.addEventListener('dblclick', (e) => {
-  if (reports.active()) return
+
+// WebKit sends trackpad pinches and rotations as gesture events. Touch
+// screens already have two captured pointers and must apply the motion once.
+canvas.addEventListener('gesturestart', (e) => {
+  e.preventDefault()
+  if (pointers.size) return
   takeControl()
-  if (!ready) return
-  const at = city.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
-  if (!at) return
-  fly({ x: at.x, z: at.z, d: Math.max(nearLimit, pose.d * 0.6), y: Math.max(0.85, at.y) }, 660)
-  if (Math.hypot(at.x - places[active].x, at.z - places[active].z) > 100) select(active, true)
+  trackpad = { start: { ...pose }, point: { x: e.clientX, y: e.clientY } }
+})
+canvas.addEventListener('gesturechange', (e) => {
+  e.preventDefault()
+  if (!trackpad) return
+  const { start, point } = trackpad
+  Object.assign(pose, moveMap(start, point, point, viewport(), 1 / e.scale, e.rotation * rad))
+  requestDraw()
+})
+canvas.addEventListener('gestureend', () => {
+  if (trackpad && trackpad.start.angle !== pose.angle && Math.abs(wrap(pose.angle)) < 4 * rad) fly({ angle: 0 }, 200)
+  trackpad = null
 })
 
 const suns = [Sunrise, Sun, Sunset, Moon]
@@ -713,9 +808,7 @@ try {
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
     stopTour()
-    pointers.clear()
-    dragging = false
-    showMapControls()
+    cancelGesture()
     $('report').disabled = true
     ready = false
     city.releaseContext()

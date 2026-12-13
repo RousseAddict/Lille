@@ -21,7 +21,7 @@
       <canvas
         id="city"
         tabindex="0"
-        aria-label="Interactive 3D model of Lille. Drag to orbit, right-drag to pan and scroll to zoom. Press H for controls."
+        aria-label="Interactive 3D model of Lille. Drag to pan, right-drag to orbit and scroll to zoom. Press H for controls."
       ></canvas>
       <div class="shade"></div>
       <div id="streetNames" aria-hidden="true" hidden></div>
@@ -72,7 +72,7 @@
         </div>
       </header>
       <aside aria-label="Map controls">
-        <button class="glass round" id="compass" aria-label="Face north" title="Face north (N)">
+        <button class="glass round" id="compass" aria-label="Face north" title="Drag to orbit and tilt · Click for north (N) · Double-click for perspective">
           <svg viewBox="0 0 60 60" id="needle" aria-hidden="true">
             <path d="M30 3v4M30 53v4M3 30h4m46 0h4" stroke="white" stroke-opacity=".65" />
             <circle
@@ -192,21 +192,23 @@
       <div id="touchGuide" hidden></div>
       <div id="desktopGuide">
         <div class="row">
-          <i data-icon="Orbit"></i><strong>Orbit &amp; tilt</strong><span>Drag · Q or E to rotate</span>
+          <i data-icon="Move"></i><strong>Pan</strong><span>Drag · Arrow keys</span>
         </div>
         <div class="row">
-          <i data-icon="Move"></i><strong>Pan</strong><span>Right-drag · Two fingers · Arrow keys</span>
+          <i data-icon="Orbit"></i><strong>Orbit &amp; tilt</strong><span>Right-drag · Shift-drag · Drag the compass</span>
         </div>
         <div class="row">
-          <i data-icon="ZoomIn"></i><strong>Zoom</strong><span>Scroll · Pinch · + or −</span>
+          <i data-icon="ZoomIn"></i><strong>Zoom</strong><span>Scroll or pinch at the pointer · + or −</span>
         </div>
         <div class="row">
-          <i data-icon="Scan"></i><strong>Focus</strong><span>Double-click a location</span>
+          <i data-icon="Scan"></i><strong>Focus</strong><span>Double-click a point to orbit around it</span>
         </div>
         <div class="row">
           <i data-icon="RotateCcw"></i><strong>Reset</strong><span>R for this view · Home for Grand’Place</span>
         </div>
         <p>
+          Click the compass or press N to face north. Double-click the compass for a north-facing 3D view.
+          Use Q and E to rotate.
           Press L or select the map pin to show street names. Press G to browse viewpoints or / to search.
           Ctrl K or ⌘ K also opens search. Press Enter to open the first match and Escape to clear the search.
           Select the flag or press P to report a problem at a point on the map.

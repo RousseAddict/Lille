@@ -30,7 +30,9 @@ The development server uses `http://127.0.0.1:5173`. Use `PORT` to change the po
 
 On a phone, tap the viewpoint name or swipe up on it to show the thumbnails, tour controls and navigation arrows. Tap the name again or swipe down to collapse the panel. The magnifying glass opens the searchable gallery in either state.
 
-Drag one finger to orbit in 3D or move the map in 2D. Drag two fingers to pan and pinch to zoom. The side controls fade out during a gesture and return 1.5 seconds after you lift your fingers. Tap the map to bring them back immediately.
+Drag one finger to move the map in 2D or 3D. Pinch or spread two fingers around a detail to zoom, twist to rotate, or slide both fingers up or down together to tilt. The side controls fade out while you drag the map and return 1.5 seconds after you lift your fingers. Tap the map to bring them back immediately.
+
+Double-tap a façade to centre it and move closer. Drag the compass horizontally to orbit that point or vertically to tilt. Tap the compass once to face north or twice for a north-facing 3D view at the same location and zoom. A quick swipe coasts briefly unless reduced motion is enabled.
 
 Tap **…** for lighting, reset, touch instructions and fullscreen where available. The menu and gesture guide use French when the browser language is French and English otherwise. The flag opens the report tool directly.
 
@@ -41,11 +43,11 @@ The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate 
 ## Exploring
 
 - Press **L** or select the map pin above **2D** to show street names. [View the overlay](Lille-Street-Names.jpg). The name beside the coordinates is the named street or square nearest the camera target. It can differ from the saved viewpoint title, especially at a junction or in a park. On phones it replaces the coordinates. The gold label marks the most central visible candidate. Use **M** for a wider view from above. The browser remembers the setting when storage is available.
-- Drag to orbit and tilt. Pan with right-drag, Shift-drag, two fingers or the arrow keys.
-- Zoom with the wheel, pinch, or + and −. Double-click to focus on a surface.
+- Drag to move the map or use the arrow keys. Right-drag, Shift-drag or drag the compass to orbit and tilt. Q and E rotate the view.
+- Scroll or pinch to zoom at the pointer. Use + and − to zoom at the centre. Double-click a surface to focus on it and orbit around it.
 - Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 264 views. The tour visits them in sequence.
 - Search the gallery with **/**, **Ctrl K** or **⌘ K**. On touch screens, tap the magnifying glass and then the search field. Try `sacre coeur`, `gare` or `vieux lille`. The search matches saved viewpoints by name, alias or neighborhood and works offline. Press **Enter** to open the first match or **Escape** to clear the search, then **Escape** again to close the gallery.
-- The compass faces north. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
+- Click the compass or press N to face north. Double-click the compass for a north-facing perspective. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
 - Use V to hide the interface for an unobstructed view. Escape restores it. H opens the controls. F toggles fullscreen where the browser supports it.
 
 ## Grand’Place and Place du Théâtre

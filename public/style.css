@@ -46,13 +46,18 @@ main {
   height: 100%;
   inset: 0;
 }
-#city {
+#city,
+#compass {
   touch-action: none;
   cursor: grab;
+}
+#city {
   outline: none;
 }
-#city:active {
+#city:active,
+#compass:active {
   cursor: grabbing;
+  transform: none;
 }
 #poster {
   object-fit: cover;

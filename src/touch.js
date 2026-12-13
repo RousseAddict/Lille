@@ -1,13 +1,15 @@
-import { createElement, Orbit, Move, ZoomIn, MapPinned, Search, ChevronDown, Flag } from 'lucide'
+import { createElement, Compass, Orbit, Move, ZoomIn, Scan, MapPinned, Search, ChevronDown, Flag } from 'lucide'
 
 export const compact = matchMedia('(pointer: coarse), (max-width: 720px), (max-width: 1024px) and (max-height: 540px)')
 export const french = navigator.language.startsWith('fr')
 
 function fillTouchGuide(guide) {
   const rows = [
-    [Orbit, 'Orbit and tilt', 'Drag with one finger in 3D.', 'Tourner et incliner', 'Glisse un doigt en 3D.'],
-    [Move, 'Move the map', 'Drag with two fingers, or one in 2D.', 'Déplacer la carte', 'Glisse deux doigts, ou un seul en 2D.'],
-    [ZoomIn, 'Zoom', 'Spread two fingers to zoom in. Pinch to zoom out.', 'Zoomer', 'Écarte deux doigts pour agrandir la vue. Pince pour la réduire.'],
+    [Move, 'Move the map', 'Drag one finger in 2D or 3D.', 'Déplacer la carte', 'Glisse un doigt en 2D comme en 3D.'],
+    [ZoomIn, 'Zoom', 'Pinch or spread two fingers around a detail.', 'Zoomer', 'Pince ou écarte deux doigts autour du détail à voir.'],
+    [Orbit, 'Rotate and tilt', 'Twist two fingers to rotate. Slide both up or down to tilt.', 'Tourner et incliner', 'Fais pivoter deux doigts pour tourner. Glisse-les ensemble vers le haut ou le bas pour incliner la vue.'],
+    [Scan, 'Explore a building', 'Double-tap a façade, then drag the compass to orbit around it.', 'Explorer un bâtiment', 'Touche deux fois une façade, puis fais glisser la boussole pour tourner autour.'],
+    [Compass, 'Compass', 'Drag sideways to rotate or vertically to tilt. Tap for north, twice for a 3D view facing north.', 'Boussole', 'Glisse de côté pour tourner, de haut en bas pour incliner. Touche une fois pour le nord, deux fois pour la vue 3D orientée au nord.'],
     [Search, 'Find a viewpoint', 'Tap the magnifying glass to search by name or area.', 'Trouver un lieu', 'Touche la loupe pour chercher un lieu ou un quartier.'],
     [ChevronDown, 'Browse and tour', 'Tap the place name to show or hide the thumbnails and tour.', 'Parcourir les vues', 'Touche le nom du lieu pour afficher ou masquer les miniatures et la visite.'],
     [MapPinned, 'Street names', 'Tap the map pin above the 2D or 3D button.', 'Afficher les rues', 'Touche le repère au-dessus du bouton 2D ou 3D.'],
@@ -35,8 +37,8 @@ export function initGuide() {
   fillTouchGuide($('touchGuide'))
   const help = french ? 'Aide tactile' : 'Touch controls'
   const touchDescription = french
-    ? 'Lille en 3D. Glisse un doigt pour tourner, deux pour te déplacer. Pince pour zoomer.'
-    : 'Lille in 3D. Drag one finger to orbit, two to pan. Pinch to zoom.'
+    ? 'Lille en 3D. Glisse un doigt pour te déplacer. À deux doigts, pince pour zoomer, pivote pour tourner ou glisse verticalement pour incliner.'
+    : 'Lille in 3D. Drag one finger to move. With two fingers, pinch to zoom, twist to rotate or slide vertically to tilt.'
   const desktopDescription = $('city').getAttribute('aria-label')
   const credits = [...document.querySelectorAll('#guide [data-fr]')].map((el) => [el, el.textContent])
   const shortcuts = ['report', 'help', 'compass', 'names', 'top', 'reset', 'allPlaces']
@@ -55,6 +57,7 @@ export function initGuide() {
     $('guide-title').textContent = touch ? help : 'Explore Lille'
     $('close').setAttribute('aria-label', fr ? 'Fermer' : 'Close')
     $('city').setAttribute('aria-label', touch ? touchDescription : desktopDescription)
+    $('compass').setAttribute('aria-label', fr ? 'Orienter la carte vers le nord' : 'Face north')
     for (const [el, text] of credits) el.textContent = fr ? el.dataset.fr : text
     for (const [el, title] of shortcuts) el.title = touch ? el.getAttribute('aria-label') : title
   }
