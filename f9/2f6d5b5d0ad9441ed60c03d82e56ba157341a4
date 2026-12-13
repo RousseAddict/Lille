@@ -1,0 +1,21 @@
+src/main.js
+  s_edc18fb3ec3909::t_006e82375f7242 241-255,260
+tests/phone.js
+  s_edc18fb3ec3909::t_006e82375f7242 60-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f92f6d5b5d0ad9441ed60c03d82e56ba157341a4",
+  "prompts": {},
+  "sessions": {
+    "s_edc18fb3ec3909": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26d3d-caa0-7c00-a25c-10a2175bf11f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
