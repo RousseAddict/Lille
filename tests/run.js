@@ -1,5 +1,6 @@
 import './meshes.js'
 import './navigation.js'
+import './tour.js'
 import './search.js'
 import './reports.js'
 import { checkReports } from './reportBrowser.js'

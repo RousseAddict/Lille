@@ -1,3 +1,4 @@
+import { createTour, poseFields } from './tour.js'
 import { clamp, wrap, nearLimit, farLimit, overhead, moveMap, pair, isTilt, orbit, movePair, glide } from './navigation.js'
 import { reportControls } from './report.js'
 import { coordinates, readScene } from './reportData.js'
@@ -85,7 +86,6 @@ let active = linkedPlace(),
   tour,
   paused,
   moved = false
-const poseFields = ['x', 'z', 'd', 'pitch', 'angle', 'y']
 const isOverhead = () => pose.pitch > 89 * rad
 function view(i) {
   const p = { ...places[i] }
@@ -150,32 +150,19 @@ function frame(now) {
       flying = null
     }
   }
-  if (tour && !flying) {
-    if (!tour.started) tour.started = now
-    const t = clamp((now - tour.started) / 9200, 0, 1)
-    if (!reduced.matches) {
-      const progress = 0.5 - 0.5 * Math.cos(Math.PI * t)
-      const origin = view(active)
-      const motion = origin.motion || { angle: 0.49 }
-      for (const [key, delta] of Object.entries(motion)) {
-        pose[key] = (key === 'angle' ? tour.angle : origin[key]) + delta * progress
-      }
-    }
-    if (t >= 1) {
-      if (tour.left === 1) {
-        stopTour()
-        go(active)
-      } else {
-        tour.left--
-        go((active + 1) % places.length, true)
-      }
-    }
+  if (tour) {
+    if (tour.reduced !== reduced.matches) tour = createTour(active, places.length, view, null, reduced.matches)
+    // A sleeping tab or a slow tile upload should not skip a whole shot.
+    const dt = tour.last == null ? 0 : clamp(now - tour.last, 0, 200)
+    tour.last = now
+    Object.assign(pose, tour.advance(dt))
+    if (tour.index !== active) select(tour.index)
   }
   pose.x = clamp(pose.x, -4490, 4010)
   pose.z = clamp(pose.z, -1850, 4040)
   pose.pitch = clamp(pose.pitch, -0.16, overhead)
   pose.d = clamp(pose.d, nearLimit, farLimit)
-  if (moved && !tour && cards[active].getAttribute('aria-current') === 'true') {
+  if (moved && !tour && !paused && cards[active].getAttribute('aria-current') === 'true') {
     const mark = places[active]
     if (Math.hypot(pose.x - mark.x, pose.z - mark.z) > Math.max(85, mark.d * 0.38)) select(active, true)
   }
@@ -360,51 +347,47 @@ function updateLink(file) {
   else write()
 }
 
-function go(i, automatic = false) {
+function go(i) {
   reports.dismiss()
-  if (!automatic) stopTour()
+  stopTour()
   i = (i + places.length) % places.length
   select(i)
-  if (!automatic) updateLink(places[i].file)
+  updateLink(places[i].file)
   moved = false
   const p = view(i)
   const distance = Math.hypot(p.x - pose.x, p.z - pose.z)
-  if (tour) {
-    tour.started = 0
-    tour.angle = p.angle
-  }
-  fly(p, (automatic ? 2200 : 1050) + Math.min(distance * 0.69, 1300), Math.min(distance * 0.53, 740))
+  fly(p, 1050 + Math.min(distance * 0.69, 1300), Math.min(distance * 0.53, 740))
 }
 
 function stopTour() {
   paused = null
   if (!tour) return
   tour = null
-  flying = null
+  moved = true
   $('tour').replaceChildren(icon(Play), 'Play tour')
   $('tour').setAttribute('aria-pressed', 'false')
 }
 function toggleTour() {
   reports.dismiss()
   if (tour) {
-    const state = { tour, flying, time: performance.now() }
+    const state = tour
     stopTour()
     paused = state
     return
   }
-  const resume = !!paused
-  if (resume) {
-    const delay = performance.now() - paused.time
-    tour = paused.tour
-    flying = paused.flying
-    if (flying) flying.time += delay
-    if (tour.started) tour.started += delay
+  if (paused) {
+    tour = paused
+    tour.last = null
     paused = null
-  } else tour = { started: 0, left: places.length, angle: pose.angle }
+  } else {
+    const approach = moved || flying || isOverhead() || cards[active].getAttribute('aria-current') !== 'true'
+    tour = createTour(active, places.length, view, approach ? pose : null, reduced.matches)
+    flying = null
+    moved = false
+    if (approach) select(active)
+  }
   $('tour').replaceChildren(icon(Pause), 'Pause tour')
   $('tour').setAttribute('aria-pressed', 'true')
-  if (!resume && (moved || flying || isOverhead() || cards[active].getAttribute('aria-current') !== 'true'))
-    go(active, true)
   requestDraw()
 }
 function takeControl() {
