@@ -15,6 +15,8 @@ import { LETTERS, CLOCK, TREE } from '../src/geometry.js'
 import { places } from '../src/places.js'
 import { tileArrays } from '../src/mobile.js'
 
+import { HOUSE } from '../src/frontage.js'
+import { reliefBatch } from '../src/streetRelief.js'
 const out = 'dist/mobile/'
 mkdirSync(out, { recursive: true })
 
@@ -80,7 +82,12 @@ partition(landmarks())
 partition(deesse(), true)
 for (const build of [downtown, quarters, civicDistrict, districts, district])
   for (const batch of build()) partition(batch)
-await generate(new Response(readFileSync('public/assets/lille.bin')), ({ batch, tall: towers }) => {
+await generate(new Response(readFileSync('public/assets/lille.bin')), ({ batch, tall: towers, fronts }) => {
+  // Bake the new relief into 96 m close-up tiles. The distant wall keeps
+  // its complete window grid even when no detail tiles are loaded.
+  const cell = []
+  for (let i = 0; i < fronts.length; i += 10) if (fronts[i + 8] >= HOUSE) cell.push(fronts, i)
+  if (cell.length) partition(reliefBatch(cell))
   partition(batch, true)
   tall.push(...towers)
 })

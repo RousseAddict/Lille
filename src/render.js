@@ -1,3 +1,4 @@
+import { facadeShader } from './frontage.js'
 import { MobileCity } from './mobile.js'
 import { StreetRelief } from './streetRelief.js'
 import { districts } from './districts.js'
@@ -506,6 +507,7 @@ const fragmentShader = `
       emission=window*lit*blue*vec3(.9,.58,.26);
       gloss+=window*.13;
     }
+    ${facadeShader}
     ${pavementShader}
     float angle=clamp(dot(normal,sunDir),0.,1.);
     float shadow=visibility(angle);

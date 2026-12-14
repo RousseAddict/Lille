@@ -35,6 +35,10 @@ const corridors = {
   east: solferino[1],
 }
 const openings = [
+  [-2056, 3026, 9],
+  [-2066, 3045, 8],
+  [-2258, 3573, 8],
+  [-2266, 3604, 8],
   [-4.9, 25.2, 24], // Orbit the Déesse without lifting above the surrounding roofs.
   [328, -1134, 9],
   [278, -1154, 19],

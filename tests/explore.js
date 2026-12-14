@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 275, 'view selector')
+  assert((await page.locator('.card').count()) === 281, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -336,6 +336,12 @@ export async function explore(page, base, standalone = false) {
     'Jeanne de Flandre · pôle hospitalier',
     'Hôpital Albert Calmette',
     'Métro CHU · Eurasanté',
+    'Hôpital Huriez · entrée sud',
+    'Institut Cœur Poumon · CHU',
+    'Jeanne de Flandre · parvis',
+    'Allée Léonard de Vinci · Lille-Sud',
+    'Rue Godefroy Cavaignac',
+    'Rue Paul Louis Courier',
     'Boulevard de Metz · square Albert Samain',
     'Porte des Postes · depuis Metz',
     'Boulevard de Strasbourg · depuis la Porte des Postes',

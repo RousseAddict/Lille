@@ -45,7 +45,7 @@ The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate 
 - Press **L** or select the map pin above **2D** to show street names. [View the overlay](Lille-Street-Names.jpg). The name beside the coordinates is the named street or square nearest the camera target. It can differ from the saved viewpoint title, especially at a junction or in a park. On phones it replaces the coordinates. The gold label marks the most central visible candidate. Use **M** for a wider view from above. The browser remembers the setting when storage is available.
 - Drag to move the map or use the arrow keys. Right-drag, Shift-drag or drag the compass to orbit and tilt. Q and E rotate the view.
 - Scroll or pinch to zoom at the pointer. Use + and − to zoom at the centre. Double-click a surface to focus on it and orbit around it.
-- Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 275 views. The tour visits them in sequence.
+- Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 281 views. The tour visits them in sequence.
 - Search the gallery with **/**, **Ctrl K** or **⌘ K**. On touch screens, tap the magnifying glass and then the search field. Try `sacre coeur`, `gare` or `vieux lille`. The search matches saved viewpoints by name, alias or neighborhood and works offline. Press **Enter** to open the first match or **Escape** to clear the search, then **Escape** again to close the gallery.
 - Click the compass or press N to face north. Double-click the compass for a north-facing perspective. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
 - Use V to hide the interface for an unobstructed view. Escape restores it. H opens the controls. F toggles fullscreen where the browser supports it.
@@ -234,7 +234,9 @@ The [southern façades](src/southernFronts.js) include a further 3,027 sections 
 
 From `#viaducchu` above the Lille-CHR railway, follow [Line 1](src/chuMetro.js) towards the glazed gables at `#oscarlambret` and the scalloped canopy at `#eurasante`. The [CHU access information](https://www.chu-lille.fr/administration-generale/) and [Centre Oscar Lambret directions](https://www.centreoscarlambret.fr/acces-et-transports) identify the campus approaches.
 
-[Explore the hospital campus](Lille-CHU.jpg) from `#chu`, `#huriez`, `#rogersalengro`, `#jeanneflandre` and `#calmette`. The [162 building records](src/chuPlots.js) cover the campus and adjacent streets. They retain footprint rings and internal courts. The [ward model](src/hospital.js) separates the upper floors of the southern blocks from the shared bases. The façades, roof plant, signs, parking and gardens are interpretations. Smaller annexes and outlying streets use the city generator.
+[Explore the hospital campus](Lille-CHU.jpg) from `#chu`, `#huriez`, `#rogersalengro`, `#jeanneflandre` and `#calmette`. The [162 building records](src/chuPlots.js) cover the campus and adjacent streets. They retain footprint rings and internal courts. The [ward model](src/hospital.js) separates the upper floors of the southern blocks from the shared bases. The façades, roof plant, signs, parking and gardens are interpretations.
+
+[See the surrounding streets](Lille-CHU-Quartier.jpg) at `#entreehuriez`, `#coeurpoumon`, `#parvisjeanne`, `#vincisud`, `#cavaignac` and `#courier`. The [façade grid](src/frontage.js) aligns the relief with the window glass on both exterior and courtyard walls. The neighbouring streets use the same system on 15,483 additional wall segments. These include side and party walls. Window spacing, materials and entrance positions are estimates. Mobile tiles carry the close-up details separately from the main walls.
 
 ## Saint-Sauveur, the old port and the Citadelle
 

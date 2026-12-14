@@ -4,6 +4,7 @@ import { balcony, curtain, dormer } from './downtown.js'
 import { lamp, pedestrian } from './street.js'
 import { parked } from './streetsWest.js'
 import { tile } from './paving.js'
+import { HOUSE, DEPOT, joinery } from './frontage.js'
 const paint = [0xbabbbd, 0x3a444e, 0x314263, 0x863532, 0x516764, 0x616167, 0xe8e7df]
 const step = 80,
   key = (x, z) => Math.floor(x / step) * 256 + Math.floor(z / step)
@@ -107,6 +108,16 @@ export function reliefBatch(cell) {
             seg.name,
           )
       }
+    }
+    if (walls >= HOUSE) {
+      const f = new Frame(b, cx, cz, Math.atan2(v - z, u - x))
+      const front = side === 1 || (walls === DEPOT && w > 12)
+      joinery(f, w, h, walls, bays, floors, style, front)
+      if (walls === HOUSE && front && rise > 1.83 && w > 4) {
+        if (style % 3) dormer(f, 0, h + 0.05, 1.25, style % 2 === 1)
+        if (style % 2 === 0) f.box(w * 0.321, -1.42, h, 0.71, 0.65, rise + 0.63, 0x995842, BRICK)
+      }
+      continue
     }
     if (!side) continue
     const f = new Frame(b, cx, cz, Math.atan2(v - z, u - x) + (side < 0 ? Math.PI : 0))

@@ -4,11 +4,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { StreetRelief } from '../src/streetRelief.js'
 import { nearbyAxes, distanceToAxis } from '../src/perimeterStreets.js'
+import { HOUSE, FLATS, OFFICE, DEPOT, STRIP, modules } from '../src/frontage.js'
 import { TERRACE, WORKSHOP } from '../src/geometry.js'
 
 // Use the production decoder on the real archive. Count the façades emitted
 // on both sides of the old signed-decimetre limit, then exercise tile eviction.
 async function verifyStreaming() {
+  const surroundings = new Map()
   const live = new Set()
   const city = {
     scene: {
@@ -60,6 +62,14 @@ async function verifyStreaming() {
         if (x < -3277) west++
         if (z > 3277 && x < -1200) campus++
         if (x > 3277) east++
+        const kind = fronts[i + 8]
+        if (kind >= HOUSE) {
+          const w = Math.hypot(fronts[i + 2] - x, fronts[i + 3] - z)
+          const [count, levels] = modules(w, fronts[i + 4], kind)
+          assert.equal(count, fronts[i + 6])
+          assert.equal(levels, fronts[i + 7])
+          if (x < 0) surroundings.set(kind, (surroundings.get(kind) || 0) + 1)
+        }
         if (fronts[i + 8] === WORKSHOP) sheds++
         else if (fronts[i + 8] >= TERRACE) homes++
         edges++
@@ -85,6 +95,8 @@ async function verifyStreaming() {
     if (previousPost === undefined) delete globalThis.postMessage
     else globalThis.postMessage = previousPost
   }
+  for (const k of [HOUSE, FLATS, OFFICE, DEPOT, STRIP])
+    assert(surroundings.get(k) > 250, 'Missing campus walls ' + k)
   assert(campus > 0 && west > 0 && east > 0 && sites > 1500 && sheds > 0 && homes > 0)
   for (const [x, z] of [
     [-1680, 3540],

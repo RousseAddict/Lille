@@ -1,4 +1,5 @@
 import { Batch, Frame, rng, tint, WALL, WALLPLAIN, CURTAIN, GLASS, TERRACE, WORKSHOP } from './geometry.js'
+import { HOUSE, FLATS, OFFICE, DEPOT, STRIP, modules, facadeColor } from './frontage.js'
 const clamp = (a, lo, hi) => Math.min(hi, Math.max(lo, a))
 
 function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
@@ -85,9 +86,32 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
   const modern = h > 32 || (best > 1300 && span > 13)
   const glazed =
     modern && h > 20 && style % 4 !== 0 && Math.hypot(points[0][0] - 775, points[0][1] + 70) < 398
+  const [px, pz] = points[0]
+  const local = generic && px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000
+  const housingBlock = h > 13.2 || best > 445
+  const finish =
+    industrial || (h < 4.1 && best > 98)
+      ? DEPOT
+      : !housingBlock
+        ? HOUSE
+        : (px > -1730 && pz > 2590 && pz < 3460 && h > 8.6) || (h > 21 && span < 11)
+          ? FLATS
+          : style % 3 === 0
+            ? STRIP
+            : OFFICE
   let start = 0,
     chimney = false
   for (const end of ends) {
+    // Survey polygons come in both windings. +Z of a frontage points
+    // outwards on the perimeter and into the court on interior rings.
+    let signed = 0
+    if (local)
+      for (let k = start; k < end; k++) {
+        const [x, z] = points[k],
+          [u, v] = points[k + 1 === end ? start : k + 1]
+        signed += x * v - z * u
+      }
+    const reverse = signed > 0 === (start === 0)
     for (let i = start; i < end; i++) {
       const p = points[i],
         q = points[i + 1 === end ? start : i + 1]
@@ -113,23 +137,44 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
                 : WALL
       const bays = Math.max(1, Math.round(len / (shed ? 5.8 : 2.86)))
       const floors = Math.max(1, Math.round(h / 3.37))
-      if ((housing || shed || (generic && modern)) && start === 0 && len > 2.8) {
+      if (local && len > 1.65 && h >= 2.35) {
+        const [left, right] = reverse ? [q, p] : [p, q]
+        const [count, levels] = modules(len, h, finish)
+        const [a, c] = left,
+          [d, e] = right
         const eaves = rise && Math.abs(q[2] - p[2]) < len * 0.31 && Math.abs(p[2]) > span * 0.73
-        relief.push(x, z, xx, zz, h, eaves ? rise : 0, bays, floors, walls, style)
+        b.quad(
+          [a, 0, c],
+          [d, 0, e],
+          [d, h, e],
+          [a, h, c],
+          facadeColor(finish, style),
+          finish,
+          0,
+          0,
+          count,
+          levels,
+        )
+        relief.push(a, c, d, e, h, eaves ? rise : 0, count, levels, finish, style)
+      } else {
+        if ((housing || shed || (generic && modern)) && start === 0 && len > 2.8) {
+          const eaves = rise && Math.abs(q[2] - p[2]) < len * 0.31 && Math.abs(p[2]) > span * 0.73
+          relief.push(x, z, xx, zz, h, eaves ? rise : 0, bays, floors, walls, style)
+        }
+        const w = Math.max(1, Math.round(len / 8.6))
+        b.quad(
+          [x, -0.12, z],
+          [xx, -0.12, zz],
+          [xx, h, zz],
+          [x, h, z],
+          base,
+          walls,
+          housing || shed ? style * 128 : style * 64,
+          0,
+          housing || shed ? bays : walls === WALL ? w : glazed ? len / 1.76 : len / 5,
+          housing || shed ? floors : walls === WALL ? 1 : glazed ? h / 3.52 : h / 5,
+        )
       }
-      const w = Math.max(1, Math.round(len / 8.6))
-      b.quad(
-        [x, -0.12, z],
-        [xx, -0.12, zz],
-        [xx, h, zz],
-        [x, h, z],
-        base,
-        walls,
-        housing || shed ? style * 128 : style * 64,
-        0,
-        housing || shed ? bays : walls === WALL ? w : glazed ? len / 1.76 : len / 5,
-        housing || shed ? floors : walls === WALL ? 1 : glazed ? h / 3.52 : h / 5,
-      )
       if (glazed && len > 5) {
         const wallFrame = new Frame(b, x, z, Math.atan2(dz, dx))
         const storeys = Math.round(h / 3.52)
@@ -230,9 +275,6 @@ export async function generate(res, emit) {
     }
     const batch = b.finish()
     const fronts = new Float32Array(relief)
-    emit({ batch, tall, fronts, fixtures }, [
-      fronts.buffer,
-      ...Object.values(batch).map((a) => a.buffer),
-    ])
+    emit({ batch, tall, fronts, fixtures }, [fronts.buffer, ...Object.values(batch).map((a) => a.buffer)])
   }
 }

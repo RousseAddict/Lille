@@ -1,4 +1,4 @@
-import { Batch, Frame, BRICK, PANEL, CURTAIN, PANE, FLAGS, ZINC, ROAD, SOIL, tint, rng } from './geometry.js'
+import { Batch, Frame, BRICK, PANEL, CURTAIN, FLAGS, ZINC, ROAD, SOIL, tint, rng } from './geometry.js'
 import { chuPlots } from './chuPlots.js'
 import { cap } from './pavilions.js'
 import { street } from './downtown.js'
@@ -8,6 +8,8 @@ import { lamp, travellers } from './street.js'
 import { bench, tree } from './promenades.js'
 import { nearbyAxes, distanceToAxis } from './perimeterStreets.js'
 import { parked } from './streetsWest.js'
+
+import { OFFICE, STRIP, WARD, INFIRMARY, DEPOT, modules, facadeColor, joinery } from './frontage.js'
 
 const white = 0xe5e3dc,
   metal = 0x42494c,
@@ -25,84 +27,73 @@ const skins = {
   parking: 0x93938e,
 }
 
-function face(g, h, kind, id) {
+// The historic wings have brick piers. Postwar blocks use strip windows,
+// while the newer white podium at Salengro has individual punched openings.
+function envelope(kind, id, h) {
+  switch (kind) {
+    case 'salengro':
+      return WARD
+    case 'maternity':
+      return STRIP
+    case 'cardio':
+      return h > 16 ? OFFICE : STRIP
+    case 'calmette':
+      return h > 8 ? STRIP : INFIRMARY
+    case 'labs':
+      return h > 8 ? INFIRMARY : OFFICE
+    case 'huriez':
+      return INFIRMARY
+    case 'clinic':
+      return [WARD, OFFICE, INFIRMARY, STRIP, WARD][id % 5]
+    case 'logistics':
+      return h > 9 ? OFFICE : DEPOT
+  }
+}
+
+function face(g, h, kind, id, front) {
   const w = g.w,
-    brick = kind === 'huriez' || kind === 'calmette' || kind === 'labs'
-  const c = tint(skins[kind], 0.93 + (id % 9) * 0.012)
-  g.face(0, 0, 0, w, h, c, brick ? BRICK : PANEL, 0, 0, w / 5, h / 5)
-  if (w < 1.24 || h < 2.35) return
-  const old = kind === 'huriez',
-    clinic = kind === 'clinic' || kind === 'logistics',
-    garage = kind === 'parking'
-  const ribbon = kind === 'cardio' || kind === 'maternity' || kind === 'calmette'
-  const levels = Math.max(1, Math.round(h / (old ? 3.73 : 3.48))),
-    dy = h / levels
-  const n = Math.max(1, Math.round(w / (old ? 3.13 : 2.61))),
-    dx = w / n
-  const tallBay = (old || kind === 'salengro') && w < 6.5
-  if (tallBay) {
-    g.face(
-      0,
-      0.048,
-      0.55,
-      w * 0.71,
-      h - 0.85,
-      old ? 0x6a7c84 : 0x6288a4,
-      CURTAIN,
-      0,
-      0,
-      Math.max(2, n),
-      levels * 2,
-    )
-    for (let s of [-1, 1]) g.box(s * w * 0.38, 0.141, 0.16, 0.24, 0.36, h, white)
-  } else
+    style = envelope(kind, id, h)
+  const c = tint(
+    kind === 'clinic' || kind === 'logistics' ? facadeColor(style, id) : skins[kind],
+    0.92 + (id % 11) * 0.012,
+  )
+  if (w < 1.28 || h < 2.35) {
+    g.face(0, 0, 0, w, h, c, style === INFIRMARY ? BRICK : PANEL, 0, 0, w / 5, h / 5)
+    return
+  }
+  if (kind === 'parking') {
+    const levels = Math.round(h / 3.63),
+      dy = h / levels
+    g.face(0, 0, 0, w, h, 0x242a2e)
     for (let j = 0; j < levels; j++) {
       const y = j * dy
-      const pane = tint(0x768c98, 0.79 + ((id + 3 * j) % 7) * 0.046)
-      if (garage) {
-        g.face(0, 0.044, y + 0.69, w, dy - 0.97, metal, CURTAIN, 0, 0, n * 2, 1)
-      } else if (ribbon || clinic) {
-        g.face(0, 0.044, y + 0.84, w, dy - 1.14, pane, CURTAIN, 0, 0, n * 2, 1)
-        if (w > 4) g.face(0, 0.09, y + 0.73, w, 0.128, white)
-        if (ribbon) g.box(0, 0.164, y + dy - 0.32, w, 0.58, 0.24, white)
-      } else {
-        const width = dx * (old ? 0.81 : brick ? 0.72 : 0.58)
-        for (let k = 0; k < n; k++) {
-          const x = (k + 0.5 - n / 2) * dx
-          const wall = old ? 0xe0d5c0 : white
-          g.face(x, 0.041, y + 0.8, width + 0.24, dy - 1.05, wall)
-          g.face(
-            x,
-            0.087,
-            y + 0.92,
-            width,
-            dy - 1.31,
-            tint(pane, 0.86 + 0.046 * ((j * k + id + k) % 7)),
-            PANE,
-          )
-          g.face(x, 0.13, y + 0.91, 0.09, dy - 1.3, wall)
-          if (old) g.face(x, 0.14, y + dy - 0.98, width, 0.095, wall)
-          if ((k * 3 + j * 7 + id) % 13 === 0) g.face(x, 0.15, y + dy - 1.06, width, 0.68, white)
-        }
-        if (old) g.box(0, 0.15, y + 0.62, w, 0.47, 0.16, stone)
-      }
+      g.box(0, 0.099, y, w, 0.39, 0.66, c, PANEL)
+      g.box(0, 0.129, y + dy - 0.294, w, 0.43, 0.303, stone)
+      for (let k = 0; k < 3; k++) g.face(0, 0.22, y + 0.8 + 0.17 * k, w, 0.05, metal)
     }
-  if (ribbon || garage || clinic) {
-    const step = garage ? 2 : kind === 'cardio' ? 3 : 4
-    for (let k = 0; k <= n; k += step) g.box(k * dx - w / 2, 0.14, 0, 0.23, 0.32, h, garage ? metal : white)
+    for (let i = 0; i < w; i += 4.86) g.box(i - w / 2, 0.169, 0, 0.23, 0.44, h, white)
+    return
   }
-  if (w > 4) g.box(0, 0.024, h - 0.26, w + 0.15, 0.51, 0.43, old ? stone : metal)
+  const [count, levels] = modules(w, h, style)
+  if ((kind === 'huriez' || kind === 'salengro') && h > 8 && w < 5.4) {
+    g.face(0, 0, 0, w, h, c, kind === 'huriez' ? BRICK : PANEL, 0, 0, w / 5, h / 5)
+    g.face(0, 0.038, 0.41, w * 0.71, h - 0.58, 0x6386a1, CURTAIN, id % 19, 0, Math.max(2, count), levels * 2)
+    for (const sign of [-1, 1]) g.box(sign * w * 0.389, 0.154, 0, 0.128, 0.374, h + 0.11, stone)
+    return
+  }
+  g.face(0, 0, 0, w, h, c, style, 0, 0, count, levels)
+  joinery(g, w, h, style, count, levels, id, front)
+  if (kind === 'labs' && w > 18 && h > 6) {
+    for (let k = 1; k < count; k += 4)
+      g.box(((k - count / 2) * w) / count, 0.162, 0.188, 0.238, 0.449, h - 0.32, stone)
+  }
 }
 function building(b, [id, h, kind, ...rings]) {
   cap(b, rings, h, kind === 'parking' ? 0x757575 : 0x99958e, ZINC)
-  let longest
-  for (const ring of rings)
-    ring.forEach((p, i) => {
-      const g = street(b, p, ring[(i + 1) % ring.length])
-      face(g, h, kind, id)
-      if (!longest || g.w > longest.w) longest = g
-    })
-  if (longest.w > 22 && h > 6 && kind !== 'salengro' && kind !== 'maternity') {
+  const frames = rings.map((r) => r.map((p, i) => street(b, p, r[(i + 1) % r.length])))
+  const longest = frames[0].reduce((a, c) => (a.w > c.w ? a : c))
+  for (const ring of frames) for (const f of ring) face(f, h, kind, id, f === longest && kind !== 'huriez')
+  if (longest.w > 22 && h > 6 && !['salengro', 'maternity', 'parking'].includes(kind)) {
     const w = Math.min(26, longest.w * 0.46)
     longest.box(0, -5.2, h, w, 5.7, 1.58, 0x8e9390, PANEL)
     longest.box(0, -5.2, h + 1.58, w + 0.4, 6, 0.16, white)
@@ -238,13 +229,16 @@ function upperWing(f, width, depth, base, levels, skin, glazing) {
     const g = f.shift(0, 0, (j * Math.PI) / 2),
       w = j % 2 ? depth : width,
       d = (j % 2 ? width : depth) / 2
-    const n = Math.max(2, Math.round(w / 3.21))
-    for (let k = 0; k < levels; k++) {
-      const y = base + k * dy
-      g.face(0, d + 0.03, y + 0.94, w - 0.45, 2.16, glazing, CURTAIN, 0, 0, 2 * n, 1)
-      g.box(0, d + 0.18, y + 0.68, w, 0.47, 0.245, white)
+    const style = skin === white ? WARD : STRIP
+    const [n] = modules(w, h, style)
+    const facade = g.shift(0, d + 0.031)
+    facade.face(0, 0, base, w, h, skin, style, 0, 0, n, levels)
+    joinery(facade, w, h, style, n, levels, j, false, base)
+    if (w > 32) {
+      const x = (w / n) * (Math.floor(n * 0.27) + 0.5 - n / 2)
+      facade.box(x, 0.236, base, w / n, 0.69, h, glazing, CURTAIN)
+      for (const sign of [-1, 1]) facade.box(x + (sign * 0.5 * w) / n, 0.356, base, 0.196, 0.62, h, white)
     }
-    for (let i = 0; i <= n; i++) g.box(w * (i / n - 0.5), d + 0.08, base, 0.26, 0.35, h, white)
   }
   f.box(0, 0, base + h, width + 0.87, depth + 0.87, 0.4, white, 0, width + 0.87, depth + 0.87, 0x898789)
   f.box(0, 0, base + h + 0.4, width * 0.68, depth * 0.57, 1.54, 0x989998, PANEL)
