@@ -230,9 +230,15 @@ const shops = {
   solidarite: ['PLACE DE LA SOLIDARITÉ', 'bold 50px Arial', '#fff7e6'],
   labre: ['SAINT-BENOÎT LABRE', 'bold 52px Georgia', '#fff6dc'],
   citePostes: ['CITÉ DES POSTES', 'bold 50px Arial', '#fff7e6'],
+  euratech: ['EuraTechnologies', 'bold 48px Arial', '#f7f5e9'],
+  leblan: ['LE BLAN   &   Cᴵᴱ', 'bold 49px Georgia', '#584535'],
+  bois: ['Bois Blancs', 'bold 49px Arial', '#fefefa'],
+  canteleu: ['Canteleu', 'bold 49px Arial', '#fefefa'],
+  mairiebois: ['MAIRIE DE QUARTIER', 'bold 49px Arial', '#faf4e9'],
+  marx: ['PISCINE  MARX  DORMOY', 'bold 49px Arial', '#354447'],
 }
 // Two 1024px shelves share six columns with the clock and station names.
-const rowHeight = 28,
+const rowHeight = 27,
   rows = Math.floor(1024 / rowHeight),
   dv = rowHeight / 2048
 function cell(i) {

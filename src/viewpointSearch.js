@@ -141,6 +141,17 @@ const groups = {
     'courmont bdstrasbourg droit deliot alain novalille febvrier portearras arras douai moulins portedouai victor wazrue versparc',
   Citadelle: 'porteroyale parade chapelle arcades citadelle',
   'Port de Lille': 'port terminal portique darse dunkerque quaiport portfluvial',
+  'Bois-Blancs': `
+    boisblancs dunkerquebois metrobois pontcanteleu canteleu dunkerquelomme bretagne euratech leblan tourleblan
+    saintignon lafont jardindeau fourchon mairiebois quaiouest ruebois saintcharles garedeau marxdormoy
+  `,
+  'Avenue de Dunkerque Lomme Lambersart': 'dunkerque dunkerquebois metrobois pontcanteleu canteleu dunkerquelomme',
+  'Métro ligne 2': 'metrobois canteleu',
+  'EuraTechnologies Eura Technologies filature Le Blan Lafont': 'euratech leblan tourleblan saintignon lafont jardindeau',
+  'Rives de la Haute Deûle canal de Canteleu': 'pontcanteleu bretagne euratech jardindeau fourchon mairiebois quaiouest garedeau',
+  'Rue du Pont à Fourchon': 'fourchon mairiebois',
+  'Rue Surcouf': 'saintcharles',
+  'Port de plaisance': 'garedeau',
   Fives: 'fives caulier notredamefives prieure mairiefives placefives legrand lannoy longpot',
   'Fives Cail': 'fivescail passagecail verriere chaud',
 }

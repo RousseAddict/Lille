@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib'
 import { ShapeUtils, Vector2 } from 'three'
 
 import { onSite } from '../src/saintSoMap.js'
+import { inWaterGarden } from '../src/boisBlancsMap.js'
 import { plantedGarden } from '../src/gardens.js'
 import { line1, railway } from '../src/chuAxes.js'
 import { bridges, ground } from '../src/lambret.js'
@@ -556,6 +557,7 @@ import { roadMask, roadside } from './roadside.mjs'
 // Trees and street furniture are explicitly positioned around the new
 // parvis, cycle track and basement access, including the two rows of limes.
 function furnishedSquare(x, z) {
+  if (inWaterGarden(x, z)) return true
   if (landscaped(x, z)) return true
   return (x > 330 && x < 475 && z > 718 && z < 893) ||
     (z > 571 && z < 760 && x > 322 + (z - 571) * 0.161 && x < 389 + (z - 571) * 0.161) ||
@@ -648,7 +650,7 @@ for (let i = -4602; i < 4090; i += 6)
     i >= -2040 && i < 1014 ? 2550 : 2040,
   )
 for (let i = -3066; i < -516; i += 6) plantStrip(i, i >= -2040 ? 2550 : 2040, 4086)
-console.log('Vieux-Lille, museum and Postes survey', survey.stats)
+console.log('Vieux-Lille, museum, Postes and Bois-Blancs survey', survey.stats)
 const packed = [-32768, 4]
 for (const tile of [...tiles.values()].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
   packed.push(tile.x, tile.z, tile.records.length & 65535, tile.records.length >>> 16)

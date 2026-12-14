@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 366, 'view selector')
+  assert((await page.locator('.card').count()) === 386, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -315,6 +315,26 @@ export async function explore(page, base, standalone = false) {
     'Portiques du port',
     'Darse du port',
     'Avenue de Dunkerque',
+    'Bois-Blancs · depuis le port',
+    'Avenue de Dunkerque · les façades',
+    'Métro Bois Blancs',
+    'Pont de Canteleu',
+    'Métro Canteleu',
+    'Avenue de Dunkerque · vers Lomme',
+    'Avenue de Bretagne',
+    'EuraTechnologies',
+    'Filature Le Blan · côté jardin',
+    'Tour de la filature Le Blan',
+    'Place Pierre-de-Saintignon',
+    'EuraTechnologies · la verrière',
+    'Jardin d’eau de la Haute-Deûle',
+    'Pont à Fourchon',
+    'Mairie des Bois-Blancs',
+    'Quai de l’Ouest',
+    'Rue des Bois-Blancs',
+    'Église Saint-Charles',
+    'Gare d’eau des Bois-Blancs',
+    'Avenue Marx-Dormoy · la piscine',
     'Quai du port',
     'Port fluvial · 10ᵉ Rue',
     'Fives',
@@ -492,6 +512,7 @@ export async function explore(page, base, standalone = false) {
       label === 'Rue Léon Trulin' ||
       label === 'Rue Jean Bart' ||
       label === 'Avenue de Dunkerque' ||
+      label === 'Avenue de Bretagne' ||
       label === 'Port fluvial · 10ᵉ Rue' ||
       label === 'Rue Pierre Legrand' ||
       label === 'Rue du Prieuré' ||

@@ -50,6 +50,11 @@ import {
 } from './surveyPlots.js'
 import { surveyedBuilding } from './salengroBuildings.js'
 import { postesBlocks, labre, solidarite, postesParvis } from './rueDesPostes.js'
+import { boisStreets } from './boisBlancsMap.js'
+import { boisBlocks } from './boisBlocks.js'
+import { leBlan, lafont, jardin } from './euraTechnologies.js'
+import { saintCharles } from './saintCharles.js'
+import { avenue, canteleuCanal, mairieBois, piscine } from './boisBlancs.js'
 import { adolphe, gandCourt, smallCourts, pontNeufCourts } from './oldCourts.js'
 import { concert, rueDuNord, saintRuth } from './northQuarter.js'
 import { salengroBuildings } from './salengroBuildings.js'
@@ -145,6 +150,15 @@ export function* districts(roads = []) {
     cerisier,
     ...districtBlocks,
     ...postesBlocks,
+    ...boisBlocks,
+    leBlan,
+    lafont,
+    jardin,
+    saintCharles,
+    avenue,
+    canteleuCanal,
+    mairieBois,
+    piscine,
     labre,
     solidarite,
     postesParvis,
@@ -160,6 +174,7 @@ export function* districts(roads = []) {
     oldTown,
     oldPaving,
     (b) => oldPaving(b, neighbourhood),
+    (b) => oldPaving(b, boisStreets),
     peuple,
     oldMonuments,
     maurice,
@@ -200,6 +215,8 @@ export function* districts(roads = []) {
     if (
       districtBlocks.includes(model) ||
       postesBlocks.includes(model) ||
+      boisBlocks.includes(model) ||
+      [leBlan, lafont, jardin, saintCharles, avenue, canteleuCanal, mairieBois, piscine].includes(model) ||
       model === labre ||
       model === solidarite ||
       [salengroBuildings, residenceBeffroi, concert, rueDuNord, saintRuth].includes(model)

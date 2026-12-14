@@ -1,4 +1,5 @@
 import { postesPlots } from './postesPlots.js'
+import { boisLandmarks, boisPlots } from './boisPlots.js'
 import { saintJosephPlots, ypresPlots, gandPlots, chatillonPlots, valmyPlots, monnoyerPlots, concertPlots, nordPlots, ruthPlots } from './surveyPlots.js'
 import { beffroiResidenceIds, salengroPlots } from './salengroPlots.js'
 import { infillPlots } from './infillPlots.js'
@@ -9,6 +10,8 @@ import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  ...boisLandmarks,
+  ...boisPlots.map(([id]) => id),
   34370487, // Saint-Benoît-Labre, Rue de Colmar
   ...postesPlots.map(([id]) => id),
   // Lloyd Continental and the light court inside the old Palais de Justice.

@@ -1,6 +1,7 @@
 import { Frame, FLAGS, ROAD, SETTS, SOIL, POLISHED_STEEL, rng, tint } from './geometry.js'
 import { postesPlots } from './postesPlots.js'
-import { postesFront, coveredLane } from './postesHouses.js'
+import { coveredLane } from './coveredLanes.js'
+import { postesFront } from './postesHouses.js'
 import { surveyedBuilding } from './salengroBuildings.js'
 import { street } from './downtown.js'
 import { plaza, tile } from './paving.js'

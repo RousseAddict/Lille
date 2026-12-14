@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { generate } from '../src/buildings.js'
 import { oldStreets } from '../src/oldStreets.js'
 import { museumStreets, postesStreets } from './survey.mjs'
+import { boisStreets } from '../src/boisBlancsMap.js'
 import { downtown } from '../src/downtown.js'
 import { quarters } from '../src/quarters.js'
 import { districts } from '../src/districts.js'
@@ -24,7 +25,8 @@ function section({ positions: p, colors, indices }, automatic = false) {
       c = indices[i + 2]
     const x = p[3 * a],
       z = p[3 * a + 2]
-    if (x < -1210 || x > 640 || z < -1600 || z > 2340 || (z > 180 && x > 430)) continue
+    const west = x > -3590 && x < -1800 && z > -555 && z < 1310
+    if (!west && (x < -1210 || x > 640 || z < -1600 || z > 2340 || (z > 180 && x > 430))) continue
     const kind = colors[4 * a + 3]
     if (kind === TREE) continue
     const y = p[3 * a + 1],
@@ -90,6 +92,7 @@ for (const [district, rows, minSections, minHits] of [
   ['Vieux-Lille', oldStreets, 406, 132000],
   ['Beaux-Arts', museumStreets, 57, 18500],
   ['Postes', postesStreets, 145, 33000],
+  ['Bois-Blancs', boisStreets, 408, 95000],
 ]) {
   const stats = new Map()
   let samples = 0,

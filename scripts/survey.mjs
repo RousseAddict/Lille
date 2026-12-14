@@ -1,4 +1,5 @@
 import { axes } from '../src/streetAxes.js'
+import { boisStreets, inBoisBlancs } from '../src/boisBlancsMap.js'
 import { insideOldTown, oldStreets } from '../src/oldStreets.js'
 
 export const museumStreets = []
@@ -104,7 +105,7 @@ export function streetSurvey(buildings, facades) {
   const segments = new Map(),
     parcels = new Map(),
     drawn = new Map()
-  for (const { points } of [...oldStreets, ...museumStreets, ...postesStreets]) {
+  for (const { points } of [...oldStreets, ...museumStreets, ...postesStreets, ...boisStreets]) {
     for (let j = 1; j < points.length; j++) {
       const l = segment(points[j - 1], points[j])
       if (!l.length) continue
@@ -120,7 +121,7 @@ export function streetSurvey(buildings, facades) {
   for (const { id, geometry } of buildings.values()) {
     for (const poly of geometry.coordinates) {
       const [lon, lat] = poly[0][0]
-      if (lon < 3.044 || lon > 3.075 || lat < 50.615 || lat > 50.654) continue
+      if (lon < 3.012 || lon > 3.075 || lat < 50.615 || lat > 50.654) continue
       const rings = poly.map((r) =>
         r.slice(1).map(([x, y]) => [(x - 3.0635) * 70750, (50.63715 - y) * 111240]),
       )
@@ -168,7 +169,7 @@ export function streetSurvey(buildings, facades) {
   // elevation, 1 = party wall, 2 = courtyard or side, 3 = full frontage.
   const stats = { plots: 0, edges: [0, 0, 0, 0] }
   function scan(id, x, z, outer, holes) {
-    if (!insideOldTown(x, z)) {
+    if (!insideOldTown(x, z) && !inBoisBlancs(x, z)) {
       const reach = nearby(segments, x, z)
       const margin = Math.max(...outer.map((p) => Math.hypot(x - p.x / 10, z - p.y / 10)))
       // A long wing can front the street while its centre is outside the

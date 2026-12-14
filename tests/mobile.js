@@ -44,6 +44,9 @@ for (const [file, detail, radius, low, high, minimum] of [
   ['apple', true, 7, 8, 17, 4000],
   ['vollant13', true, 5, 7, 13, 150],
   ['boe', false, 4, 4, 8, 2500],
+  ['tourleblan', true, 11, 19, 29, 3000],
+  ['saintcharles', true, 8, 10, 30, 2200],
+  ['mairiebois', true, 18, 2, 17, 1100],
 ]) {
   const { x, z, d } = places.find((place) => place.file === file)
   const a = new Vector3(),

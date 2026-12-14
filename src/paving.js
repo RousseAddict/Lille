@@ -7,6 +7,7 @@ import { oldStreets } from './oldStreets.js'
 import { waterfront, canal, approach } from './waterfront.js'
 import { south, extension, boulevards, lanes, solferino } from './routes.js'
 import { travellers } from './street.js'
+import { boisClearance } from './boisBlancsMap.js'
 
 const sides = [-1, 1],
   pi = Math.PI
@@ -342,7 +343,7 @@ const smooth = (a, b, x) => {
 // Lower the orbit floor where there is clearance on the squares and pedestrian lanes.
 export function orbitFloor(x, z) {
   if (x > 4096 || x < -4608 || z > 4060 || z < -1810) return 31
-  let clearance = -8
+  let clearance = boisClearance(x, z)
   if (Math.hypot(x, z) > 470 || z > 24)
     for (const seg of nearbyAxes(x, z)) clearance = Math.max(clearance, 4.73 - distanceToAxis(x, z, seg))
   if (x < -2535 && x > -3240 && z > 1090 && z < 1600) clearance = Math.max(clearance, 4)
