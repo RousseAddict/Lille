@@ -13,7 +13,11 @@ const groups = {
   'Parc Saint-Sauveur tyrolienne aire de jeux': 'parcstso jeuxstso',
   'Gymnase complexe sportif Triplex rue Camille Guérin': 'triplex guerin',
   'Métro aérien ligne 2 boulevard de Belfort': 'valenciennes cambrai blanqui',
-  'Hôtel de Ville mairie beffroi': 'mairie salengro',
+  'Hôtel de Ville mairie beffroi': 'mairie salengro beffroi geants',
+  'Géants de Lille Lydéric Phinaert Sarrabezolles': 'geants',
+  'Porte de Paris place Simon Vollant arc de triomphe': 'porteparis vollant victoire jardinsvollant',
+  'Chapelle du Réduit fort Saint-Sauveur square': 'reduit',
+  'Ancien hospice Gantois rue de Paris': 'gantois',
   'Cathédrale cathedral': 'treille jardins',
   'Musée museum': 'musee mhn comtesse',
   'La Catho université catholique': 'catho honneur joseph campus',
@@ -76,7 +80,8 @@ const groups = {
     grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse bronze alcide
     nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
     laurent debierre paulduez tournai citeadmin citezenith facepalais biotope hautsdefrance javary quaisflandres
-    mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
+    mairie salengro porteparis vollant victoire jardinsvollant beffroi geants reduit gantois eglisesauveur
+    flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
     lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
     buisses liberte libertest lebassud stso bistrot cours massena puebla ratisbonne foch dutilleul
     neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire fosses amiens richebe hotelpostes fenelon hallescentrales bethanie arcuriales deconynck aiglon pas mendes ruesiecle comptes

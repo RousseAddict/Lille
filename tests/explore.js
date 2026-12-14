@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 309, 'view selector')
+  assert((await page.locator('.card').count()) === 318, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -154,6 +154,15 @@ export async function explore(page, base, standalone = false) {
     'Préfecture du Nord',
     'Mairie de Lille',
     'Place Roger-Salengro',
+    'Porte de Paris · place Simon-Vollant',
+    'Porte de Paris · côté ville',
+    'La Victoire · porte de Paris',
+    'Beffroi de l’hôtel de ville',
+    'Lydéric et Phinaert',
+    'Chapelle du Réduit · fort Saint-Sauveur',
+    'Hermitage Gantois',
+    'Église Saint-Sauveur',
+    'Jardins de la porte de Paris',
     'Lille-Flandres',
     'Lille-Europe',
     'Euralille',

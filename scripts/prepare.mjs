@@ -600,6 +600,7 @@ function plantStrip(i, start, end) {
       // The two rows along Dubuisson and the parvis have their own planting.
       // Keep the random sequence stable beyond the edge of this strip.
       if (z > 435 && z < 660 && Math.abs(x - 914 - 0.313 * (z - 474)) < 23) continue
+      if (Math.hypot(x - 375, z - 837) < 25 || Math.hypot(x - 564, z - 842) < 15) continue
       if (onSite(x,z)) continue
       cell(x, z).push(-1, local(x), local(z), height)
       trees++

@@ -303,6 +303,18 @@ const openings = [
   [433, 790, 24],
   [427, 752, 21],
   [406, 722, 20],
+  [386, 866, 17],
+  [362, 800, 14],
+  [351, 838, 11],
+  [400, 835, 11],
+  [420, 738, 14],
+  [420, 726, 12],
+  [561, 834, 14],
+  [556, 826, 11],
+  [361, 786, 14],
+  [392, 884, 11],
+  [355, 652, 9],
+  [597, 639, 12],
 ]
 const smooth = (a, b, x) => {
   const v = Math.max(0, Math.min(1, (x - a) / (b - a)))
@@ -378,7 +390,13 @@ export function orbitFloor(x, z) {
   }
   const fountain = Math.hypot(x + 4.9, z - 25.2)
   const column = 17 - 13.6 * smooth(2.7, 6, fountain)
-  return Math.max(column, 31 - 27.6 * smooth(0.54, 3.03, clearance))
+  // The belfry sits directly on the footpath. Use the actual square section
+  // to keep the camera outside it without obscuring the two relief figures.
+  const dx = x - 444.43,
+    dz = z - 725.39
+  const edge = Math.max(Math.abs(0.689 * dx + 0.725 * dz), Math.abs(0.725 * dx - 0.689 * dz))
+  const tower = 109 - 16 * Math.max(0, edge - 9.26)
+  return Math.max(tower, column, 31 - 27.6 * smooth(0.54, 3.03, clearance))
 }
 
 function plaza(b, points, angle, y, col, mat) {

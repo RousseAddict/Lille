@@ -10,7 +10,8 @@ import { district } from './stations.js'
 import { signs } from './signs.js'
 import { Finish } from './finish.js'
 import * as THREE from 'three'
-import { Batch, Frame, GROUND } from './geometry.js'
+import { Batch } from './geometry.js'
+import { terrain } from './vollant.js'
 import { deesse } from './deesse.js'
 import { landmarks } from './landmarks.js'
 
@@ -623,7 +624,6 @@ export class CityRenderer {
       [61, -103, 34, 30],
       [122, 24, 39.5, 7],
       [45, 77, 40.5, 11],
-      [444, 726, 103, 10],
       [-803, 479, 75, 6],
       [-49, 744, 32, 40],
       [-271, 553, 29, 37],
@@ -797,7 +797,7 @@ export class CityRenderer {
       colorWrite: false,
     })
     const base = new Batch()
-    new Frame(base).slab(0, 0, -0.04, 12288, 12288, 0xffffff, GROUND)
+    terrain(base)
     this.ground = this.add(base.finish())
     this.finish = new Finish(uni, mobile ? 0 : Math.min(small ? 2 : 4, renderer.capabilities.maxSamples), mobile)
     this.streetDetails = []

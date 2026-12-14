@@ -449,52 +449,6 @@ function cathedral(b) {
   tower.box(0, 0, 31.83, 8.34, 8.34, 3.63, slate, SLATE, 0.02, 0.02)
 }
 
-// Brick ribs, observation gallery and octagonal lantern of the Hôtel de Ville.
-function cityHall(b) {
-  const hall = new Frame(b, 444, 726, -0.76)
-  hall.box(0, 0, 0, 11.6, 11.6, 64, white, BRICK, 10.45, 10.45)
-  for (let j = 0; j < 4; j++) {
-    const g = hall.shift(0, 0, (j * Math.PI) / 2)
-    for (const x of [-5.35, -3.3, -1.72, 1.72, 3.3, 5.35]) {
-      g.box(x, 5.61, 0, 0.54, 0.66, 62, 0xbca78d, 0, 0.39, 0.54)
-      g.box(x, 5.92, 15, 0.17, 0.22, 45.7, 0xe6d5bb)
-    }
-    for (let k = 0; k < 12; k++) {
-      g.face(0, 5.77, 8 + k * 4.39, 1.55, 2.8, copper)
-      g.face(0, 5.81, 8 + k * 4.39, 0.15, 2.8, beige)
-    }
-  }
-  hall.box(0, 0, 60.5, 12.8, 12.8, 2.4, beige, 0, 14.5, 14.5)
-  hall.box(0, 0, 62.9, 14.15, 14.15, 15.5, 0x847561)
-  for (let j = 0; j < 4; j++) {
-    const g = hall.shift(0, 0, (j * Math.PI) / 2)
-    for (let i = -3; i <= 3; i++) {
-      for (const [y, h] of [
-        [64, 4.65],
-        [70, 1.79],
-        [73.33, 4.09],
-      ])
-        g.face(i * 1.82, 7.11, y, 1.39, h, 0x5b6469, CURTAIN)
-      g.box(i * 1.82 + 0.9, 7.16, 63, 0.32, 0.48, 15.17, beige)
-    }
-    for (const x of [-6.42, -3.16, 3.16, 6.42]) {
-      g.box(x, 7.03, 61.91, 0.81, 0.81, 17.5, 0xcfb89f)
-      g.box(x, 7.03, 79.41, 0.81, 0.81, 1.63, beige, 0, 0.14, 0.14)
-    }
-  }
-  for (const y of [63.1, 69.19, 72.45, 78.15]) hall.box(0, 0, y, 14.85, 14.85, 0.49, 0xbfa98e)
-  hall.box(0, 0, 78.63, 14.17, 14.17, 4, 0xa18b79, 0, 7.36, 7.36)
-  hall.round(0, 0, 82.6, 4.18, 6.3, white, 3.16, 8, BRICK)
-  for (let i = 0; i < 8; i++) {
-    const g = hall.shift(0, 0, (i * Math.PI) / 4)
-    g.box(0, 3.18, 82.4, 0.48, 0.54, 16.82, beige)
-    g.box(0, 3.17, 99.1, 0.5, 0.55, 1.3, beige, 0, 0.13, 0.17)
-  }
-  for (const y of [88.39, 92.9, 98.31]) hall.round(0, 0, y, 3.79, 0.36, beige, 3.74, 8)
-  hall.round(0, 0, 98.64, 3.21, 3.17, copper, 1.38, 8)
-  hall.round(0, 0, 101.81, 1.38, 1.55, dark, 0.29, 8)
-}
-
 function square(b) {
   const g = new Frame(b, -4.9, 25.2)
   // Keep terrace colours and pedestrians stable after moving the 38 jets.
@@ -576,7 +530,6 @@ export function landmarks() {
   commerce(b)
   opera(b)
   cathedral(b)
-  cityHall(b)
   square(b)
   return b.finish()
 }

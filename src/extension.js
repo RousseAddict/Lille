@@ -6,6 +6,12 @@ import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  // Porte de Paris, the chapel and the surviving wings of Fort Saint-Sauveur.
+  34400614, 34400615, 34400616,
+  34401014, 34401015, 34401016, 34400867,
+  // Bell tower of Saint-Sauveur, Hermitage Gantois and its courtyard ranges.
+  34400995, 34400104, 34400105, 34400106, 34400107,
+  34400108, 34400109, 34400110, 34400111, 19916570,
   ...infillPlots.map(([id]) => id),
   ...reportedPlots.map(([id]) => id),
   ...stSoPlots.map(([id]) => id),

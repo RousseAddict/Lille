@@ -5,13 +5,17 @@ import { tree, bench } from './promenades.js'
 import { travellers, lamp } from './street.js'
 import { tile } from './paving.js'
 import { parked } from './streetsWest.js'
+import { sauveurChurch } from './sauveurChurch.js'
 import { congressPlots } from './congressPlots.js'
 import { cap, pavilion } from './pavilions.js'
 
 const white = 0xe3e4de,
   dark = 0x333e44
 export function congressQuarter(b) {
-  for (const lot of congressPlots) pavilion(b, lot)
+  for (const lot of congressPlots) {
+    if (lot[2] === 'saintSauveur') sauveurChurch(b, lot)
+    else pavilion(b, lot)
+  }
   const f = new Frame(b, 858, 506, -0.306)
   for (let s of [-1, 1]) {
     f.box(0, s * 25, 24.3, 11.3, 9.1, 2.46, 0x848989)

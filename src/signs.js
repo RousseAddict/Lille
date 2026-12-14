@@ -103,6 +103,7 @@ const shops = {
   bethune: ['RUE DE BÉTHUNE', 'bold 46px Arial', '#ffffff'],
   mango: ['MANGO', '51px Arial', '#fffef3'],
   solferino: ['RUE SOLFÉRINO', 'bold 48px Arial', '#ffffff'],
+  gantois: ['HERMITAGE GANTOIS', 'bold 48px Georgia', '#f1d397'],
   mairie: ['HÔTEL  DE  VILLE', 'bold 49px Georgia', '#f4cc78'],
   musee: ['PALAIS  DES  BEAUX-ARTS', 'bold 52px Georgia', '#f7db96'],
   republique: ['République • Beaux-Arts', 'bold 46px Arial', '#ffffff'],

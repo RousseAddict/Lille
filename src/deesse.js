@@ -14,7 +14,7 @@ const stone = 0xbfb8a9,
 const base = 12.51
 
 // A continuous grid shares the same boundary samples at each seam.
-function surface(f, n, m, point, col = metal, kind = BRONZE) {
+export function surface(f, n, m, point, col = metal, kind = BRONZE) {
   const grid = Array.from({ length: m + 1 }, (_, j) =>
     Array.from({ length: n + 1 }, (_, i) => f.p(...point(i / n, j / m, i, j))),
   )
@@ -68,7 +68,7 @@ function oval(f, x, y, z, rx, ry, rz, col = metal, n = 12, m = 7) {
 
 // Transport each cross-section along a curve so the elbow, wrist and fingers
 // meet on a shared ring even where the direction changes sharply.
-function sweep(f, knots, col = metal, sides = 10, kind = BRONZE) {
+export function sweep(f, knots, col = metal, sides = 10, kind = BRONZE) {
   const points = knots.map(([x, y, z]) => new Vector3(x, y, z))
   let axis = new Vector3(0, 0, 1)
   const rings = points.map((p, i) => {

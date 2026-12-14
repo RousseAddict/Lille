@@ -18,6 +18,13 @@ import {
   ROOFLIGHT,
 } from './geometry.js'
 import { print, rails, dormer, street } from './downtown.js'
+import { gantois } from './gantois.js'
+import { reduit } from './reduit.js'
+import { beffroi } from './beffroi.js'
+import { sash, archHead } from './stonework.js'
+import { lily } from './carving.js'
+import { bench, tree } from './promenades.js'
+import { porteParis } from './porteParis.js'
 import { fascia, sign } from './signs.js'
 import { tile, lights } from './paving.js'
 import { travellers } from './street.js'
@@ -558,6 +565,43 @@ function place(b) {
   fascia(m, 'republique', 0, -11.69, 4.83, 7.29, 0.75)
 }
 
+// The ceremonial elevation has a tall ground-floor arcade with ironwork,
+// paired upper windows, and a continuous ribbon of lights below the gables.
+function civicBay(f, w, front, entry) {
+  const glass = 0x485157
+  const n = front ? 4 : 3,
+    dx = (w - 1.35) / n
+  f.face(0, 0.035, 0.28, w - 0.51, 3.14, granite, LIMESTONE, 0, 0, w / 5, 0.63)
+  f.box(0, 0.162, 2.87, w, 0.52, 0.298, light)
+  for (let j = 0; j < n; j++) {
+    const x = (j + 0.5 - n / 2) * dx,
+      bw = dx * 0.708
+    if (!entry) {
+      const y = 1.11
+      f.box(x, 0.104, y, bw + 0.37, 0.25, 6.43, limestone, LIMESTONE)
+      sash(f, x, 0.244, y + 0.13, bw, 5.99, glass, light, 2, 4)
+      archHead(f, x, 0.27, y + 6.12, bw / 2, 0.61, 0.164, limestone, glass, 0.149, 11)
+      for (let k = 0; k < 5; k++) f.face(x + ((k - 2) * bw) / 5, 0.429, 2.96, 0.046, 1.49, iron)
+      for (let v of [3.12, 4.31, 4.45]) f.box(x, 0.443, v, dx, 0.061, 0.067, iron)
+    }
+    for (let y of [9.02, 12.66]) {
+      f.box(x, 0.103, y - 0.14, bw + 0.28, 0.242, 2.78, limestone)
+      sash(f, x, 0.241, y, bw, 2.42, glass, light, 2, 3)
+      archHead(f, x, 0.247, y + 2.412, bw / 2, 0.416, 0.15, light, 0xba835d, 0.127, 9)
+      f.box(x, 0.211, y - 0.195, bw + 0.48, 0.427, 0.152, light)
+    }
+    if (j && j % 2 === 0) f.box(x - dx / 2, 0.171, 8.39, 0.277, 0.459, 7.47, limestone)
+  }
+  if (front) {
+    f.box(0, 0.137, 16.49, w, 0.343, 2.87, limestone, LIMESTONE)
+    for (let k = -3; k <= 3; k++) {
+      const x = (k * (w - 0.84)) / 7
+      sash(f, x, 0.321, 16.71, 0.887, 1.689, glass, light, 1, 2)
+      archHead(f, x, 0.332, 18.41, 0.449, 0.327, 0.093, light, glass, 0.171, 7)
+    }
+  }
+}
+
 function mairie(b) {
   // The monumental west front turns away from the long Rue du Réduit wing.
   const hall = new Frame(b, 444, 726, -0.3)
@@ -565,24 +609,26 @@ function mairie(b) {
     f.box(0, -depth / 2, 0.061, w, depth, 19.71, white, BRICK)
     f.box(0, -depth / 2, 19.74, w + 0.511, depth + 0.634, 6.49, slate, SLATE, w - 0.048, 2.91)
     f.box(0, -depth / 2, 26.21, w, 3.22, 0.22, zinc)
-    let dx = w / n
+    const dx = w / n
     for (let j = 0; j < n; j++) {
       const x = dx * (j + 0.5 - n / 2)
-      print(f, CIVIC, [31, 634, 604, 1250], 0.81, 15.62, x, dx, 0.052)
-      for (let y of [3.21, 8.55, 14.88]) f.box(x, 0.063, y, dx, 0.31, 0.19, limestone)
-      for (let k = -2; k <= 2; k++) {
-        const v = x + k * dx * 0.174
-        f.face(v, 0.111, 16.77, dx * 0.138, 2.16, 0x54606a, CURTAIN, 0, 0, 2, 3)
-        f.box(v - dx * 0.075, 0.06, 16.66, 0.167, 0.264, 2.36, limestone)
-      }
+      const entry = entrance && j === Math.floor(n / 2)
+      civicBay(f.shift(x, 0), dx, entrance, entry)
+      for (let y of [3.21, 8.55, 15.91]) f.box(x, 0.063, y, dx, 0.31, 0.19, limestone)
+      if (!entrance)
+        for (let k = -2; k <= 2; k++) {
+          const v = x + k * dx * 0.174
+          f.face(v, 0.111, 16.77, dx * 0.138, 2.16, 0x54606a, CURTAIN, 0, 0, 2, 3)
+          f.box(v - dx * 0.075, 0.06, 16.66, 0.167, 0.264, 2.36, limestone)
+        }
       for (const side of sides) {
         const xx = x + side * (dx / 2 - 0.21)
         f.box(xx, 0.122, 0.54, 0.47, 0.69, 19.3, limestone, LIMESTONE)
         f.box(xx, 0.29, 15.27, 0.631, 0.61, 1.36, light, 0, 0.37, 0.56)
       }
-      if (j % 2 === 0 || entrance) {
+      if (entrance ? j % 2 === 0 : j % 3 === 0 || j === n - 1) {
         const g = f.shift(x, 0.436)
-        const r = entrance && j === Math.floor(n / 2) ? 7.78 : 5.14
+        const r = entry ? 7.51 : 4.28
         pediment(g, dx, 19.7, r, 0.046, 0xa9573a)
         for (let i = -1; i <= 1; i++) {
           const hh = r * (i === 0 ? 0.633 : 0.316)
@@ -591,6 +637,12 @@ function mairie(b) {
         }
         for (const side of sides)
           beam(g, [(side * dx) / 2, 19.7, 0.059], [0, 19.7 + r, 0.059], 0.244, light, 0.25)
+        for (let s of sides) {
+          g.box(s * (dx / 2 - 0.16), 0.13, 19.42, 0.41, 0.54, 1.56, limestone, 0, 0.21, 0.35)
+          for (let k = 1; k < 5; k++)
+            g.box((s * k * dx) / 10, 0.141, 19.75 + r * (1 - k / 5) - 0.269, 0.172, 0.261, 0.443, light)
+        }
+        if (entry) lily(g, 0, 25.62, 0.267, 0.57, light)
         finial(g, 0, 0, 19.58 + r, 0.24)
       } else for (const side of sides) dormer(f, side * dx * 0.202 + x, 20.24, 1.86, false)
     }
@@ -598,7 +650,17 @@ function mairie(b) {
     f.box(0, 0.075, 0.098, w, 0.591, 0.713, granite, LIMESTONE)
     for (let j = 0; j < n; j++) {
       const x = dx * (j + 0.5 - n / 2)
-      print(f.shift(x, -depth, pi), CIVIC, [31, 634, 604, 1250], 0.96, 18.23, 0, dx, 0.071)
+      const rear = f.shift(x, -depth, pi)
+      print(rear, CIVIC, [31, 634, 604, 1250], 0.96, 18.23, 0, dx, 0.071)
+      rear.box(dx * 0.471, 0.109, 1.04, 0.46, 0.611, 18.8, limestone)
+      for (let h of [3.21, 8.55, 16.34, 19.36]) rear.box(0, 0.08, h, dx, 0.32, 0.226, limestone)
+      dormer(rear.shift(0, -0.83), 0, 20.12, 1.94, false)
+      if (j % 3 === 1) {
+        f.box(x, -depth * 0.41, 24.04, 1.34, 1.06, 3.91, 0x9c4c32, BRICK)
+        f.box(x, -depth * 0.41, 27.92, 1.59, 1.27, 0.26, limestone)
+      }
+      for (let k = -2; k <= 2; k++) f.box(x + (dx * k) / 5, -depth / 2, 26.44, 0.071, 0.071, 0.62, iron)
+      f.box(x, -depth / 2, 27, dx, 0.061, 0.061, iron)
     }
   }
   function doorway(g) {
@@ -629,6 +691,29 @@ function mairie(b) {
     }
     for (let j = 0; j < 5; j++)
       g.box(0, 2.68 - j * 0.318, 0.122 + j * 0.096, 10.14, 4.29 - j * 0.636, 0.105, granite)
+    for (let s of sides) {
+      for (let j = 0; j < 3; j++) {
+        const x = s * (j + 0.5) * 1.083
+        g.box(x, 1.244, 0.626, 0.971, 0.166, 2.997, 0x765031)
+        g.face(x, 1.338, 0.814, 0.776, 1.191, 0x58351f)
+        g.face(x, 1.338, 2.16, 0.792, 1.287, 0x2e3534)
+        for (let k = -1; k <= 1; k++) g.face(x + k * 0.24, 1.361, 2.14, 0.049, 1.37, 0x96683a)
+      }
+      g.box(s * 0.176, 1.42, 1.344, 0.069, 0.135, 0.881, gold)
+      for (let j = 0; j <= 5; j++) {
+        const t = (j * pi) / 12
+        beam(
+          g,
+          [s * 0.84 * Math.cos(t), 3.64 + 0.84 * Math.sin(t), 1.235],
+          [s * 3.36 * Math.cos(t), 3.64 + 3.36 * Math.sin(t), 1.235],
+          0.089,
+          0x996b45,
+        )
+      }
+      g.round(s * 4.23, 1.86, 7.18, 0.306, 0.37, light, 0.48, 10)
+      lily(g, s * 4.02, 6.64, 1.539, 0.526, gold)
+    }
+    g.box(0, 1.23, 3.501, 6.9, 0.294, 0.223, 0x9d7149)
     g.box(0, 1.12, 7.46, 10.83, 1.65, 0.33, light)
     rails(g, 0, 1.869, 7.79, 10.56, 0.819)
     g.box(0, 1.96, 7.691, 5.96, 0.213, 0.891, iron)
@@ -644,7 +729,12 @@ function mairie(b) {
   for (let i = 0; i < 12; i++) {
     const strip = tower.shift(0, 0, (i * pi) / 6)
     strip.box(0, 2.98, 1, 0.29, 0.46, 24.86, limestone)
-    strip.face(0.713, 2.995, 20.05, 0.841, 3.71, 0x333c49)
+    for (let y of [4.32, 9.32, 14.36, 20.17]) {
+      strip.box(0, 3.081, y, 1.18, 0.225, 3.46, limestone)
+      sash(strip, 0, 3.209, y + 0.13, 0.835, 3.17, 0x384451, light, 1, 4)
+      strip.box(0, 3.115, y - 0.084, 1.32, 0.361, 0.156, light)
+    }
+    strip.box(0, 3.12, 23.95, 0.59, 0.54, 1.33, light)
   }
   for (const y of [15.3, 19.4, 24.1, 25.64]) tower.round(0, 0, y, 3.42, 0.42, light, 3.54, 12)
   tower.round(0, 0, 26, 3.56, 1.16, slate, 1.93, 12, SLATE)
@@ -653,6 +743,14 @@ function mairie(b) {
   wing(hall.shift(151, 67.52, -pi / 2), 46.19, 16.09, 5)
   for (let x of [57, 107]) wing(hall.shift(x, 67.3, pi / 2), 21.85, 12.92, 3)
   hall.box(82, 68, 0, 118, 19, 9, 0x728495, ROOFLIGHT)
+  for (let x of [42, 82, 128]) {
+    const w = x === 82 ? 33 : 16
+    hall.box(x, 68, 8.92, w, 15, 3.42, 0x728495, ROOFLIGHT, w, 4.77)
+    for (let k = 0; k <= w; k += 2) {
+      for (let s of sides)
+        beam(hall, [x + k - w / 2, 9.04, 68 + 7.49 * s], [x + k - w / 2, 12.39, 68 + 2.37 * s], 0.123, zinc)
+    }
+  }
   tile(west, 0, 19, 0.081, 107, 62, 0xb5ab9e, FLAGS)
   tile(west, 0, 15, 0.098, 12.15, 31.7, 0xd6cec1, SETTS)
   tile(west, -38, 26, 0.111, 43, 41, 0xbcb2a4, SETTS)
@@ -665,14 +763,37 @@ function mairie(b) {
       g.box(0, 0, 0.46, 1.094, 4.45, 0.29, 0x565d32)
     }
   }
+  const random = rng(229)
+  for (let s of sides) {
+    for (let j = 0; j < 3; j++) {
+      const u = s * (13 + j * 5.42)
+      bench(west.shift(u, 7.74, pi))
+      tree(west, u, 23.87, 7.42 + random() * 3.2, random)
+    }
+    for (let j = 0; j < 32; j++) {
+      const x = s * (7.61 + random() * 0.86)
+      west.round(
+        x,
+        8.1 + j * 0.58,
+        0.152,
+        0.288,
+        0.34 + random() * 0.42,
+        j % 5 === 1 ? 0x9d6a68 : 0x68843c,
+        0.124,
+        6,
+      )
+    }
+  }
   travellers(west.shift(0, 15), 18, 10, 22, 67, 0.103, false)
 }
 
 export function civicDistrict() {
-  return [sacreCoeur, museum, prefecture, place, mairie].map((draw) => {
+  return [sacreCoeur, museum, prefecture, place, mairie, porteParis, beffroi, reduit, gantois].map((draw) => {
     const batch = new Batch()
     draw(batch)
-    return batch.finish()
+    const mesh = batch.finish()
+    if (draw === porteParis || draw === beffroi) mesh.preserveFaces = true
+    return mesh
   })
 }
 
