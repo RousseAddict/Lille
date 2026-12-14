@@ -1,0 +1,45 @@
+src/stations.js
+  s_979669f61c6795::t_1920bf46fce61f 896-899
+tests/panel.js
+  s_979669f61c6795::t_fce1b45f89d91a 85-88,91-94
+src/mobile.js
+  s_979669f61c6795::t_3580c982dcae5f 12-13,15-17,19-24,56-58,68,78-79,82-92,96,100-101,112,118-121,139-140,142,144,148-149,152,157
+  s_979669f61c6795::t_89ddf11d0c9311 14,18,26-52,59,65-66
+  s_979669f61c6795::t_c3c0370dd6ff87 25
+src/atlases.js
+  s_979669f61c6795::t_6bbfadf702501e 1-14
+public/style.css
+  s_979669f61c6795::t_1920bf46fce61f 1125,1138-1142,1254
+tests/mobile.js
+  s_979669f61c6795::t_e48f7b1f037945 8-34,50-51,85,103,113-127,131,155-178
+  s_979669f61c6795::t_0ead3fffb458aa 2,4,104-112,128
+tests/phone.js
+  s_979669f61c6795::t_fce1b45f89d91a 18,24-27
+scripts/mobile.mjs
+  s_979669f61c6795::t_f45e1c20dc263e 85-88
+  s_979669f61c6795::t_6bbfadf702501e 16-17,26,28-43,47-56
+src/render.js
+  s_979669f61c6795::t_89ddf11d0c9311 2,841,1002-1003
+  s_979669f61c6795::t_f45e1c20dc263e 769
+  s_979669f61c6795::t_b96f6adc2d7c17 3,728-730,749-768,770,772,783,796,815-819,842,1001
+src/main.js
+  s_979669f61c6795::t_89ddf11d0c9311 151
+README.md
+  s_979669f61c6795::t_fce1b45f89d91a 43-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "82c6956dfc3a644c96ac549d04ef70937f10b980",
+  "prompts": {},
+  "sessions": {
+    "s_979669f61c6795": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a274bd-2699-7b52-95f0-a552067e4ada",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
