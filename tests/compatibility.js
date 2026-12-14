@@ -41,6 +41,8 @@ export async function checkCompatibility(browser) {
     await ready('map')
     const canvas = page.locator('#city')
     const pin = page.locator('#addressPin')
+    // The first map frame positions the pin after the loading indicator hides.
+    await pin.waitFor({ state: 'visible' })
     const initial = await pin.boundingBox()
     await page.mouse.move(70, 220)
     await page.mouse.down()

@@ -64,7 +64,7 @@ Tap **…** for display quality, lighting, reset, touch instructions and fullscr
 
 The hosted site streams nearby geometry from `mobile/` on touch devices. Keep this directory with the rest of the build. The first buildings appear before the skyline finishes loading. Moving to another neighbourhood can briefly show the aerial map while new buildings arrive. Desktop Standard and standalone 3D use the full city model.
 
-The [mobile build](scripts/mobile.mjs) packs the aerial imagery and architectural textures into WebP atlases. The [automatic profile](src/profiles.js) uses Ultra when the browser exposes up to 2 GiB of device memory or two logical processors. Otherwise it uses Light if the browser requests data saving, reports up to 4 GiB of device memory or exposes at most four logical processors. With no such signals, it uses Standard.
+The [mobile build](scripts/mobile.mjs) packs the aerial imagery and architectural textures into WebP atlases. The [automatic profile](src/profiles.js) starts in Standard by default. It uses Ultra for devices reporting at most 2 GiB of memory or at most two logical processors. Otherwise, it uses Light when data saving is enabled or the browser reports at most 4 GiB of memory. A phone reporting four logical processors and no memory estimate starts in Standard and can step down if rendering stays slow.
 
 | Profile | Resident tile geometry | Simultaneous tile downloads | Maximum rendered pixels | Shadow map |
 | --- | ---: | ---: | ---: | ---: |

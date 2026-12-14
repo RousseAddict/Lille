@@ -15,5 +15,7 @@ export const ultra = {
 
 export function mobileQuality({ deviceMemory, hardwareConcurrency, connection }) {
   if (deviceMemory <= 2 || hardwareConcurrency <= 2) return ultra
-  return connection?.saveData || deviceMemory <= 4 || hardwareConcurrency <= 4 ? light : standard
+  // WebKit can report four logical processors even on faster phones.
+  // Let measured frame times guide further reductions during navigation.
+  return connection?.saveData || deviceMemory <= 4 ? light : standard
 }

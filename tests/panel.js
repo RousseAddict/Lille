@@ -83,17 +83,19 @@ function measure([width, height, side = 0, top = 0, bottom = 0]) {
 }
 
 export async function checkPanel(browser, mode = 'standard') {
-  const page = await browser.newPage({ ...devices['iPhone 13'], locale: 'en-US', reducedMotion: 'reduce' })
+  const page = await browser.newPage({ ...devices['iPhone 13 Pro Max'], locale: 'en-US', reducedMotion: 'reduce' })
   try {
     await page.addInitScript(() => {
-      Object.defineProperty(navigator, 'deviceMemory', { value: 8 })
-      Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 })
+      Object.defineProperty(navigator, 'deviceMemory', { value: undefined })
+      Object.defineProperty(navigator, 'hardwareConcurrency', { value: 4 })
     })
     const url = await serveSite(page, process.cwd())
     await page.goto(mode === 'standard' ? url : url + '?mode=' + mode)
     await page.locator('#progress[hidden]').waitFor({ state: 'attached' })
     assert.equal(await page.locator('body').getAttribute('data-mode'), mode)
     if (mode === 'standard') {
+      assert.equal(await page.locator('#quality').inputValue(), 'auto')
+      assert.equal(await page.locator('#quality option:checked').textContent(), 'Auto · Standard')
       const textures = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name))
       assert(textures.some((path) => path.endsWith('/standard/architecture.webp')))
       assert(!textures.some((path) => path.includes('/light/')))

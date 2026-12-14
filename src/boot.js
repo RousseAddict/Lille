@@ -104,7 +104,7 @@ const fallback = () => {
 window.lilleDisplay = { mode, limited, ready: stopped, fallback, change, automatic: choice === 'auto' }
 document.body.dataset.mode = mode
 selector.setAttribute('aria-label', fr ? 'Qualité d’affichage' : 'Display quality')
-const short = fr ? ['3D', 'Légère', 'Ultra', '2D', 'Images'] : ['3D', 'Light', 'Ultra', '2D', 'Photos']
+const short = fr ? ['Standard', 'Légère', 'Ultra', '2D', 'Images'] : ['Standard', 'Light', 'Ultra', '2D', 'Photos']
 modes.forEach((name, i) => {
   const label = name === 'auto' && choice === name && !recovered ? 'Auto · ' + short[modes.indexOf(mode) - 1] : labels[i]
   const option = new Option(label, name)
