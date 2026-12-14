@@ -291,6 +291,22 @@ Follow `#bateliers` past the [Jardin Gandhi](https://www.lille.fr/Actualites/Gan
 - [Behind Porte de Douai](Lille-Deliot.jpg) explore [the former Le Blan mill campus](https://iaelille.fr/decouvrir-notre-ecole/nos-campus/campus-moulins/) with `#droit` or `#deliot`. See [Zigzag’s Novalille scheme](https://www.zigzag-architecture.com/works/novalille-bureaux-commerces-et-252-logements/) from `#alain` and `#novalille`. The campus gallery, balcony spacing and courtyard planting are reconstructions.
 - [From the port to the Citadelle](Lille-Haute-Deule.jpg) use `#jouhaux`, `#bras`, `#ory`, `#soubise` and `#hautedeule`. The new water polygons share the port outline at the cut and follow the two branches past the park to the Esplanade and the République footbridge. Deck profiles, boats and towpath details are illustrative.
 
+## Nine places to explore
+
+[Compare the nine views](Lille-sites.jpg) or open the interactive scene at each location. The rows below follow the same order as the preview. The original reports retain the camera position and pin.
+
+| Report | Open in Lille 3D | What to look for |
+| --- | --- | --- |
+| [#1](https://github.com/RousseAddict/Lille/issues/1) | [Collège Carnot](https://rousseaddict.github.io/Lille/#collegecarnot) | The sports court and running lanes face the boulevard. Across the school, paths cross [Jardin Line Renaud](https://rousseaddict.github.io/Lille/#linerenaud). |
+| [#2](https://github.com/RousseAddict/Lille/issues/2) | [Hospice Comtesse](https://rousseaddict.github.io/Lille/#courscomtesse) | The bell tower and slate roofs frame two courtyards. |
+| [#3](https://github.com/RousseAddict/Lille/issues/3) | [Square Morisson](https://rousseaddict.github.io/Lille/#fosses) | The frontage turns from Rue des Fossés towards Rue Pierre Dupont. |
+| [#4](https://github.com/RousseAddict/Lille/issues/4) | [Rue d’Amiens](https://rousseaddict.github.io/Lille/#amiens) | The street runs alongside Le 31 from Rue de Béthune to Rue du Molinel. |
+| [#5](https://github.com/RousseAddict/Lille/issues/5) | [Place Richebé](https://rousseaddict.github.io/Lille/#richebe) | Brick, balconies and a shopfront wrap the corner on Rue du Molinel. |
+| [#6](https://github.com/RousseAddict/Lille/issues/6) | [Hôtel des Postes](https://rousseaddict.github.io/Lille/#hotelpostes) | A copper dome crowns the rotunda at the corner of Rue Inkermann. |
+| [#7](https://github.com/RousseAddict/Lille/issues/7) | [Lycée Fénelon](https://rousseaddict.github.io/Lille/#fenelon) | Dormers and red brick piers surround the school courtyard. |
+| [#8](https://github.com/RousseAddict/Lille/issues/8) | [Ekla](https://rousseaddict.github.io/Lille/#ekla) | The office block and housing face the elevated road over Rue de la Chaude Rivière and the tracks. |
+| [#9](https://github.com/RousseAddict/Lille/issues/9) | [Halles Centrales](https://rousseaddict.github.io/Lille/#hallescentrales) | The car park faces the supermarket beneath four lantern roofs and a raised central nave. |
+
 ## Street and building checks
 
 [Compare four junctions](Lille-Carrefours.jpg) at Nationale and Liberté, Solférino and Vauban, Carnot and Rue des Arts, and Montebello. The [road joins](src/junctions.js) extend the road surface through adjacent kerbs and check the crossings before placing stripes. The pedestrian lane at `#ruedebris` passes beneath a vaulted upper storey.
