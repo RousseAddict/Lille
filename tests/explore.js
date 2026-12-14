@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 331, 'view selector')
+  assert((await page.locator('.card').count()) === 351, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -442,6 +442,26 @@ export async function explore(page, base, standalone = false) {
     'Apple Store Lille · rue Faidherbe',
     'Apple Lille · les vitrines',
     'Apple Lille · la rotonde',
+    'Rue de Valmy · face au musée',
+    'Rue Gauthier-de-Châtillon',
+    'Beaux-Arts · aile de verre',
+    'Beaux-Arts · cour et reflets',
+    'Rue Baptiste-Monnoyer',
+    'Cour du Beau Bouquet',
+    'Cour de Pologne',
+    'Rue du Palais-de-Justice',
+    'Lloyd Continental · place du Concert',
+    'Conservatoire · rue Alphonse-Colas',
+    'Ancien palais de justice · cour',
+    'Ancien palais de justice · couronnement',
+    'Rue de Gand · hors les murs',
+    'Rue du Nord · vers Saint-Ruth',
+    'Rue de la Caserne Saint-Ruth',
+    'Saint-Ruth · les cours',
+    'Avenue Adolphe-Max',
+    'Stade Adolphe-Max',
+    'Le Cerisier · rue Saint-Joseph',
+    'Rue Saint-André · rue des Archives',
     'Citadelle',
     'Lille Panorama',
     'Grand’Place',

@@ -39,6 +39,18 @@ import { rameau, avila } from './rameau.js'
 import { squares } from './squares.js'
 import { gilles } from './gilles.js'
 import { residenceBeffroi } from './residenceBeffroi.js'
+import { cerisier } from './cerisier.js'
+import {
+  saintJosephPlots,
+  ypresPlots,
+  gandPlots,
+  chatillonPlots,
+  valmyPlots,
+  monnoyerPlots,
+} from './surveyPlots.js'
+import { surveyedBuilding } from './salengroBuildings.js'
+import { adolphe, gandCourt, smallCourts, pontNeufCourts } from './oldCourts.js'
+import { concert, rueDuNord, saintRuth } from './northQuarter.js'
 import { salengroBuildings } from './salengroBuildings.js'
 import { civicStreetscape } from './salengro.js'
 import { replacedStreet } from './salengroMap.js'
@@ -56,6 +68,17 @@ import { Batch } from './geometry.js'
 import { lebas, oldTown, boulevard, republicEdges } from './promenades.js'
 import { sebastopol, siecle, saintMichel } from './auditoriums.js'
 import { elevations } from './elevations.js'
+
+const districtBlocks = [
+  saintJosephPlots,
+  ypresPlots,
+  gandPlots,
+  chatillonPlots,
+  valmyPlots,
+  monnoyerPlots,
+].map((plots) => (b) => {
+  for (const plot of plots) surveyedBuilding(b, plot)
+})
 
 export function* districts(roads = []) {
   yield* elevations()
@@ -102,10 +125,24 @@ export function* districts(roads = []) {
     flandresBridge,
     fives,
     cail,
-    (b) => oldPaving(b, perimeterStreets.filter((s) => !replacedStreet(s)), true),
+    (b) =>
+      oldPaving(
+        b,
+        perimeterStreets.filter((s) => !replacedStreet(s)),
+        true,
+      ),
     civicStreetscape,
     residenceBeffroi,
     salengroBuildings,
+    concert,
+    rueDuNord,
+    saintRuth,
+    adolphe,
+    gandCourt,
+    smallCourts,
+    pontNeufCourts,
+    cerisier,
+    ...districtBlocks,
     saintSauveur,
     wault,
     esplanade,
@@ -155,7 +192,11 @@ export function* districts(roads = []) {
     b.roads = roads
     model(b)
     const mesh = b.finish()
-    if (model === salengroBuildings || model === residenceBeffroi) mesh.fineDetails = true
+    if (
+      districtBlocks.includes(model) ||
+      [salengroBuildings, residenceBeffroi, concert, rueDuNord, saintRuth].includes(model)
+    )
+      mesh.fineDetails = true
     yield mesh
   }
   const joins = new Batch()

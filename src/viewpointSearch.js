@@ -48,7 +48,20 @@ const groups = {
   'Rue Saint-Sauveur mairie de Lille': 'laurent debierre',
   'Pont de Flandres passerelle quais': 'quaisflandres javary',
   'Tribunal judiciaire de Lille OMA nouveau palais de justice': 'tribunal parvisjustice toitjustice',
-  'Ancien palais de justice avenue du Peuple-Belge': 'justice',
+  'Ancien palais de justice avenue du Peuple-Belge': 'justice courjustice toitpalais',
+  'Rue du Palais de Justice': 'ruepalais lloyd',
+  'Ancien siège Lloyd Continental rue Alphonse Colas': 'lloyd',
+  'Conservatoire de Lille place du Concert': 'conservatoire',
+  'Palais des Beaux Arts musée': 'musee lame reflets',
+  'Rue de Valmy rue Jeanne d’Arc': 'valmy',
+  'Rue Gauthier de Chatillon Nicolas Leblanc': 'chatillon',
+  'Arrière du musée bâtiment lame miroir verrière Ibos Vitart': 'lame reflets',
+  'Rue du Nord rue du Rempart': 'ruedunord',
+  'Caserne Saint Ruth rue du Nord': 'saintruth casernerue',
+  'Rue de la Porte d’Ypres stade Adolphe Max': 'adolphemax stademax',
+  'Le Cerisier Coldefy 14 avenue du Peuple Belge': 'cerisier',
+  'Rue Saint André rue du Pont Neuf': 'archives',
+  'Rue de Gand parking': 'gandnord',
   'Rue des Bateliers': 'tribunal parvisjustice toitjustice bateliers gandhi',
   'Plaine Winston Churchill': 'bateliers gandhi',
   'Carrefour Schuman Coubertin rue du Général de Gaulle': 'schuman coubertin',
@@ -84,6 +97,7 @@ const groups = {
   'Vue aérienne ensemble overview': 'panorama',
   Centre: `
     grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse bronze alcide
+    valmy chatillon lame reflets monnoyer
     nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
     laurent debierre paulduez tournai citeadmin citezenith facepalais biotope hautsdefrance javary quaisflandres
     parvissalengro simonvollant vollant13 denain residencebeffroi mauroy mauroy121 kennedy ruereduit
@@ -95,6 +109,7 @@ const groups = {
     neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire fosses amiens richebe hotelpostes fenelon hallescentrales bethanie arcuriales deconynck aiglon pas mendes ruesiecle comptes
   `,
   'Vieux-Lille old town': `
+    cerisier archives beaubouquet pologne ruepalais lloyd conservatoire courjustice toitpalais gandnord ruedunord casernerue saintruth adolphemax stademax
     vieux collegecarnot linerenaud courscomtesse treille jardins oignons monnaie comtesse angleterre gand bettignies chaussee esquermoise
     meert royale wault bassin minimes facade deule napoleon champ catherine basse rousseau doudin
     royalenord standre princesse ruesaintandre voltaire concert sucres pontneuf peuple justice

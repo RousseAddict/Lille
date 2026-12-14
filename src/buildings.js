@@ -1,8 +1,21 @@
-import { Batch, Frame, rng, tint, WALL, WALLPLAIN, CURTAIN, GLASS, TERRACE, WORKSHOP } from './geometry.js'
-import { HOUSE, FLATS, OFFICE, DEPOT, STRIP, modules, facadeColor } from './frontage.js'
+import {
+  Batch,
+  Frame,
+  rng,
+  tint,
+  BRICK,
+  LIMESTONE,
+  WALL,
+  WALLPLAIN,
+  CURTAIN,
+  GLASS,
+  TERRACE,
+  WORKSHOP,
+} from './geometry.js'
+import { HOUSE, FLEMISH, ASHLAR, FLATS, OFFICE, DEPOT, STRIP, modules, facadeColor } from './frontage.js'
 const clamp = (a, lo, hi) => Math.min(hi, Math.max(lo, a))
 
-function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
+function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief, survey) {
   const n = ends[0]
   let best = Infinity,
     u = 0,
@@ -97,10 +110,18 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
     (px > 590 && px < 782 && pz > 190 && pz < 334) ||
     (px > -82 && px < 295 && pz > -534 && pz < -196)
   const local =
-    saintSo || (generic && (central || fives || (px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000)))
+    survey ||
+    saintSo ||
+    (generic && (central || fives || (px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000)))
   const housingBlock = h > 13.2 || best > 445
-  const finish =
-    (industrial && (!saintSo || h < 11)) || (h < 4.1 && best > 98)
+  // Deep modern blocks keep their measured floor grid. Smaller plots
+  // alternate brick and dressed stone with the longer bays near République.
+  const historic = survey && h >= 4.1 && h < 23 && best < 1575 && !(industrial && h < 7 && best > 340)
+  const finish = historic
+    ? type === 1 || (pz < 0 ? style < 6 : style < 3)
+      ? FLEMISH
+      : ASHLAR
+    : (industrial && (!saintSo || h < 11)) || (h < 4.1 && best > 98)
       ? DEPOT
       : !housingBlock
         ? HOUSE
@@ -151,7 +172,23 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
                 : WALL
       const bays = Math.max(1, Math.round(len / (shed ? 5.8 : 2.86)))
       const floors = Math.max(1, Math.round(h / 3.37))
-      if (local && len > 1.65 && h >= 2.35) {
+      const role = survey ? (survey[i >> 3] >>> ((i & 7) * 2)) & 3 : undefined
+      if (survey && (role === 1 || len < 1.46 || h < 2.35)) {
+        // Blind gables and party walls are masonry, without false openings.
+        const material = finish === ASHLAR || finish === FLATS ? LIMESTONE : BRICK
+        b.quad(
+          [x, -0.12, z],
+          [xx, -0.12, zz],
+          [xx, h, zz],
+          [x, h, z],
+          material === BRICK ? 0x985940 : 0xc4b9a8,
+          material,
+          0,
+          0,
+          len / 5,
+          h / 5,
+        )
+      } else if (local && (survey || len > 1.65) && h >= 2.35) {
         const [left, right] = reverse ? [q, p] : [p, q]
         const [count, levels] = modules(len, h, finish)
         const [a, c] = left,
@@ -169,7 +206,21 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
           count,
           levels,
         )
-        relief.push(a, c, d, e, h, eaves ? rise : 0, count, levels, finish, style)
+        // A separate mesh already occupies role zero. Preserve the
+        // complete base wall but never add a second set of projections.
+        if (!survey || role >= 2)
+          relief.push(
+            a,
+            c,
+            d,
+            e,
+            h,
+            eaves ? rise : 0,
+            count,
+            levels,
+            finish,
+            survey ? style + (role === 3 ? 16 : 8) : style,
+          )
       } else {
         if ((housing || shed || (generic && modern)) && start === 0 && len > 2.8) {
           const eaves = rise && Math.abs(q[2] - p[2]) < len * 0.31 && Math.abs(p[2]) > span * 0.73
@@ -214,7 +265,7 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
           b.tri(c, q[3], t[3], g, WALLPLAIN)
         } else b.quad(a, c, q[3], p[3], g, WALLPLAIN)
       }
-      if (!detail || len < 3 || h < 5 || modern) continue
+      if (survey || !detail || len < 3 || h < 5 || modern) continue
       const frame = new Frame(b, x, z, Math.atan2(dz, dx))
       frame.box(len * 0.5, 0, h - 0.22, len, 0.42, 0.22, 0xb7ab9b)
       if (!rise || Math.abs(q[2] - p[2]) > len * 0.3 || Math.abs(p[2]) < span * 0.82) continue
@@ -243,7 +294,7 @@ export async function generate(res, emit) {
   const data = new Int16Array(
     await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
   )
-  const relative = data[0] === -32768 && (data[1] === 2 || data[1] === 3)
+  const relative = data[0] === -32768 && (data[1] === 2 || data[1] === 3 || data[1] === 4)
   let i = relative ? 2 : 0
   while (i < data.length) {
     const x = data[i++],
@@ -284,8 +335,11 @@ export async function generate(res, emit) {
           cz = (Math.min(...zs) + Math.max(...zs)) * 0.5
         tall.push([cx, cz, h + pitch, Math.max(...pts.map(([x, z]) => Math.hypot(x - cx, z - cz)))])
       }
-      building(b, pts, ends, data.subarray(i, i + nt * 3), h, pitch, type, r, detail, relief)
+      const faces = data.subarray(i, i + nt * 3)
       i += nt * 3
+      const survey = type & 16 ? data.subarray(i, i + Math.ceil(n / 8)) : null
+      if (survey) i += survey.length
+      building(b, pts, ends, faces, h, pitch, type, r, detail, relief, survey)
     }
     const batch = b.finish()
     const fronts = new Float32Array(relief)

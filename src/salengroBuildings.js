@@ -148,7 +148,7 @@ function house(f, id, h, rise, style) {
   const dx = (w - 0.403) / n,
     levels = Math.max(1, Math.round((h - g) / (rich ? 3.51 : 3.215))),
     dy = (h - g - 0.41) / levels
-  const retail = (f.z < 563 || id === 34400554 || id === 34400474) && style !== 'ecole'
+  const retail = ((f.z > 0 && f.z < 563) || id === 34400554 || id === 34400474) && style !== 'ecole'
   const trim = style === 'enduit' ? stone[(id + 1) % 4] : bone
   f.face(0, 0.031, 0.119, w, g - 0.11, limestone, LIMESTONE, 0, 0, w / 5, 1)
   if (rich) for (let y = 0.52; y < g - 0.15; y += 0.43) f.face(0, 0.058, y, w, 0.033, grey)
@@ -333,7 +333,7 @@ function corner(f, h) {
   ])
     g.round(0, 0, h + y, r, d, zinc, top, 24, ZINC)
 }
-function draw(b, [id, h, rise, style, finish, ...data]) {
+export function surveyedBuilding(b, [id, h, rise, style, finish, ...data]) {
   const rings = data.map(([, ...p]) => p)
   const pastel = style === 'pierre' || style === 'enduit' || style === 'fins'
   const newer = style === 'ciment' || style === 'kennedy'
@@ -358,7 +358,17 @@ function draw(b, [id, h, rise, style, finish, ...data]) {
         h / 5,
       )
       if (flags[i] === '0' || f.w < 1.49) continue
-      if (id === 34400492 && flags[i] === '2') thirteen(f)
+      if (style === 'garage') {
+        if (f.w < 4.36 && (flags[i] === '2' || (id === 34407428 && f.z < -1103))) {
+          const width = Math.min(2.69, f.w - 0.313)
+          f.face(0, 0.03, 0.152, width, 2.34, iron)
+          for (let k = 0; k < 13; k++)
+            f.face(0, 0.063, 0.199 + k * 0.17, width - 0.146, 0.158, shop[id % shop.length])
+          f.box(0, 0.088, 2.48, width + 0.228, 0.277, 0.178, limestone)
+          f.box(0, 0.111, 1.135, 0.219, 0.065, 0.055, bone)
+        }
+        f.box(0, 0.063, h - 0.149, f.w + 0.14, 0.38, 0.171, zinc)
+      } else if (id === 34400492 && flags[i] === '2') thirteen(f)
       else if (flags[i] === '1' || h < 6.6 || f.w < 2.37 || style === 'cour') secondary(f, h, id, style)
       else if (newer || style === 'annexe' || style === 'fins') office(f, id, h, style)
       else house(f, id, h, rise, style)
@@ -368,7 +378,7 @@ function draw(b, [id, h, rise, style, finish, ...data]) {
   roof(b, rings, h, rise, finish, style)
 }
 export function salengroBuildings(b) {
-  for (const lot of salengroPlots) draw(b, lot)
+  for (const lot of salengroPlots) surveyedBuilding(b, lot)
 }
 
 // No. 13 has two unequal bays. The projecting oriel and its pediment

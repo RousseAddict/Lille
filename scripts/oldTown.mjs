@@ -287,4 +287,5 @@ export function historicEdges(buildings, simplify, detailed, roofs) {
       data +
       '\n}\n',
   )
+  return rows
 }

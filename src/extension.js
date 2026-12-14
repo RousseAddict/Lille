@@ -1,3 +1,4 @@
+import { saintJosephPlots, ypresPlots, gandPlots, chatillonPlots, valmyPlots, monnoyerPlots, concertPlots, nordPlots, ruthPlots } from './surveyPlots.js'
 import { beffroiResidenceIds, salengroPlots } from './salengroPlots.js'
 import { infillPlots } from './infillPlots.js'
 import { reportedPlots } from './reportedPlots.js'
@@ -7,6 +8,14 @@ import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  // Lloyd Continental and the light court inside the old Palais de Justice.
+  34404908, 34404999,
+  21052668, // Le Cerisier, at Rue Saint-Joseph.
+  ...[...saintJosephPlots, ...ypresPlots, ...gandPlots].map(([id]) => id),
+  // The mirror wing and its courtyard on rue de Valmy.
+  34399367, 34399366,
+  ...[...chatillonPlots, ...valmyPlots, ...monnoyerPlots].map(([id]) => id),
+  ...[...concertPlots, ...nordPlots, ...ruthPlots].map(([id]) => id),
   // Maison de Gilles de la Boë, both street frontages.
   34403179, 34403343, 34403344, 34403345, 34403346, 34403347, 34403348,
   ...beffroiResidenceIds,

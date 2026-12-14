@@ -33,8 +33,8 @@ const wms =
   'https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&FORMAT=image/jpeg&CRS=CRS:84&'
 const wfs =
   'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=BDTOPO_V3:batiment&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&COUNT=5000&PROPERTYNAME=geometrie,hauteur,altitude_maximale_toit,altitude_minimale_sol,nature,nombre_d_etages,materiaux_de_la_toiture&BBOX='
-const box = (x, z, w) =>
-  [3.0635 + x / 70750, 50.63715 - (z + w) / 111240, 3.0635 + (x + w) / 70750, 50.63715 - z / 111240]
+const box = (x, z, w, h = w) =>
+  [3.0635 + x / 70750, 50.63715 - (z + h) / 111240, 3.0635 + (x + w) / 70750, 50.63715 - z / 111240]
     .map((a) => a.toFixed(8))
     .join(',')
 async function ensure(name, url) {
@@ -60,7 +60,7 @@ for (const [name, width, resolution, west = -width / 2, north = -width / 2] of [
     name + '.jpg',
     wms + 'WIDTH=' + resolution + '&HEIGHT=' + resolution + '&BBOX=' + box(west, north, width),
   )
-  if (!existsSync(assets + name + '.webp'))
+  if (name !== 'old' && !existsSync(assets + name + '.webp'))
     execFileSync('magick', [
       file,
       '-resize',
@@ -70,6 +70,21 @@ for (const [name, width, resolution, west = -width / 2, north = -width / 2] of [
       assets + name + '.webp',
     ])
 }
+// The central 3 px/m image keeps its original pixels. Pack a strip of the
+// northern orthophoto down the right edge to stay within one 4096² sampler.
+const insets=[["vieuxNord",-976,-1424,1536,974,3072,1948],["vieuxOuest",-930,-501,490,462,980,924],["beauxArts",-334,469,551,534,1102,1068]]
+for (const [name,x,z,w,h,n,m] of insets)
+  await ensure(name+'.jpg',wms+'WIDTH='+n+'&HEIGHT='+m+'&BBOX='+box(x,z,w,h))
+const north=dir+'/vieuxNord.jpg'
+execFileSync('magick',[
+ '-size','4096x4096','xc:#756d61',
+ dir+'/old.jpg','-geometry','+0+1024','-composite',
+ '(',north,'-crop','3072x974+0+0','+repage','-resize','2560x1024!',')','-geometry','+0+0','-composite',
+ '(',north,'-crop','3072x974+0+974','+repage','-resize','2560x1024!','-rotate','90',')','-geometry','+3072+1024','-composite',
+ '(',dir+'/vieuxOuest.jpg','-resize','768x1024!',')','-geometry','+2560+0','-composite',
+ '(',dir+'/beauxArts.jpg','-resize','768x1024!',')','-geometry','+3328+0','-composite',
+ '-quality','86',assets+'old.webp'
+])
 const core = execFileSync('magick', [dir + '/city.jpg', '-depth', '8', 'rgb:-'], { maxBuffer: 52e6 })
 // Preserve one metre samples and the original grid origin in the core.
 const west = execFileSync(
@@ -121,6 +136,7 @@ paste(campus, -3072, 2048, 3072, 2048)
 paste(west, -2560, 640, 1536, 1536)
 paste(core, -2048, -2048, 4096, 4096)
 paste(lower, -2048, 2048, 3072, 512)
+import { streetSurvey } from './survey.mjs'
 import { historicEdges } from './oldTown.mjs'
 import { rim } from '../src/citadelle.js'
 import { oldStreets } from '../src/oldStreets.js'
@@ -359,7 +375,12 @@ function behindFront(ring, distance) {
   }
   return out
 }
-historicEdges(buildings, simplify, detailed, streetRoofs)
+const streets = historicEdges(buildings, simplify, detailed, streetRoofs)
+const survey = streetSurvey(buildings, [
+  ...streets,
+  ...[frontages, blocks, avenues, westBlocks, southBlocks, waterBlocks]
+    .flatMap((source) => Object.values(source)).flat(),
+])
 let count = 0
 for (const { geometry, properties: p, id } of buildings.values())
   for (const polygon of geometry.coordinates) {
@@ -425,6 +446,7 @@ for (const { geometry, properties: p, id } of buildings.values())
     const industrial =
       /industriel|agricole|entrepôt/i.test(p.nature) ||
       (x < -2200 && z > 900 && z < 1660 && Math.abs(ShapeUtils.area(outer)) > 80000)
+    const sides = survey.scan(id, x, z, outer, holes)
     const record = cell(x, z)
     record.push(
       points.length,
@@ -432,10 +454,11 @@ for (const { geometry, properties: p, id } of buildings.values())
       triangles.length,
       Math.round(h * 10),
       Math.round(pitch * 10),
-      roof | (generic ? 4 : 0) | (industrial ? 8 : 0),
+      roof | (generic ? 4 : 0) | (industrial ? 8 : 0) | (sides ? 16 : 0),
       ...holes.map((a) => a.length),
       ...points.flatMap((p) => [p.x - ox, p.y - oz]),
       ...triangles.flat(),
+      ...(sides ?? []),
     )
     count++
   }
@@ -528,10 +551,12 @@ function planted(x, z) {
     return (x - a - t * dx) ** 2 + (z - c - t * dz) ** 2 < 14 * 14
   })
 }
+import { landscaped } from '../src/northCourt.js'
 import { roadMask, roadside } from './roadside.mjs'
 // Trees and street furniture are explicitly positioned around the new
 // parvis, cycle track and basement access, including the two rows of limes.
 function furnishedSquare(x, z) {
+  if (landscaped(x, z)) return true
   return (x > 330 && x < 475 && z > 718 && z < 893) ||
     (z > 571 && z < 760 && x > 322 + (z - 571) * 0.161 && x < 389 + (z - 571) * 0.161) ||
     (z > 395 && z < 570 && Math.abs(x - 320 - 0.09 * (z - 395)) < 11) ||
@@ -623,7 +648,8 @@ for (let i = -4602; i < 4090; i += 6)
     i >= -2040 && i < 1014 ? 2550 : 2040,
   )
 for (let i = -3066; i < -516; i += 6) plantStrip(i, i >= -2040 ? 2550 : 2040, 4086)
-const packed = [-32768, 3]
+console.log('Vieux-Lille and museum survey', survey.stats)
+const packed = [-32768, 4]
 for (const tile of [...tiles.values()].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
   packed.push(tile.x, tile.z, tile.records.length & 65535, tile.records.length >>> 16)
   for (const n of tile.records) packed.push(n)

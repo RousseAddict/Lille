@@ -10,7 +10,7 @@ import { district } from './stations.js'
 import { signs } from './signs.js'
 import { Finish } from './finish.js'
 import * as THREE from 'three'
-import { Batch } from './geometry.js'
+import { Batch, MIRROR } from './geometry.js'
 import { terrain } from './vollant.js'
 import { deesse } from './deesse.js'
 import { landmarks } from './landmarks.js'
@@ -190,6 +190,34 @@ const fragmentShader = `
     return mix(town,clouds,.08+.35*smoothstep(90.,400.,travel));
     #endif
   }
+  vec3 centreGround(vec2 p){
+    return texture2D(old,(p*vec2(1.,-1.)/1024.+.5)*.75).rgb;
+  }
+  vec3 courtyardGround(vec3 base, vec2 p){
+    // Pixel positions in the 4096 atlas assembled in prepare.mjs.
+    vec2 q=(p-vec2(-976.,-1424.))/vec2(1536.,974.);
+    if(all(greaterThan(q,vec2(0.))) && all(lessThan(q,vec2(1.)))){
+      vec2 t=vec2(q.x,q.y*2.);
+      vec2 pad=min(q,1.-q)*vec2(1536.,974.);
+      bool lower=t.y>=1.;
+      vec2 span=vec2(2560.,1024.);
+      vec2 uv=lower?vec2(3072.+(2.-t.y)*span.y,1024.+t.x*span.x):t*span;
+      uv.y=4096.-uv.y;
+      // Keep derivatives local to each strip at the right-angle seam.
+      vec2 dx=dFdx(t)*span/4096.,dy=dFdy(t)*span/4096.;
+      vec3 tile=textureGrad(old,uv/4096.,lower?-dx.yx:vec2(dx.x,-dx.y),lower?-dy.yx:vec2(dy.x,-dy.y)).rgb;
+      base=mix(base,tile,smoothstep(0.,22.,min(pad.x,pad.y)));
+    }
+    bool west=p.y<0.;
+    vec2 extent=west?vec2(490.,462.):vec2(551.,534.);
+    q=(p-(west?vec2(-930.,-501.):vec2(-334.,469.)))/extent;
+    if(all(greaterThan(q,vec2(0.))) && all(lessThan(q,vec2(1.)))){
+      vec2 uv=vec2((west?2560.:3328.)+q.x*768.,4096.-q.y*1024.)/4096.;
+      vec2 edge=min(q,1.-q)*extent;
+      base=mix(base,texture2D(old,uv).rgb,smoothstep(0.,22.,min(edge.x,edge.y)));
+    }
+    return base;
+  }
   void main(){
     vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
     vec3 eye=cameraPosition-world;
@@ -285,7 +313,8 @@ const fragmentShader = `
         if(p.x>-2048.)fade*=smoothstep(2400.,2550.,p.y);
         base=mix(base,texture2D(dial,vec2(.625+campus.x*.375,.25-campus.y*.25)).rgb,fade);
       }
-      if(radius<512.)base=mix(texture2D(old,p*vec2(1.,-1.)/1024.+.5).rgb,base,smoothstep(485.,512.,radius));
+      if(radius>=485.)base=courtyardGround(base,p);
+      if(radius<512.)base=mix(centreGround(p),base,smoothstep(485.,512.,radius));
       vec2 rail=p-vec2(812.,142.);
       float region=max(abs(rail.x),abs(rail.y));
       if(region<512.)base=mix(texture2D(stations,rail*vec2(1.,-1.)/1024.+.5).rgb,base,smoothstep(473.,512.,region));
@@ -388,6 +417,34 @@ const fragmentShader = `
       albedo=mix(tint*vec3(.62,.66,.68)*(1.-rib-.28*rail),vec3(.21,.275,.31)+.33*mullion,panes);
       gloss=.22*panes;
       emission=blue*panes*vec3(.27,.26,.17);
+    }else if(k==${MIRROR}){
+      // Project each sightline back to the two opposite pavilions. The
+      // museum atlas supplies detail the city depth capture cannot resolve.
+      vec3 ray=reflect(-eye,normal);
+      vec2 axis=vec2(-.657,.754);
+      float distanceToWall=32./max(dot(ray.xz,vec2(-.754,-.657)),.04);
+      float x=(coord.x/44.-.5)*70.48-.672+distanceToWall*dot(ray.xz,axis);
+      float y=world.y+distanceToWall*ray.y;
+      // The two ochre wings project forward of the glazed link.
+      vec2 wall=vec2((abs(x)-18.)/18.,y/21.72);
+      float bay=abs(fract(wall.x*3.)-.5);
+      float frame=max(step(.403,bay),max(step(abs(wall.x-.5),.19)*step(.098,abs(wall.x-.5)),step(.438,abs(wall.x-.5))));
+      frame=max(frame,1.-smoothstep(.24,.44,min(min(abs(y-7.),abs(y-16.76)),abs(y-21.4))));
+      vec3 reflected=mix(vec3(.82,.59,.285),vec3(.428,.156,.102),frame);
+      float mask=step(0.,min(wall.x,wall.y))*step(max(wall.x,wall.y),1.);
+      float centre=step(abs(x),18.)*step(0.,y)*step(y,18.8);
+      float beam=step(.46,abs(fract(x/5.115)-.5));
+      vec3 link=mix(vec3(.24,.335,.364),vec3(.538,.54,.499),beam);
+      link=mix(link,reflected,step(5.,y)*step(y,8.74));
+      vec3 scene=mix(surroundings(ray,dist),reflected,.87*mask);
+      scene=mix(scene,link,.81*centre);
+      vec2 dotGrid=coord*vec2(32.,37.);
+      float dots=1.-smoothstep(.27,.45,length(fract(dotGrid)-.5));
+      float fill=mix(dots,.416,smoothstep(.18,.61,fwidth(dotGrid.x)));
+      float room=roomHash(floor(coord));
+      albedo=tint*(.15+.074*room)+vec3(.19,.13,.057)*(1.-fill);
+      emission=scene*(.39+.41*fill)*(1.-.75*blue)+blue*vec3(.43,.272,.137)*step(.675,room);
+      gloss=.35;
     }else if(k==38){
       // Individual panes, separated by the modelled mullions.
       vec3 reflection=reflect(-eye,normal);
@@ -542,7 +599,7 @@ const fragmentShader = `
       if(k==4)albedo*=.96+.055*noise(floor(coord*vec2(5.,1.)));
       if(abs(normal.y)>.995 && k!=3){
         vec3 orthophoto=texture2D(city,p*vec2(1.,-1.)/4096.+.5).rgb;
-        if(length(p)<490.)orthophoto=texture2D(old,p*vec2(1.,-1.)/1024.+.5).rgb;
+        if(length(p)<490.)orthophoto=centreGround(p);
         albedo=mix(albedo,orthophoto, .19+.39*smoothstep(190.,520.,dist));
       }
     }

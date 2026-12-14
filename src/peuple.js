@@ -1,3 +1,4 @@
+import { courts, lloyd } from './palaisJustice.js'
 import { Frame, beam, rng, BRICK, LIMESTONE, SETTS, FLAGS, SOIL, PANEL, ZINC, ROAD } from './geometry.js'
 import { plaza, path, tile, lights } from './paving.js'
 import { arch } from './auditoriums.js'
@@ -57,56 +58,6 @@ function sucres(b) {
   const walk = g.shift(0, -19.16)
   travellers(walk, 12, 39, 3.08, 844, 0.18, false)
   for (let x of [-15.84, -5, 7, 17]) lights(walk, x, 0.38)
-}
-function courts(b) {
-  const f = new Frame(b, -46, -535, -0.59)
-  // Projecting curtain-wall fins continue around the narrow ends of the tower.
-  for (let [x, z, w, d, y, h, step] of [
-    [6.28, 7.65, 55.62, 78.46, 2.84, 11.65, 2.09],
-    [6.49, 1.42, 39.87, 15.36, 14.49, 30.93, 1.35],
-  ]) {
-    const m = f.shift(x, z)
-    m.box(0, 0, 0, w - 2.34, d - 2.22, y + h, 0xa4a2a3, PANEL)
-    m.box(0, 0, y, w, d, h, 0x434e57, PANEL)
-    m.box(0, 0, y + h, w + 0.65, d + 0.67, 0.46, 0xb4b1ac, ZINC)
-    for (let s of sides)
-      for (let [p, span] of [
-        [m.shift(0, (s * d) / 2, s > 0 ? 0 : pi), w],
-        [m.shift((s * w) / 2, 0, (-s * pi) / 2), d],
-      ]) {
-        const n = Math.round(span / step),
-          dx = span / n
-        for (let i = 0; i < n; i++) {
-          const u = dx * (i + 0.5 - n / 2)
-          if (y > 10) {
-            p.box(u, 0.29, y, dx * 0.45, 1.24, h + 0.98, 0xc6c5c0, PANEL)
-            p.face(u + dx * 0.43, 0.07, y + 0.43, dx * 0.49, h - 0.26, i % 3 === 0 ? 0x627387 : 0x485464)
-          } else
-            for (let j = 0; j < 3; j++) {
-              const v = y + (j * h) / 3
-              p.box(
-                u,
-                0.29,
-                v,
-                dx * 0.69,
-                i % 3 ? 0.78 : 1.01,
-                h / 3 - 0.11,
-                (i + j) % 3 === 0 ? 0xaaa9ae : 0xd0cfcb,
-                PANEL,
-              )
-              p.box(u, -0.97, 0, 0.29, 0.34, y, 0xb5b0a9)
-            }
-        }
-        for (let k = 1; k < (y > 10 ? 9 : 3); k++)
-          p.box(0, 0.18, y + (k * h) / (y > 10 ? 9 : 3), span, 0.47, 0.128, 0x928f88)
-      }
-  }
-  for (let j = -2; j < 3; j++) f.box(j * 5.07 + 3, 1, 45.89, 4.72, 6, 1.63, 0x938f87, ZINC)
-  const g = f.shift(34.6, 9, -pi / 2)
-  tile(g, 0, 4, 0.089, 78, 12.67, 0xb7aea2, FLAGS)
-  g.box(0, 3.24, 3.45, 17.16, 6.72, 0.386, 0xb4b2b0, PANEL)
-  for (let j = -2; j <= 2; j++) g.box(j * 3.76, 5.74, 0.04, 0.51, 0.5, 3.46, 0xb5b2aa)
-  travellers(g.shift(0, 6), 8, 20, 3.4, 492, 0.132, false)
 }
 function gardens(b) {
   const r = rng(419)
@@ -295,6 +246,7 @@ function squares(b) {
 export function peuple(b) {
   sucres(b)
   courts(b)
+  lloyd(b)
   gardens(b)
   squares(b)
   marker(new Frame(b, -142, -784, 1.01), 'peuple', 0, -3.81)

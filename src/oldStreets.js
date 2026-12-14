@@ -30,7 +30,7 @@ export function insideOldTown(x, z) {
 }
 // Use the same centre lines for labels, mesh generation and orbit clearance.
 const existing =
-  /^(Rue (de Gand|de la Barre|de la Monnaie|d’Angleterre|Esquermoise|des Vieux Murs|du Cirque|de Weppes)|Place (aux Oignons|Louise de Bettignies|Gilleson)|Passage de Weppes|Façade de l’Esplanade|Quai du Wault|Avenue Adolphe Max)$/
+  /^(Rue (de Gand|de la Barre|de la Monnaie|d’Angleterre|Esquermoise|des Vieux Murs|du Cirque|de Weppes)|Place (aux Oignons|Louise de Bettignies|Gilleson)|Passage de Weppes|Façade de l’Esplanade|Quai du Wault)$/
 export const oldStreets = []
 for (let [name, lines] of axes)
   for (let line of lines) {
@@ -42,7 +42,12 @@ for (let [name, lines] of axes)
         oldStreets.push({
           name,
           points,
-          radii: name === 'Rue des Bateliers' && points[0][0] >= 95 ? [3.1, 6.55, ROAD] : undefined,
+          radii:
+            name === 'Avenue Adolphe Max'
+              ? [3.2, 6.27, ROAD]
+              : name === 'Rue des Bateliers' && points[0][0] >= 95
+                ? [3.1, 6.55, ROAD]
+                : undefined,
           existing:
             (existing.test(name) && (name !== 'Rue de Gand' || points.every((p) => p[1] >= -758))) ||
             (name === 'Rue Royale' && points.every((p) => p[1] >= -537)),
@@ -53,7 +58,7 @@ for (let [name, lines] of axes)
       const a = line.slice(j - 2, j),
         b = line.slice(j, j + 2)
       if (a[0] === b[0] && a[1] === b[1]) continue
-      if (!insideOldTown((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) {
+      if (name !== 'Avenue Adolphe Max' && !insideOldTown((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) {
         emit()
         continue
       }

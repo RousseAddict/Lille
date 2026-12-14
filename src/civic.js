@@ -17,6 +17,7 @@ import {
   WATER,
   ROOFLIGHT,
 } from './geometry.js'
+import { mirrorWing, rearGallery } from './mirrorWing.js'
 import { print, rails, dormer, street } from './downtown.js'
 import { gantois } from './gantois.js'
 import { reduit } from './reduit.js'
@@ -334,15 +335,14 @@ function museum(b) {
     f.box(27 * s, -76, 0, 18, 21, 21.81, limestone, LIMESTONE)
     const rear = f.shift(36.07 * s, -76, (-s * pi) / 2)
     for (let k = -1; k <= 1; k++) print(rear, CIVIC, [16, 6, 200, 624], 0.29, 21.47, k * 6.93, 6.94)
-    print(f.shift(s * 27, -86.56, pi), CIVIC, [632, 633, 1250, 1251], 0, 21.72, 0, 18)
     f.box(27 * s, -76, 21.81, 18.1, 21.39, 8.24, slate, SLATE, 4.28, 5.76)
   }
   for (const y of [6.99, 20.37]) f.box(0, 0.08, y, 36.2, 1.26, 0.41, light)
   f.box(0, -49, 0, 46, 61, 13.62, limestone, LIMESTONE)
   f.box(0, -43, 13.61, 34, 42, 4.26, 0xb7d2da, ROOFLIGHT, 20, 33)
   f.box(0, -75, 0, 39, 7.56, 18.85, 0xa0b6c2, CURTAIN)
-  f.box(0, -102, 0, 69.5, 15.39, 16.48, 0x637886, CURTAIN)
-  f.box(0, -102, 16.48, 70, 15.65, 0.48, zinc)
+  mirrorWing(f)
+  rearGallery(f)
   f.box(0, 0.49, 6.244, 14.22, 0.26, 0.79, iron)
   fascia(f, 'musee', 0, 0.639, 6.25, 12.51, 0.639)
   // Carved stone tablet on the centre of the skyline.
