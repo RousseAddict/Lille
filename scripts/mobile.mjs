@@ -13,7 +13,8 @@ import { district } from '../src/stations.js'
 import { generate } from '../src/buildings.js'
 import { LETTERS, CLOCK, TREE } from '../src/geometry.js'
 import { places } from '../src/places.js'
-import { tileArrays } from '../src/mobile.js'
+import { tileArrays, light, standard } from '../src/mobile.js'
+import { aerialTiles, architectureTiles } from '../src/atlases.js'
 
 import { HOUSE } from '../src/frontage.js'
 import { reliefBatch } from '../src/streetRelief.js'
@@ -22,15 +23,37 @@ mkdirSync(out, { recursive: true })
 
 // Resize before download. Decoding a 4096² WebP just to draw it into a smaller
 // canvas costs up to 64 MiB of temporary RGBA storage per image.
+const input = (name) => sharp('public/assets/' + name + '.webp')
 const previews = new Set(places.map((place) => place.file))
+const sheets = new Set([...aerialTiles, ...architectureTiles(1)].map(([name]) => name))
+async function atlas(path, width, height, tiles, scale = 1) {
+  const layers = []
+  for (const [name, x, y, w, h] of tiles) {
+    const image = await input(name).resize(w * scale, h * scale, { fit: 'fill' }).png().toBuffer()
+    layers.push({ input: image, left: x * scale, top: y * scale })
+  }
+  await sharp({ create: { width, height, channels: 4, background: '#00000000' } })
+    .composite(layers).webp({ quality: 85 }).toFile(path)
+}
+for (const { folder, aerial, atlas: width } of [standard, light]) {
+  const dir = out + folder + '/'
+  mkdirSync(dir, { recursive: true })
+  await atlas(dir + 'aerial.webp', aerial, aerial, aerialTiles, aerial / 4096)
+  await atlas(dir + 'architecture.webp', 3 * width, 2 * width, architectureTiles(width))
+}
 for (const file of readdirSync('public/assets')) {
   if (!file.endsWith('.webp')) continue
   const name = file.slice(0, -5)
-  const size = previews.has(name) ? 180 : /^(city|old|stations|poster)$/.test(name) ? 1024 : 768
-  await sharp('public/assets/' + file)
-    .resize({ width: size, withoutEnlargement: true })
-    .webp({ quality: 80 })
-    .toFile(out + file)
+  if (sheets.has(name)) continue
+  if (previews.has(name) || name === 'poster') {
+    await input(name).resize({ width: name === 'poster' ? 1024 : 180, withoutEnlargement: true })
+      .webp({ quality: 80 }).toFile(out + file)
+    continue
+  }
+  for (const { folder, texture, ground } of [standard, light]) {
+    const width = /^(city|old|stations)$/.test(name) ? ground : texture
+    await input(name).resize({ width, withoutEnlargement: true }).webp({ quality: 83 }).toFile(out + folder + '/' + file)
+  }
 }
 
 const tiles = new Map()
@@ -59,7 +82,10 @@ function partition(batch, preserveFaces = false) {
     // Railings and carved stone can be thinner than the normal cutoff.
     // Stream them with the close-up tiles, keeping distant tiles light.
     if (!preserveFaces && !batch.fineDetails && area < 0.06 && kind !== LETTERS && kind !== CLOCK) continue
-    const detail = !preserveFaces && area < 8 && kind !== TREE
+    // Small faces high on the skyline include the spire and the belfry
+    // openings. They have to travel with the tower even from a distance.
+    const detail = !preserveFaces && area < 8 && kind !== TREE &&
+      Math.max(p[a + 1], p[b + 1], p[c + 1]) < 30
     const size = detail ? 96 : 256
     const cx = Math.round((p[a] + p[c]) / (2 * size)) * size
     const cz = Math.round((p[a + 2] + p[c + 2]) / (2 * size)) * size

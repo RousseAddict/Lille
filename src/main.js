@@ -148,6 +148,7 @@ function frame(now) {
     return
   }
   lastFrame = now
+  if (city.resolution?.sample(now, Boolean(tour || flying))) city.resize()
   if (gesture?.pending) applyPair()
   if (flying) {
     const { from, to, time, duration, arc } = flying

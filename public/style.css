@@ -1122,6 +1122,7 @@ a {
 
 /* The panel sizes itself first. Keep the tools in the space left above it. */
 .compact main {
+  --glass: rgba(32, 32, 34, 0.8);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -1133,6 +1134,11 @@ a {
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   padding: calc(64px + var(--safe-top)) var(--edge-right) calc(28px + var(--safe-bottom)) var(--edge-left);
+}
+/* Avoid blurring the moving WebGL canvas behind every map control. */
+.compact main .glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .compact .shade {
   background: linear-gradient(#12141b80, transparent 19%, transparent 76%, #0b0c1080);
@@ -1245,9 +1251,7 @@ a {
   gap: 8px;
   border: 1px solid #ffffff38;
   border-radius: 30px;
-  background: rgba(26, 26, 28, 0.83);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(30, 30, 32, 0.92);
   box-shadow: 0 4px 16px #0003;
 }
 .compact .focus,

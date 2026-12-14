@@ -40,7 +40,14 @@ Tap **…** for lighting, reset, touch instructions and fullscreen where availab
 
 The hosted site streams nearby geometry from `mobile/` on touch devices. Keep this directory with the rest of the build. The first buildings appear before the skyline finishes loading. Moving to another neighbourhood can briefly show the aerial map while new buildings arrive. Desktop and standalone builds use the full city model.
 
-The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate tiles for large surfaces and close-up details. The [loader](src/mobile.js) retains at most 40 MiB of uncompressed tile geometry and fetches up to four tiles at once. Textures, GPU copies and temporary downloads use additional memory. The mobile renderer also reduces shadow resolution and omits multisampling, screen-space ambient occlusion, depth blur and additional reflection passes.
+The [mobile build](scripts/mobile.mjs) packs the aerial imagery and architectural textures into WebP atlases. The [loader](src/mobile.js) selects one profile at startup. It uses Light if the browser requests data saving, reports up to 4 GiB of device memory or exposes at most four logical processors. With no such signals, it uses Standard.
+
+| Profile | Resident tile geometry | Simultaneous tile downloads | Maximum rendered pixels | Shadow map |
+| --- | ---: | ---: | ---: | ---: |
+| Standard | 22 MiB | 3 | 650,000 | 896 × 896 |
+| Light | 16 MiB | 2 | 380,000 | 640 × 640 |
+
+The geometry budget covers the decompressed tiles around the camera. Textures, GPU copies, temporary downloads and the browser itself use additional memory. The loader cancels downloads as tiles leave the selection. During a slow tour or camera flight, the renderer can reduce each dimension by 20% and recover after sustained smooth motion. The interface keeps its original resolution. Mobile rendering omits multisampling, screen-space ambient occlusion, depth blur and additional reflection passes.
 
 ## Exploring
 

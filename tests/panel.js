@@ -82,8 +82,16 @@ function measure([width, height, side = 0, top = 0, bottom = 0]) {
 export async function checkPanel(browser) {
   const page = await browser.newPage({ ...devices['iPhone 13'], locale: 'en-US', reducedMotion: 'reduce' })
   try {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'deviceMemory', { value: 8 })
+      Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 })
+    })
     await page.goto(await serveSite(page, process.cwd()))
     await page.locator('#progress[hidden]').waitFor({ state: 'attached' })
+    const textures = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name))
+    assert(textures.some((path) => path.endsWith('/standard/architecture.webp')))
+    assert(!textures.some((path) => path.includes('/light/')))
+    assert(await page.locator('#city').evaluate((el) => el.width * el.height > 380000 && el.width * el.height <= 650000))
     await page.evaluate(() => document.fonts.ready)
     const issues = []
     for (const size of sizes) {

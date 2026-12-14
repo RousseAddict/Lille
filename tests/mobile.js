@@ -1,10 +1,37 @@
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import sharp from 'sharp'
 import { Vector3 } from 'three'
 import { deesse } from '../src/deesse.js'
 import { places } from '../src/places.js'
-import { tileArrays, MobileCity, mobileBudget, nearbyTiles } from '../src/mobile.js'
+import { tileArrays, MobileCity, MobileResolution, light, standard, mobileQuality, nearbyTiles } from '../src/mobile.js'
+
+assert.equal(mobileQuality({}), standard)
+assert.equal(mobileQuality({ deviceMemory: 8, hardwareConcurrency: 8 }), standard)
+assert.equal(mobileQuality({ deviceMemory: 4 }), light)
+assert.equal(mobileQuality({ hardwareConcurrency: 4 }), light)
+assert.equal(mobileQuality({ connection: { saveData: true } }), light)
+
+const resolution = new MobileResolution()
+let time = 100, changes = 0
+const tick = (dt, active = true) => {
+  time += dt
+  if (resolution.sample(time, active)) changes++
+}
+for (let i = 0; i < 10; i++) {
+  tick(2000)
+  tick(70)
+  tick(60, false)
+}
+assert.equal(changes, 0, 'idle gaps and short pans are ignored')
+for (let i = 0; i < 70; i++) tick(65)
+assert.equal(changes, 1, 'sustained slow animation lowers the pixel count once')
+assert.equal(resolution.scale, 0.8)
+tick(500)
+for (let i = 0; i < 260; i++) tick(33)
+assert.equal(resolution.scale, 1, 'a sustained recovery restores the original resolution')
+assert.equal(changes, 2)
 
 const dir = 'dist/mobile/'
 const manifest = readFileSync(dir + 'tiles.json')
@@ -20,6 +47,8 @@ for (const tile of tiles) {
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
   )
   if (tile === centre) {
+    assert(positions.some((x, i) => i % 3 === 0 && Math.abs(x - 71.75) < 4 &&
+      positions[i + 1] > 74 && Math.abs(positions[i + 2] + 59.4) < 4), 'the belfry spire is in the base mesh')
     const monument = deesse()
     const offset = Buffer.from(positions.buffer, positions.byteOffset, positions.byteLength).indexOf(
       Buffer.from(monument.positions.buffer),
@@ -53,7 +82,7 @@ for (const [file, detail, radius, low, high, minimum] of [
     b = new Vector3(),
     c = new Vector3()
   let fine = 0
-  for (const tile of nearbyTiles(tiles, x, z, d)) {
+  for (const tile of nearbyTiles(tiles, x, z, d, light)) {
     if (tile.detail !== detail || Math.hypot(x - tile.x, z - tile.z) > (detail ? 70 : 183)) continue
     const data = gunzipSync(readFileSync(dir + tile.file))
     const { positions, indices } = tileArrays(
@@ -71,21 +100,35 @@ for (const [file, detail, radius, low, high, minimum] of [
   assert(fine >= minimum, file + ' fine geometry: ' + fine)
 }
 
-let peak = 0
-for (const { x, z, d, file } of places) {
-  assert(existsSync(dir + file + '.webp'))
-  const selection = [...nearbyTiles(tiles, x, z, d)]
-  assert(
-    selection.some((t) => !t.detail && Math.hypot(t.x - x, t.z - z) < 200),
-    file,
-  )
-  if (['grand', 'deesse', 'bronze'].includes(file)) assert(selection.includes(centre), file)
-  const bytes = selection.reduce((sum, tile) => sum + tile.bytes, 0)
-  assert(bytes <= mobileBudget, file)
-  peak = Math.max(peak, bytes)
+for (const quality of [standard, light]) {
+  const folder = dir + quality.folder + '/'
+  let pixels = 0
+  for (const file of readdirSync(folder)) {
+    const { width, height } = await sharp(folder + file).metadata()
+    if (file === 'architecture.webp') assert.deepEqual([width, height], [3 * quality.atlas, 2 * quality.atlas])
+    if (file === 'aerial.webp') assert.deepEqual([width, height], [quality.aerial, quality.aerial])
+    pixels += width * height
+  }
+  assert(pixels <= (quality === light ? 4_000_000 : 7_100_000), 'decoded mobile texture budget')
+  let peak = 0
+  for (const { x, z, d, file } of places) {
+    assert(existsSync(dir + file + '.webp'))
+    const selection = nearbyTiles(tiles, x, z, d, quality)
+    assert([...selection].some((t) => !t.detail && Math.hypot(t.x - x, t.z - z) < 200), file)
+    for (const t of tiles) {
+      if (t.detail && d > 450) continue
+      if (Math.hypot(t.x - x, t.z - z) < (t.detail ? 70 : 182)) {
+        assert(selection.has(t), quality.folder + ' missing a nearby tile at ' + file)
+      }
+    }
+    const bytes = [...selection].reduce((sum, tile) => sum + tile.bytes, 0)
+    assert(bytes <= quality.budget, file)
+    peak = Math.max(peak, bytes)
+  }
+  console.log('Mobile city verified', { profile: quality.folder, tiles: tiles.length, views: places.length, pixels, peak })
 }
 
-// Simulate a rapid flight while the first four background requests are pending.
+// Leave a neighbourhood and immediately return while its downloads are in flight.
 const live = new Set()
 let disposed = 0
 const city = {
@@ -107,22 +150,33 @@ const city = {
     return mesh
   },
 }
-const loader = new MobileCity(city, () => {})
 const original = globalThis.fetch
 try {
-  globalThis.fetch = async (url) => new Response(readFileSync('dist/' + url))
-  await loader.start(places[0])
-  assert.equal(loader.loading.size, 4)
-  const destination = places.find((p) => p.file === 'port')
-  loader.update(destination.x, destination.z, destination.d)
-  assert(disposed > 0)
-  while (loader.loading.size) {
-    assert(loader.loading.size <= 4)
-    await new Promise((done) => setTimeout(done, 5))
+  globalThis.fetch = async (url, { signal } = {}) => {
+    await new Promise((resolve) => setTimeout(resolve, 1))
+    signal?.throwIfAborted()
+    return new Response(readFileSync('dist/' + url))
   }
-  assert.equal(live.size, loader.wanted.size)
-  for (const tile of loader.live.keys()) assert(loader.wanted.has(tile))
+  for (const quality of [standard, light]) {
+    const loader = new MobileCity(city, () => {}, quality)
+    const origin = places[0]
+    await loader.start(origin)
+    assert.equal(loader.loading.size, quality.parallel)
+    const pending = [...loader.loading.values()]
+    const destination = places.find((p) => p.file === 'port')
+    loader.update(destination.x, destination.z, destination.d)
+    assert(pending.every((c) => c.signal.aborted))
+    assert(disposed > 0)
+    loader.update(origin.x, origin.z, origin.d)
+    while (loader.loading.size) {
+      assert(loader.loading.size <= quality.parallel)
+      await new Promise((done) => setTimeout(done, 5))
+    }
+    assert.equal(live.size, loader.wanted.size)
+    assert.deepEqual(new Set(loader.live.keys()), loader.wanted)
+    live.clear()
+    disposed = 0
+  }
 } finally {
   globalThis.fetch = original
 }
-console.log('Mobile city verified', { tiles: tiles.length, views: places.length, peak })

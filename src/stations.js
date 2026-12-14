@@ -893,6 +893,9 @@ export function district() {
   ].map((draw) => {
     const batch = new Batch()
     draw(batch)
-    return batch.finish()
+    const mesh = batch.finish()
+    // The Corbusier bridge spans several detail cells in the station view.
+    if (draw === bridge) mesh.preserveFaces = true
+    return mesh
   })
 }

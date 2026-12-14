@@ -1,5 +1,6 @@
 import { facadeShader } from './frontage.js'
-import { MobileCity } from './mobile.js'
+import { MobileCity, mobileQuality, MobileResolution } from './mobile.js'
+import { aerialTiles, architectureTiles } from './atlases.js'
 import { StreetRelief } from './streetRelief.js'
 import { districts } from './districts.js'
 import { civicDistrict } from './civic.js'
@@ -724,7 +725,9 @@ export class CityRenderer {
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color()
     const small = Math.min(innerWidth, innerHeight) < 680
-    const size = mobile ? 1024 : small ? 2048 : 4096
+    const quality = mobile ? mobileQuality(navigator) : null
+    this.quality = quality
+    const size = quality?.shadow ?? (small ? 2048 : 4096)
     this.size = size
     const depthTexture = new THREE.DepthTexture(size, size, THREE.UnsignedIntType)
     depthTexture.compareFunction = THREE.LessEqualCompare
@@ -743,58 +746,41 @@ export class CityRenderer {
     set('depths', depthTexture)
     set('sunMatrix', new THREE.Matrix4())
     // Share the dial sampler with the western aerial tile on 16-sampler GPUs.
-    const inset = document.createElement('canvas')
-    const scale = mobile ? 0.375 : 1
-    inset.width = inset.height = 4096 * scale
-    const ctx = inset.getContext('2d')
-    ctx.scale(scale, scale)
-    ctx.drawImage(clockMap().image, 2048, 3072)
-    const western = new THREE.CanvasTexture(inset)
-    western.anisotropy = 4
+    const textureURL = (file) => asset(quality ? quality.folder + '/' + file : file)
+    const promises = []
+    const sheet = (width, height, tiles) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      const texture = new THREE.CanvasTexture(canvas)
+      for (const [file, x, y, w, h] of tiles) {
+        const image = new Image()
+        image.src = textureURL(file)
+        promises.push(image.decode().then(() => {
+          ctx.drawImage(image, x, y, w, h)
+          texture.needsUpdate = true
+        }))
+      }
+      return texture
+    }
+    const aerial = quality?.aerial ?? 4096
+    const western = sheet(aerial, aerial, mobile ? [['aerial', 0, 0, aerial, aerial]] : aerialTiles)
+    western.image.getContext('2d').drawImage(clockMap().image, aerial / 2, aerial * 0.75, aerial / 8, aerial / 8)
+    western.anisotropy = mobile ? 2 : 4
     set('dial', western)
-    set('signmap', signs(mobile ? 0.5 : 1))
+    set('signmap', signs(quality?.signs ?? 1))
     set('warmth', 1)
     set('blue', 0)
     set('zoom', 200)
     for (const key of ['haze', 'ambient', 'sunDir', 'sunColor']) set(key, new THREE.Vector3())
     this.light(2)
     const loader = new THREE.TextureLoader()
-    const campusImage = new Image()
-    campusImage.src = asset('chuOrtho')
-    const southImage = new Image()
-    southImage.src = asset('southOrtho')
-    const westImage = new Image()
-    westImage.src = asset('westOrtho')
-    const promises = [
-      ...[
-        ['portOrtho', 2048, 0],
-        ['fivesOrtho', 0, 2048],
-      ].map(async ([key, x, y]) => {
-        const image = new Image()
-        image.src = asset(key)
-        await image.decode()
-        ctx.drawImage(image, x, y, 2048, 2048)
-        western.needsUpdate = true
-      }),
-      // Remaining lower right rectangle, clear of the clock face.
-      campusImage.decode().then(() => {
-        ctx.drawImage(campusImage, 2560, 3072, 1536, 1024)
-        western.needsUpdate = true
-      }),
-      southImage.decode().then(() => {
-        ctx.drawImage(southImage, 2048, 2048, 2048, 1024)
-        western.needsUpdate = true
-      }),
-      westImage.decode().then(() => {
-        ctx.drawImage(westImage, 0, 0, 2048, 2048)
-        western.needsUpdate = true
-      }),
-    ]
     for (const [key, file] of Object.entries({
       facades: 'facades',
       place: 'place',
       rang: 'rang',
-
+      ...(mobile && { quartier: 'architecture' }),
       monuments: 'landmarks',
       surfaces: 'surfaces',
       trees: 'trees',
@@ -807,7 +793,7 @@ export class CityRenderer {
       promises.push(
         new Promise((resolve, reject) => {
           const tex = loader.load(
-            asset(file),
+            textureURL(file),
             (texture) => {
               if (small && texture.image.width > 3000) {
                 const image = document.createElement('canvas')
@@ -826,31 +812,11 @@ export class CityRenderer {
         }),
       )
     }
-    // WebGL 2 guarantees 16 fragment samplers. Share one across the six
-    // equal-sized architectural sheets and keep the original pixel density.
-    const atlas = document.createElement('canvas')
-    const width = Math.min(mobile ? 512 : 1254, Math.floor(renderer.capabilities.maxTextureSize / 3))
-    atlas.width = 3 * width
-    atlas.height = 2 * width
-    const maps = new THREE.CanvasTexture(atlas)
-    maps.anisotropy = Math.min(mobile ? 2 : 8, renderer.capabilities.getMaxAnisotropy())
-    set('quartier', maps)
-    for (const [i, file] of [
-      'quartier',
-      'civic',
-      'boutiques',
-      'flandre',
-      'boulevards',
-      'esquermes',
-    ].entries()) {
-      const img = new Image()
-      img.src = asset(file)
-      promises.push(
-        img.decode().then(() => {
-          atlas.getContext('2d').drawImage(img, (i % 3) * width, Math.floor(i / 3) * width, width, width)
-          maps.needsUpdate = true
-        }),
-      )
+    if (!mobile) {
+      const width = Math.min(1254, Math.floor(renderer.capabilities.maxTextureSize / 3))
+      const maps = sheet(3 * width, 2 * width, architectureTiles(width))
+      maps.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+      set('quartier', maps)
     }
     this.material = new THREE.ShaderMaterial({
       vertexShader,
@@ -872,7 +838,8 @@ export class CityRenderer {
     this.finish = new Finish(uni, mobile ? 0 : Math.min(small ? 2 : 4, renderer.capabilities.maxSamples), mobile)
     this.streetDetails = []
     if (mobile) {
-      this.mobile = new MobileCity(this, requestDraw)
+      this.resolution = new MobileResolution()
+      this.mobile = new MobileCity(this, requestDraw, quality)
       this.ready = Promise.all([...promises, this.mobile.start(pose)])
       return
     }
@@ -1031,8 +998,9 @@ export class CityRenderer {
   }
   resize() {
     this.camera.aspect = innerWidth / innerHeight
-    const pixels = this.mobile ? 650000 : 4100000
-    const ratio = Math.min(devicePixelRatio, this.mobile ? 1.5 : 2, Math.sqrt(pixels / (innerWidth * innerHeight)))
+    const pixels = this.quality?.pixels ?? 4100000
+    const maximum = Math.min(devicePixelRatio, this.quality?.ratio ?? 2, Math.sqrt(pixels / (innerWidth * innerHeight)))
+    const ratio = maximum * (this.resolution?.scale ?? 1)
     this.renderer.setDrawingBufferSize(innerWidth, innerHeight, ratio)
     this.camera.updateProjectionMatrix()
   }
