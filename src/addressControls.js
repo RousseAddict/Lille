@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { site } from './reportData.js'
 import { addressFragment, loadAddresses } from './addressSearch.js'
-import { french } from './touch.js'
+import { compact, french } from './touch.js'
 
 const $ = (id) => document.getElementById(id)
 const t = (en, fr) => french ? fr : en
@@ -55,9 +55,25 @@ export function addressControls(clear) {
       locality.textContent = address.locality || t('Street', 'Voie')
       link.value = site + '#' + addressFragment(address)
     },
-    draw(camera) {
+    draw(camera, centred) {
+      const view = camera.view
+      if (view?.enabled && (!current || !compact.matches || view.fullWidth !== innerWidth || view.fullHeight !== innerHeight))
+        camera.clearViewOffset()
       if (!current) return
-      projection.set(current.x, current.number ? 1.6 : 0.35, current.z).project(camera)
+      const project = () => projection.set(current.x, current.number ? 1.6 : 0.35, current.z).project(camera)
+      project()
+      // Shift the projection, not the target or zoom. Keep it fixed once the
+      // user starts exploring so dragging can still move the pin off screen.
+      if (centred && compact.matches) {
+        const offset = view?.enabled ? view.offsetY : 0
+        const bottom = (1 - projection.y) * innerHeight / 2 + offset
+        const shift = Math.max(0, Math.ceil(bottom + 16 - $('viewPanel').getBoundingClientRect().top))
+        if (shift !== offset) {
+          if (shift) camera.setViewOffset(innerWidth, innerHeight, 0, shift, innerWidth, innerHeight)
+          else camera.clearViewOffset()
+          project()
+        }
+      }
       const { x, y, z } = projection
       pin.hidden = z < -1 || z > 1 || Math.abs(x) > 1 || Math.abs(y) > 1
       pin.style.left = (1 + x) * 50 + '%'

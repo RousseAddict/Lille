@@ -7,10 +7,10 @@ export const overhead = 89.99 * Math.PI / 180
 // Intersect a screen ray with the horizontal plane through the orbit centre.
 // At street level the horizon can cross the screen. Limit the reach there so
 // dragging above the skyline can't invert the map or cross the city in one move.
-function offset({ d, pitch, angle }, { x, y }, { width, height, fov }, zoomDistance = 0) {
+function offset({ d, pitch, angle }, { x, y }, { width, height, fov, offsetY = 0 }, zoomDistance = 0) {
   const scale = (2 * Math.tan(fov * Math.PI / 360)) / height
   const u = (x - width / 2) * scale
-  const v = (y - height / 2) * scale
+  const v = (y + offsetY - height / 2) * scale
   const sin = Math.sin(pitch)
   const cos = Math.cos(pitch)
   const slope = Math.max(0.34, sin)
@@ -47,7 +47,9 @@ export function pair(p, q) {
 export function isTilt(start, now) {
   const vertical = Math.abs(now.y - start.y)
   const spread = Math.hypot(now.dx - start.dx, now.dy - start.dy)
-  return vertical > 1.5 * Math.abs(now.x - start.x) && spread < Math.min(vertical * 0.8, start.span * 0.12 + 6)
+  // Allow some sideways drift and different finger speeds. A stationary
+  // fingertip changes the separation by twice the midpoint travel.
+  return vertical > 1.15 * Math.abs(now.x - start.x) && spread < Math.min(vertical * 1.2, start.span * 0.25 + 12)
 }
 
 export function orbit(start, dx, dy, screen) {

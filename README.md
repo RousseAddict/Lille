@@ -28,7 +28,9 @@ The development server uses `http://127.0.0.1:5173`. Use `PORT` to change the po
 
 ## Phones and tablets
 
-On a phone, tap the viewpoint name or swipe up on it to show the thumbnails, tour controls and navigation arrows. Tap the name again or swipe down to collapse the panel. The magnifying glass opens the searchable gallery in either state.
+Tap the gold button beside the viewpoint name to play or pause the tour. Tap the name or swipe up on it to show thumbnails and the Previous and Next buttons. Tap the name again or swipe down to collapse the panel. Play and search stay available in either state.
+
+Drag the angle between the two arrows with one finger to tilt the camera without rotating or zooming. Drag up toward the horizon or down toward a bird’s-eye view. Tap an arrow to change the angle by 10°.
 
 Drag one finger to move the map in 2D or 3D. Pinch or spread two fingers around a detail to zoom, twist to rotate, or slide both fingers up or down together to tilt. The side controls fade out while you drag the map and return 1.5 seconds after you lift your fingers. Tap the map to bring them back immediately.
 

@@ -9,8 +9,9 @@ const close = (actual, expected) => assert(Math.abs(actual - expected) < 1e-7, a
 
 // Check the anchor against the actual perspective projection, independently
 // of the gesture maths, for a wheel zoom and a moving two-finger midpoint.
-function project({ x, y, z, d, angle, pitch }, target) {
+function project({ x, y, z, d, angle, pitch }, target, offsetY = 0) {
   const camera = new PerspectiveCamera(screen.fov, screen.width / screen.height, 0.9, 5000)
+  if (offsetY) camera.setViewOffset(screen.width, screen.height, 0, offsetY, screen.width, screen.height)
   const radius = d * Math.cos(pitch)
   camera.position.set(x + radius * Math.sin(angle), y + d * Math.sin(pitch), z + radius * Math.cos(angle))
   camera.lookAt(x, y, z)
@@ -18,6 +19,14 @@ function project({ x, y, z, d, angle, pitch }, target) {
   const p = target.clone().project(camera)
   return { x: (1 + p.x) * screen.width / 2, y: (1 - p.y) * screen.height / 2 }
 }
+
+// A raised address pin should still be the anchor when pinching over it.
+const address = new Vector3(pose.x, 1.6, pose.z)
+const raised = project(pose, address, 108)
+const anchored = moveMap(pose, raised, raised, { ...screen, offsetY: 108 }, 0.75)
+const zoomed = project({ ...pose, ...anchored }, address, 108)
+close(zoomed.x, raised.x)
+close(zoomed.y, raised.y)
 
 for (const pitch of [-0.1, 0, 0.309, 0.65, overhead]) {
   const start = { ...pose, pitch }
@@ -42,6 +51,8 @@ for (const pitch of [-0.1, 0, 0.309, 0.65, overhead]) {
 const from = pair({ x: 80, y: 400 }, { x: 250, y: 400 })
 const up = pair({ x: 85, y: 340 }, { x: 248, y: 330 })
 assert(isTilt(from, up))
+assert(isTilt(from, pair({ x: 104, y: 365 }, { x: 275, y: 324 })), 'uneven upward swipe')
+assert(!isTilt(from, pair({ x: 80, y: 400 }, { x: 250, y: 375 })), 'one finger stationary')
 assert(!isTilt(from, pair({ x: 50, y: 400 }, { x: 220, y: 400 })))
 assert(!isTilt(from, pair({ x: 80, y: 350 }, { x: 250, y: 450 })))
 const tilt = movePair(pose, from, up, screen, true)

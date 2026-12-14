@@ -9,6 +9,7 @@ import {
   Ellipsis,
   Flag,
   ChevronDown,
+  ChevronUp,
   CircleQuestionMark,
   Link,
   MapPinned,
@@ -47,6 +48,7 @@ const icons = {
   Ellipsis,
   Flag,
   ChevronDown,
+  ChevronUp,
   CircleHelp: CircleQuestionMark,
   Link,
   MapPinned,
@@ -134,6 +136,9 @@ function requestDraw() {
   }
 }
 let lastFrame = -Infinity
+function prepareView(camera) {
+  destination.draw(camera, !moved && !flying)
+}
 function frame(now) {
   dirty = false
   if (!ready) return
@@ -171,13 +176,16 @@ function frame(now) {
     const mark = places[active]
     if (Math.hypot(pose.x - mark.x, pose.z - mark.z) > Math.max(85, mark.d * 0.38)) select(active, true)
   }
-  city.draw(pose)
+  city.draw(pose, prepareView)
   drawNames(city, pose)
-  destination.draw(city.camera)
   reports.draw(city.camera)
   const [lat, lon] = coordinates(pose)
   $('coordinates').textContent = lat.toFixed(4) + '° N　' + lon.toFixed(4) + '° E'
   $('needle').style.transform = 'rotate(' + pose.angle + 'rad)'
+  if (compact.matches) {
+    const value = Math.round(pose.pitch / rad) + '°'
+    if ($('pitch').textContent !== value) $('pitch').textContent = value
+  }
   const top = isOverhead()
   $('top').textContent = top ? '3D' : '2D'
   const viewLabel = top ? 'Perspective view' : 'Overhead view'
@@ -335,11 +343,13 @@ $('places').addEventListener(
   { passive: false },
 )
 function centerCard(behavior) {
-  const card = cards[active]
   const nav = $('places')
   if (nav.scrollWidth > nav.clientWidth) {
+    // Centre the selection on a whole card boundary, including even-sized rows.
+    const count = Number(getComputedStyle(cards[active]).getPropertyValue('--count'))
+    const first = cards[Math.max(0, active - Math.floor(count / 2))]
     nav.scrollTo({
-      left: card.offsetLeft - (nav.clientWidth - card.clientWidth) / 2,
+      left: first.offsetLeft - cards[0].offsetLeft,
       behavior,
     })
   }
@@ -350,10 +360,13 @@ new ResizeObserver(() => {
 }).observe($('places'))
 
 const toggleViews = $('toggleViews')
+new ResizeObserver(requestDraw).observe($('viewPanel'))
 function expandViews(open) {
   $('viewPanel').classList.toggle('expanded', open)
   toggleViews.setAttribute('aria-expanded', String(open))
-  toggleViews.setAttribute('aria-label', open ? 'Hide viewpoint controls' : 'Show viewpoint controls')
+  toggleViews.setAttribute('aria-label', french
+    ? (open ? 'Masquer les vues' : 'Afficher les vues')
+    : (open ? 'Hide viewpoint controls' : 'Show viewpoint controls'))
 }
 toggleViews.onclick = () => expandViews(toggleViews.getAttribute('aria-expanded') !== 'true')
 let swipeStart
@@ -373,7 +386,9 @@ toggleViews.addEventListener('touchend', (e) => {
 function select(i, free = false) {
   active = i
   tiles.forEach((tile, j) => tile.setAttribute('aria-current', String(!free && i === j)))
-  document.querySelector('h1').textContent = destination.current?.title ?? (free ? 'Lille' : places[i].title)
+  const title = document.querySelector('h1')
+  title.textContent = destination.current?.title ?? (free ? 'Lille' : places[i].title)
+  title.classList.toggle('long', title.textContent.length > 20)
   cards.forEach((card, j) => card.setAttribute('aria-current', String(!free && i === j)))
   if (!free) centerCard(reduced.matches ? 'instant' : 'smooth')
 }
@@ -424,6 +439,7 @@ function clearDestination() {
   if (!destination.current) return
   moved = true
   destination.show(null)
+  requestDraw()
   select(active, true)
   clearTimeout(linkTimer)
   if (location.hash.startsWith('#address=') && location.protocol.startsWith('http'))
@@ -446,13 +462,24 @@ function go(i) {
   flyToDestination(view(i))
 }
 
+function updateTourButton() {
+  const button = $('tour')
+  const label = compact.matches && french
+    ? (tour ? 'Mettre la visite en pause' : 'Lancer la visite')
+    : (tour ? 'Pause tour' : 'Play tour')
+  button.querySelector('svg').replaceWith(icon(tour ? Pause : Play))
+  button.querySelector('span').textContent = label
+  button.setAttribute('aria-label', label)
+  button.setAttribute('aria-pressed', String(!!tour))
+  button.title = label
+}
+
 function stopTour() {
   paused = null
   if (!tour) return
   tour = null
   moved = true
-  $('tour').replaceChildren(icon(Play), 'Play tour')
-  $('tour').setAttribute('aria-pressed', 'false')
+  updateTourButton()
 }
 function toggleTour() {
   clearDestination()
@@ -474,8 +501,7 @@ function toggleTour() {
     moved = false
     if (approach) select(active)
   }
-  $('tour').replaceChildren(icon(Pause), 'Pause tour')
-  $('tour').setAttribute('aria-pressed', 'true')
+  updateTourButton()
   requestDraw()
 }
 function takeControl() {
@@ -490,7 +516,9 @@ function zoom(by) {
   flying.zoom = true
 }
 function viewport() {
-  return { width: innerWidth, height: innerHeight, fov: city?.camera.fov ?? 42 }
+  const camera = city?.camera
+  const offsetY = camera?.view?.enabled ? camera.view.offsetY : 0
+  return { width: innerWidth, height: innerHeight, fov: camera?.fov ?? 42, offsetY }
 }
 function pan(dx, dy) {
   const centre = { x: innerWidth / 2, y: innerHeight / 2 }
@@ -508,9 +536,21 @@ function north() {
   fly({ angle: 0 }, 460)
 }
 const compass = $('compass')
+const tilt = $('tilt')
+function stepTilt(direction) {
+  takeControl()
+  pose.pitch = clamp(pose.pitch + direction * 10 * rad, -0.16, overhead)
+  requestDraw()
+}
 // Pointer taps are handled on release so dragging the compass never resets it.
 compass.onclick = (e) => {
   if (e.detail === 0) north()
+}
+$('tiltUp').onclick = (e) => {
+  if (e.detail === 0) stepTilt(-1)
+}
+$('tiltDown').onclick = (e) => {
+  if (e.detail === 0) stepTilt(1)
 }
 $('top').onclick = toggleTop
 $('in').onclick = () => zoom(0.73)
@@ -537,6 +577,12 @@ function cancelGesture() {
 window.addEventListener('blur', cancelGesture)
 
 function tap(e) {
+  if (e.currentTarget === tilt) {
+    lastTap = null
+    const bounds = tilt.getBoundingClientRect()
+    stepTilt(e.clientY < bounds.top + bounds.height / 2 ? -1 : 1)
+    return
+  }
   const here = { x: e.clientX, y: e.clientY, time: e.timeStamp, target: e.currentTarget }
   const twice = lastTap && lastTap.target === here.target && here.time - lastTap.time < 330 &&
     Math.hypot(here.x - lastTap.x, here.y - lastTap.y) < 24
@@ -551,7 +597,7 @@ function tap(e) {
 }
 
 function beginGesture(e) {
-  if (pointers.size && (gesture.target !== e.currentTarget || e.currentTarget === compass)) return
+  if (pointers.size && (gesture.target !== e.currentTarget || e.currentTarget !== canvas)) return
   if (gesture?.pending) applyPair()
   trackpad = null
   if (e.pointerType === 'touch') {
@@ -565,7 +611,7 @@ function beginGesture(e) {
   if (pointers.size === 1) {
     gesture = {
       target: e.currentTarget,
-      orbit: e.currentTarget === compass || e.button !== 0 || e.shiftKey,
+      orbit: e.currentTarget !== canvas || e.button !== 0 || e.shiftKey,
       velocity: { x: 0, z: 0, time: e.timeStamp },
       start: { ...pose },
       from: { ...point },
@@ -580,11 +626,18 @@ function beginGesture(e) {
 
 // Merge pointer events from the same frame before deciding whether both
 // fingers moved together. A stationary second finger still allows a pinch.
-function applyPair() {
+function applyPair(final = false) {
   const { start, from } = gesture
   const to = pair(...pointers.values())
   gesture.pending = false
-  gesture.tilt ??= isTilt(from, to)
+  if (gesture.tilt === undefined) {
+    // Fingers often start in successive frames. Wait for the second one
+    // before committing a small vertical movement to a pinch or twist.
+    const tiltMotion = isTilt(from, to)
+    if (!tiltMotion && !final && Math.abs(to.y - from.y) > Math.abs(to.x - from.x) &&
+        Math.hypot(to.dx - from.dx, to.dy - from.dy) < 20) return
+    gesture.tilt = tiltMotion
+  }
   const next = movePair(start, from, to, viewport(), gesture.tilt)
   if (next.angle !== start.angle) gesture.turned = true
   Object.assign(pose, next)
@@ -606,7 +659,9 @@ function moveGesture(e) {
     const dx = point.x - from.x
     const dy = point.y - from.y
     if (!gesture.drag && Math.hypot(dx, dy) < (e.pointerType === 'touch' ? 6 : 3)) return
-    if (gesture.orbit) {
+    if (gesture.target === tilt) {
+      pose.pitch = clamp(start.pitch + dy * 0.45 * rad, -0.16, overhead)
+    } else if (gesture.orbit) {
       Object.assign(pose, orbit(start, dx, dy, viewport()))
       if (dx) gesture.turned = true
     } else {
@@ -627,7 +682,7 @@ function moveGesture(e) {
 function endGesture(e) {
   if (!pointers.has(e.pointerId)) return
   if (e.type !== 'pointerup') return cancelGesture()
-  if (gesture.pending) applyPair()
+  if (pointers.size === 2 && (gesture.pending || (gesture.drag && gesture.tilt === undefined))) applyPair(true)
   pointers.delete(e.pointerId)
   if (pointers.size) {
     // Rebase when a finger lifts, without reusing the pinch as a tap or fling.
@@ -651,7 +706,7 @@ function endGesture(e) {
     }
   }
 }
-for (const surface of [canvas, compass]) {
+for (const surface of [canvas, compass, tilt]) {
   surface.addEventListener('pointerdown', beginGesture)
   surface.addEventListener('pointermove', moveGesture)
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) surface.addEventListener(name, endGesture)
@@ -784,6 +839,8 @@ document.addEventListener('fullscreenchange', updateFullscreen)
 const updateGuide = initGuide()
 function updateControls() {
   document.body.classList.toggle('compact', compact.matches)
+  updateTourButton()
+  expandViews(toggleViews.getAttribute('aria-expanded') === 'true')
   setOptions(false)
   showMapControls()
   updateGuide()

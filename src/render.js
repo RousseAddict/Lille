@@ -956,6 +956,7 @@ export class CityRenderer {
     const c = this.virtualCamera
     c.aspect = aspect
     c.fov = this.camera.fov
+    c.view = this.camera.view
     c.far = 355
     c.position.set(position.x, 0.08 - position.y, position.z)
     c.lookAt(x, 0.08 - y, z)
@@ -1035,7 +1036,7 @@ export class CityRenderer {
     this.renderer.setDrawingBufferSize(innerWidth, innerHeight, ratio)
     this.camera.updateProjectionMatrix()
   }
-  draw({ x, z, y, angle, pitch, d }) {
+  draw({ x, z, y, angle, pitch, d }, beforeRender) {
     const camera = this.camera
     this.uniforms.zoom.value = d
     const rad = d * Math.cos(pitch)
@@ -1089,6 +1090,7 @@ export class CityRenderer {
     camera.position.set(cx, altitude, cz)
     camera.lookAt(x, y, z)
     camera.updateMatrixWorld()
+    beforeRender?.(camera)
     this.updateShadow(x, z, d)
     this.reflectWater(x, y, z)
     this.finish.draw(this.renderer, this.scene, camera)

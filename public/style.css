@@ -13,6 +13,7 @@
 :root {
   --pad: clamp(24px, 3.1vw, 64px);
   --bottom: clamp(42px, 5.6vh, 70px);
+  --strip-width: min(60.5vw, 1360px);
   --gold: #ffd190;
   --glass: rgba(26, 26, 28, 0.68);
   color: #fff;
@@ -289,6 +290,13 @@ nav {
   text-shadow: 0 1px 9px #1b0c0542;
   pointer-events: none;
 }
+body:not(.compact) .focus {
+  max-width: calc(100vw - var(--strip-width) - 2 * var(--pad) - 16px);
+}
+.focus h1 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .location {
   gap: 9px;
   font-size: 12px;
@@ -345,7 +353,8 @@ h2 {
 }
 nav {
   right: var(--pad);
-  max-width: 60.5vw;
+  width: var(--strip-width);
+  container: thumbnails / inline-size;
   --left: #000;
   --right: #000;
   mask-image: linear-gradient(to right, var(--left), #000 36px, #000 calc(100% - 36px), var(--right));
@@ -353,7 +362,8 @@ nav {
   margin: -8px;
   overflow-x: auto;
   scrollbar-width: none;
-  gap: clamp(10px, 0.82vw, 16px);
+  --card-gap: clamp(10px, 0.82vw, 16px);
+  gap: var(--card-gap);
   align-items: stretch;
 }
 nav.more-left {
@@ -364,7 +374,8 @@ nav.more-right {
 }
 .card {
   flex: none;
-  width: clamp(90px, 6.85vw, 155px);
+  --count: 2;
+  width: calc((100% - (var(--count) - 1) * var(--card-gap)) / var(--count));
   aspect-ratio: 1.36;
   border-radius: 13px;
   transition: transform 0.22s;
@@ -391,7 +402,10 @@ nav.more-right {
   font-size: clamp(11px, 0.85vw, 16px);
   font-weight: 620;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  max-width: calc(100% - 8px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .card[aria-current='true']:before {
   content: '';
@@ -528,11 +542,7 @@ a {
 }
 @media (max-width: 1100px) {
   .card {
-    width: max(95px, 9.5vw);
     aspect-ratio: 1.18;
-  }
-  nav {
-    gap: 10px;
   }
   .card span {
     font-size: 11px;
@@ -559,9 +569,6 @@ a {
   }
   .actions {
     gap: 8px;
-  }
-  .card {
-    width: 90px;
   }
   .card span {
     font-size: 10px;
@@ -626,15 +633,6 @@ a {
   }
   .location svg {
     height: 13px;
-  }
-  .card {
-    width: 99px;
-    aspect-ratio: 1.24;
-    flex: none;
-    scroll-snap-align: start;
-  }
-  .card span {
-    font-size: 11.5px;
   }
   .attribution {
     bottom: max(6px, calc(env(safe-area-inset-bottom) - 23px));
@@ -720,16 +718,11 @@ a {
     height: 34px;
   }
   .card {
-    width: 9.55vw;
-    min-width: 78px;
     aspect-ratio: 1.24;
   }
   .card span {
     font-size: 9px;
     bottom: 6px;
-  }
-  nav {
-    gap: 8px;
   }
   .focus h1 {
     font-size: 31px;
@@ -747,9 +740,6 @@ a {
   }
 }
 @media (max-width: 610px) and (max-height: 640px) {
-  .card {
-    width: 75px;
-  }
   .location {
     display: none;
   }
@@ -763,10 +753,14 @@ a {
   visibility: hidden;
 }
 
+#mapTools,
 #viewPanel,
+.steps,
 .viewHeading {
   display: contents;
 }
+#tilt,
+.steps span,
 #toggleViews {
   display: none;
 }
@@ -1001,8 +995,8 @@ a {
   }
 }
 @media (min-width: 721px) and (max-width: 940px) {
-  nav {
-    max-width: 56vw;
+  :root {
+    --strip-width: 56vw;
   }
 }
 #streetNames {
@@ -1126,145 +1120,306 @@ a {
   }
 }
 
-@media (pointer: coarse), (max-width: 720px), (max-width: 1024px) and (max-height: 540px) {
-  .shade {
-    background: linear-gradient(#12141b80, transparent 19%, transparent 76%, #0b0c1080);
-  }
-  #viewPanel {
+/* The panel sizes itself first. Keep the tools in the space left above it. */
+.compact main {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --edge-left: calc(12px + var(--safe-left));
+  --edge-right: calc(12px + var(--safe-right));
+  --map-height: calc(100dvh - 92px - var(--safe-top) - var(--safe-bottom));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: calc(64px + var(--safe-top)) var(--edge-right) calc(28px + var(--safe-bottom)) var(--edge-left);
+}
+.compact .shade {
+  background: linear-gradient(#12141b80, transparent 19%, transparent 76%, #0b0c1080);
+}
+.compact #credit {
+  right: var(--edge-right);
+  bottom: calc(6px + var(--safe-bottom));
+}
+.compact #mapTools {
+  container: mapspace / size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center end;
+  min-height: 0;
+  position: relative;
+  pointer-events: none;
+}
+.compact aside {
+  position: relative;
+  inset: auto;
+  transform: none;
+  gap: 8px;
+  pointer-events: auto;
+}
+.compact aside .round,
+.compact aside .zoom button,
+.compact #tilt button {
+  width: 44px;
+  height: 44px;
+}
+.compact aside #compass {
+  width: 50px;
+  height: 50px;
+  margin: 16px 0 0;
+}
+.compact aside .zoom {
+  width: auto;
+  height: auto;
+}
+.compact #reset {
+  display: none;
+}
+.compact #tilt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+}
+.compact #tilt,
+.compact #tilt button {
+  touch-action: none;
+  cursor: ns-resize;
+}
+#tiltUp {
+  padding-bottom: 8px;
+}
+#tiltDown {
+  padding-top: 8px;
+}
+#pitch {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+@container mapspace (height < 382px) {
+  .compact aside {
     display: grid;
-    position: absolute;
-    bottom: max(28px, env(safe-area-inset-bottom));
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
-    max-width: 500px;
-    margin: auto;
-    padding: 6px;
+    grid-template-columns: repeat(2, 46px);
     gap: 6px;
-    border: 1px solid #ffffff38;
-    border-radius: 24px;
-    background: rgba(26, 26, 28, 0.83);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 4px 16px #0003;
+    justify-items: center;
   }
-  .focus {
-    position: static;
-    pointer-events: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px 44px;
-    align-items: center;
-    gap: 6px;
-  }
-  .viewHeading {
-    display: flex;
-    align-items: center;
-    position: relative;
-    grid-column: 1 / 3;
-    grid-row: 1;
-    min-height: 44px;
-    padding: 3px 0 3px 41px;
-  }
-  .focus h1 {
+  .compact aside #compass {
+    grid-column: 1 / -1;
     margin: 0;
-    font-size: clamp(20px, 5.8vw, 24px);
-    letter-spacing: -0.025em;
-    overflow-wrap: anywhere;
-  }
-  #toggleViews {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    justify-content: flex-start;
-    padding-left: 9px;
-    color: var(--gold);
-    border-radius: 18px;
-    touch-action: pan-x;
-  }
-  #toggleViews svg {
-    transition: transform 0.2s;
-  }
-  #toggleViews[aria-expanded='false'] svg {
-    transform: rotate(180deg);
-  }
-  .tourbar {
-    display: contents;
-  }
-  .tourbar .round {
     width: 44px;
     height: 44px;
-    background: #ffffff12;
   }
-  #allPlaces {
-    grid-row: 1;
-    grid-column: 3;
-  }
-  .location {
-    grid-column: 1 / -1;
-    margin: 0 8px 3px;
-  }
-  #tour {
-    justify-self: start;
-    height: 44px;
-  }
-  #places {
-    position: relative;
-    inset: auto;
-    min-width: 0;
-    max-width: none;
-    padding: 6px;
-    margin: 0;
-    gap: 9px;
-    scroll-padding: 6px;
-    scroll-snap-type: x proximity;
-  }
-  #viewPanel:not(.expanded) :is(#places, #tour, #prev, #next, .location:has(#nearby[hidden])) {
+  .compact #compass span {
     display: none;
   }
 }
-@media (max-width: 720px) and (min-height: 541px), (pointer: coarse) and (min-height: 541px) {
-  main {
+@container mapspace (height < 206px) and (width >= 254px) {
+  .compact aside {
+    grid-template-columns: repeat(5, 46px);
+    justify-self: center;
+  }
+  .compact aside #compass {
+    grid-column: auto;
+  }
+}
+.compact #viewPanel {
+  display: grid;
+  grid-row: 2;
+  grid-column: 1;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  align-items: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 500px;
+  max-height: calc(var(--map-height) - 106px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  padding: 7px;
+  gap: 8px;
+  border: 1px solid #ffffff38;
+  border-radius: 30px;
+  background: rgba(26, 26, 28, 0.83);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 4px 16px #0003;
+}
+.compact .focus,
+.compact .tourbar {
+  position: static;
+  pointer-events: auto;
+  display: contents;
+}
+.compact .viewHeading {
+  display: flex;
+  align-items: center;
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 44px;
+  padding: 2px 0 2px 34px;
+}
+.compact .focus h1 {
+  margin: 0;
+  font-size: clamp(18px, 5.2vw, 23px);
+  letter-spacing: -0.025em;
+}
+.compact #toggleViews {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 7px;
+  color: var(--gold);
+  border-radius: 22px;
+  touch-action: pan-x;
+}
+#toggleViews svg {
+  transition: transform 0.2s;
+}
+#toggleViews[aria-expanded='false'] svg {
+  transform: rotate(180deg);
+}
+.compact .tourbar .round {
+  width: 44px;
+  height: 44px;
+  background: #ffffff12;
+}
+.compact #tour {
+  grid-area: 1 / 2;
+  min-width: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: var(--gold);
+}
+.compact #tour[aria-pressed='false'] svg {
+  margin-left: 2px;
+}
+.compact #tour span {
+  display: none;
+}
+.compact #allPlaces {
+  grid-area: 1 / 3;
+}
+.compact .location {
+  grid-column: 1 / -1;
+  margin: 0 8px;
+  overflow-wrap: anywhere;
+}
+.compact #nearby:not([hidden]) + #coordinates {
+  display: none;
+}
+.compact .steps {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  order: 2;
+}
+.compact .steps span {
+  display: inline;
+}
+.compact .steps .round {
+  width: 100%;
+  border-radius: 22px;
+  gap: 3px;
+  font-size: 13px;
+}
+.compact #places {
+  grid-column: 1 / -1;
+  order: 1;
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 4px;
+  --card-gap: 10px;
+  scroll-padding: 4px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  mask-image: none;
+}
+/* Leave 4px around the strip for the selection ring, even at either end. */
+.compact .card {
+  min-width: 0;
+  height: 76px;
+  scroll-snap-align: start;
+  outline-offset: 1px;
+}
+@container thumbnails (width < 178px) {
+  .card { --count: 1; }
+}
+@container thumbnails (width >= 278px) {
+  .card { --count: 3; }
+}
+@container thumbnails (width >= 374px) {
+  .card { --count: 4; }
+}
+@container thumbnails (width >= 470px) {
+  .card { --count: 5; }
+}
+@container thumbnails (width >= 574px) {
+  .card { --count: 6; }
+}
+@container thumbnails (width >= 674px) {
+  .card { --count: 7; }
+}
+@container thumbnails (width >= 774px) {
+  .card { --count: 8; }
+}
+.compact .card span {
+  bottom: 7px;
+  font-size: 11px;
+}
+.compact .card:hover {
+  transform: none;
+}
+.compact #viewPanel:not(.expanded) :is(#places, .steps, .location:has(#nearby[hidden])) {
+  display: none;
+}
+@media (min-width: 480px) and (max-height: 540px) {
+  .compact main {
+    grid-template-columns: minmax(0, 1fr) 98px;
+    column-gap: 12px;
+  }
+  .compact #mapTools {
+    grid-area: 1 / 2 / -1 / 3;
+  }
+  .compact #viewPanel {
+    max-height: calc(var(--map-height) - 8px);
+  }
+  .compact #viewPanel.expanded {
+    grid-template-columns: minmax(242px, 42%) minmax(0, 1fr);
+    max-width: 850px;
+    border-radius: 24px;
+  }
+  .compact #viewPanel.expanded .focus {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #viewPanel {
-    grid-row: 2;
-    position: relative;
-    inset: auto;
-    width: calc(100% - 24px);
-    margin-bottom: max(28px, env(safe-area-inset-bottom));
-  }
-  aside {
-    position: relative;
-    inset: auto;
-    transform: none;
-    align-self: center;
-    margin: 0 var(--pad) 0 auto;
-  }
-  main:has(#viewPanel.expanded) aside {
-    margin-top: 76px;
-    gap: 6px;
-  }
-}
-@media (max-width: 1024px) and (max-height: 540px), (pointer: coarse) and (max-height: 540px) {
-  #viewPanel {
-    right: max(64px, env(safe-area-inset-right));
-  }
-}
-@media (min-width: 550px) and (max-height: 540px) and ((max-width: 1024px) or (pointer: coarse)) {
-  #viewPanel.expanded {
-    max-width: none;
-    grid-template-columns: minmax(236px, 42%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    gap: 8px;
     align-items: center;
   }
-  #viewPanel .focus h1 {
-    font-size: 20px;
+  .compact #viewPanel.expanded h1 {
+    font-size: clamp(16px, 2.35vw, 19px);
   }
-  #places .card {
-    width: 94px;
+  .compact #viewPanel.expanded #places {
+    grid-column: 2;
+    align-self: stretch;
+  }
+  .compact #viewPanel.expanded .card {
+    height: auto;
+    aspect-ratio: auto;
   }
 }
-
 aside[inert] {
   opacity: 0;
   visibility: hidden;
@@ -1285,9 +1440,9 @@ aside[inert] {
   display: contents;
 }
 .compact header {
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  left: max(12px, env(safe-area-inset-left));
+  top: calc(12px + var(--safe-top));
+  right: var(--edge-right);
+  left: var(--edge-left);
 }
 .compact .brand {
   min-height: 44px;
@@ -1324,7 +1479,7 @@ aside[inert] {
   top: calc(100% + 8px);
   right: 0;
   width: min(245px, 90vw);
-  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 66px - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 78px - var(--safe-top) - var(--safe-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
@@ -1483,12 +1638,11 @@ aside[inert] {
   color: var(--gold);
 }
 body:not(.compact) .focus:has(#addressInfo:not([hidden])) {
-  width: 32vw;
-  min-width: 280px;
+  width: max(280px, 32vw);
 }
+body:not(.compact) .focus h1.long,
 body:not(.compact) #addressInfo:not([hidden]) + .viewHeading h1 {
   font-size: clamp(30px, 3.1vw, 55px);
-  overflow-wrap: anywhere;
   text-shadow: 0 2px 8px #000a;
 }
 .compact #addressInfo {

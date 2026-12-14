@@ -6,6 +6,7 @@ import './addresses.js'
 import { checkAddresses } from './addressBrowser.js'
 import { checkReports } from './reportBrowser.js'
 import { checkPhone } from './phone.js'
+import { checkPanel } from './panel.js'
 import { chromium } from 'playwright'
 import { explore } from './explore.js'
 // Streaming, report and mobile tests each replace global fetch.
@@ -17,6 +18,7 @@ const browser = await chromium.launch({ args })
 try {
   await checkAddresses(browser)
   await checkPhone(browser)
+  await checkPanel(browser)
   await checkReports(browser)
   for (const standalone of [false, true]) {
     const page = await browser.newPage()

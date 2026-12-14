@@ -144,7 +144,9 @@ export function streetNames(layer, button, redraw) {
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const limit = small ? 5 : Math.min(24, Math.max(6, Math.round((w * h) / 65000)))
     const halfWidth = small ? 3.3 : 3.71
-    const focusBox = document.querySelector('.focus').getBoundingClientRect()
+    const compact = document.body.classList.contains('compact')
+    const focusBox = document.querySelector(compact ? '#viewPanel' : '.focus').getBoundingClientRect()
+    const tools = document.querySelector('aside').getBoundingClientRect()
     const maxY = h - (h < 630 ? 95 : small ? 156 : 142)
     for (let i = Math.floor((pose.x - range) / size); i <= Math.floor((pose.x + range) / size); i++)
       for (let j = Math.floor((pose.z - range) / size); j <= Math.floor((pose.z + range) / size); j++) {
@@ -169,7 +171,7 @@ export function streetNames(layer, button, redraw) {
             z = ((1 - point.y) * h) / 2,
             half = halfWidth * a.name.length + 15
           if (x - half < 8 || x + half > w - 10 || z < (small ? 114 : 143) || z > maxY) continue
-          if (x + half > w - (small ? 72 : 106) && z < h * 0.735) continue
+          if (x + half > tools.left - 12 && z > tools.top - 18 && z < tools.bottom + 18) continue
           if (x - half < focusBox.right + 12 && z > focusBox.top - 14) continue
           const score =
             dist / Math.max(36, pose.d) +

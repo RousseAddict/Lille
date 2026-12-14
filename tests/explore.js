@@ -539,7 +539,8 @@ export async function explore(page, base, standalone = false) {
   if (!standalone) assert(page.url() === entry + '#alcide', 'gallery URL')
   await click('in')
   await page.waitForTimeout(140)
-  await click('reset')
+  if (compact) await click('more')
+  await click(compact ? 'resetOption' : 'reset')
   await page.waitForTimeout(160)
   await page.goto(entry + '#rihour')
   await page.reload()
@@ -590,6 +591,24 @@ export async function explore(page, base, standalone = false) {
   assert((await title()) === 'Lille-Flandres', 'station alias opens the original viewpoint')
   await click('next')
   assert((await title()) === 'Lille-Europe', 'search preserves the tour order')
+  if (!compact) {
+    await page.locator('#places [title="Boulevard de Strasbourg · depuis la Porte des Postes"]').click()
+    for (const width of [721, 850, 1024, 1400, 1920]) {
+      await page.setViewportSize({ width, height: 768 })
+      await page.waitForFunction(() => {
+        const strip = document.getElementById('places').getBoundingClientRect()
+        const cards = [...document.querySelectorAll('.card')].map((card) => card.getBoundingClientRect())
+          .filter((r) => r.left >= strip.left && r.right <= strip.right)
+        return cards.length && Math.abs(cards[0].left - strip.left - 8) < 1 &&
+          Math.abs(strip.right - cards.at(-1).right - 8) < 1
+      }, null, { timeout: 5000 })
+      const strip = await page.locator('#places').boundingBox()
+      for (const selector of ['h1', '#next']) {
+        const box = await page.locator(selector).boundingBox()
+        assert(box.x + box.width + 8 <= strip.x, selector + ' clears the strip at ' + width)
+      }
+    }
+  }
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   assert(!problems.length, problems.join('\n'))
   return (standalone ? 'Standalone' : 'Website') + ' controls and assets passed'

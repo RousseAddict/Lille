@@ -72,44 +72,51 @@
           </div>
         </div>
       </header>
-      <aside aria-label="Map controls">
-        <button class="glass round" id="compass" aria-label="Face north" title="Drag to orbit and tilt · Click for north (N) · Double-click for perspective">
-          <svg viewBox="0 0 60 60" id="needle" aria-hidden="true">
-            <path d="M30 3v4M30 53v4M3 30h4m46 0h4" stroke="white" stroke-opacity=".65" />
-            <circle
-              cx="30"
-              cy="30"
-              r="26"
-              stroke="white"
-              stroke-opacity=".46"
-              stroke-dasharray="1 5.805"
-              fill="none"
-            />
-            <path d="M30 14 36 32 30 29 24 32Z" fill="#ffc97c" />
-            <path d="M30 46 24 32 30 29 36 32Z" fill="#fcfaf6" />
-          </svg>
-          <span>N</span>
-        </button>
-        <div class="glass zoom">
-          <button id="in" aria-label="Zoom in" title="Zoom in (+)"><i data-icon="Plus"></i></button>
-          <button id="out" aria-label="Zoom out" title="Zoom out (−)"><i data-icon="Minus"></i></button>
-        </div>
-        <button
-          class="glass round"
-          id="names"
-          aria-label="Street names"
-          title="Show street names (L)"
-          aria-keyshortcuts="L"
-          aria-controls="streetNames"
-          aria-pressed="false"
-        >
-          <i data-icon="MapPinned"></i><span>Street names</span>
-        </button>
-        <button class="glass round" id="top" title="Overhead view (M)" aria-label="Overhead view">2D</button>
-        <button class="glass round" id="reset" aria-label="Reset view" title="Reset view (R)">
-          <i data-icon="RotateCcw"></i>
-        </button>
-      </aside>
+      <div id="mapTools">
+        <aside aria-label="Map controls">
+          <button class="glass round" id="compass" aria-label="Face north" title="Drag to orbit and tilt · Click for north (N) · Double-click for perspective">
+            <svg viewBox="0 0 60 60" id="needle" aria-hidden="true">
+              <path d="M30 3v4M30 53v4M3 30h4m46 0h4" stroke="white" stroke-opacity=".65" />
+              <circle
+                cx="30"
+                cy="30"
+                r="26"
+                stroke="white"
+                stroke-opacity=".46"
+                stroke-dasharray="1 5.805"
+                fill="none"
+              />
+              <path d="M30 14 36 32 30 29 24 32Z" fill="#ffc97c" />
+              <path d="M30 46 24 32 30 29 36 32Z" fill="#fcfaf6" />
+            </svg>
+            <span>N</span>
+          </button>
+          <div class="glass zoom">
+            <button id="in" aria-label="Zoom in" title="Zoom in (+)"><i data-icon="Plus"></i></button>
+            <button id="out" aria-label="Zoom out" title="Zoom out (−)"><i data-icon="Minus"></i></button>
+          </div>
+          <div id="tilt" class="glass" role="group" aria-label="Camera tilt">
+            <button id="tiltUp" aria-label="Tilt toward the horizon"><i data-icon="ChevronUp"></i></button>
+            <span id="pitch" aria-hidden="true"></span>
+            <button id="tiltDown" aria-label="Tilt toward overhead"><i data-icon="ChevronDown"></i></button>
+          </div>
+          <button
+            class="glass round"
+            id="names"
+            aria-label="Street names"
+            title="Show street names (L)"
+            aria-keyshortcuts="L"
+            aria-controls="streetNames"
+            aria-pressed="false"
+          >
+            <i data-icon="MapPinned"></i><span>Street names</span>
+          </button>
+          <button class="glass round" id="top" title="Overhead view (M)" aria-label="Overhead view">2D</button>
+          <button class="glass round" id="reset" aria-label="Reset view" title="Reset view (R)">
+            <i data-icon="RotateCcw"></i>
+          </button>
+        </aside>
+      </div>
       <div id="viewPanel">
         <section class="focus" aria-label="Current viewpoint">
           <div class="location">
@@ -127,13 +134,13 @@
               id="toggleViews"
               aria-label="Show viewpoint controls"
               aria-expanded="false"
-              aria-controls="places tour prev next"
+              aria-controls="places prev next"
             >
               <i data-icon="ChevronDown"></i>
             </button>
           </div>
           <div class="tourbar">
-            <button id="tour"><i data-icon="Play"></i>Play tour</button>
+            <button id="tour" aria-pressed="false"><i data-icon="Play"></i><span>Play tour</span></button>
             <button
               id="allPlaces"
               class="glass round"
@@ -144,12 +151,14 @@
             >
               <i data-icon="Search"></i>
             </button>
-            <button class="glass round" id="prev" title="Previous view" aria-label="Previous view">
-              <i data-icon="ChevronLeft"></i>
-            </button>
-            <button class="glass round" id="next" title="Next view" aria-label="Next view">
-              <i data-icon="ChevronRight"></i>
-            </button>
+            <div class="steps">
+              <button class="glass round" id="prev" title="Previous view" aria-label="Previous view">
+                <i data-icon="ChevronLeft"></i><span>Previous</span>
+              </button>
+              <button class="glass round" id="next" title="Next view" aria-label="Next view">
+                <span>Next</span><i data-icon="ChevronRight"></i>
+              </button>
+            </div>
           </div>
         </section>
         <nav id="places" aria-label="Viewpoints"></nav>

@@ -97,12 +97,19 @@ export async function checkAddresses(browser) {
       assert.equal(await title(), '121 Rue Pierre Mauroy')
       assert(await pin.isVisible())
       if (phone) {
-        await page.setViewportSize({ width: 844, height: 390 })
-        await page.waitForFunction(() => {
+        const clearPanel = () => page.waitForFunction(() => {
           const pin = document.getElementById('addressPin').getBoundingClientRect()
           const panel = document.getElementById('viewPanel').getBoundingClientRect()
-          return pin.bottom < panel.top && Math.abs(pin.x + pin.width / 2 - innerWidth / 2) < 2
+          return pin.top > 0 && pin.bottom <= panel.top - 12 && Math.abs(pin.x + pin.width / 2 - innerWidth / 2) < 2
         })
+        await page.locator('#toggleViews').tap()
+        await clearPanel()
+        for (const [width, height] of [[320, 568], [568, 320], [844, 390]]) {
+          await page.setViewportSize({ width, height })
+          await clearPanel()
+        }
+        await page.locator('#toggleViews').tap()
+        await clearPanel()
         assert.equal(await title(), '121 Rue Pierre Mauroy')
       }
       const offset = () => Math.abs(parseFloat(document.getElementById('addressPin').style.left) - 50) > 0.1
