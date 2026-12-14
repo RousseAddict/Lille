@@ -1,0 +1,24 @@
+tests/search.js
+  s_82ba2eb54c50cb::t_9f58098e944744 66-69
+README.md
+  s_82ba2eb54c50cb::t_c1308ab31ee3bc 308
+  s_82ba2eb54c50cb::t_9f58098e944744 294-307,309
+tests/explore.js
+  s_82ba2eb54c50cb::t_9f58098e944744 402-411
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1948fc13bbcafb94a1163b193efb2f2cd1d47308",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
