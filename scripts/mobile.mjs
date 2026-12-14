@@ -1,3 +1,4 @@
+import { standard, light, ultra } from '../src/profiles.js'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -13,7 +14,7 @@ import { district } from '../src/stations.js'
 import { generate } from '../src/buildings.js'
 import { LETTERS, CLOCK, TREE } from '../src/geometry.js'
 import { places } from '../src/places.js'
-import { tileArrays, light, standard } from '../src/mobile.js'
+import { tileArrays } from '../src/mobile.js'
 import { aerialTiles, architectureTiles } from '../src/atlases.js'
 
 import { HOUSE } from '../src/frontage.js'
@@ -35,7 +36,7 @@ async function atlas(path, width, height, tiles, scale = 1) {
   await sharp({ create: { width, height, channels: 4, background: '#00000000' } })
     .composite(layers).webp({ quality: 85 }).toFile(path)
 }
-for (const { folder, aerial, atlas: width } of [standard, light]) {
+for (const { folder, aerial, atlas: width } of [standard, light, ultra]) {
   const dir = out + folder + '/'
   mkdirSync(dir, { recursive: true })
   await atlas(dir + 'aerial.webp', aerial, aerial, aerialTiles, aerial / 4096)
@@ -50,7 +51,7 @@ for (const file of readdirSync('public/assets')) {
       .webp({ quality: 80 }).toFile(out + file)
     continue
   }
-  for (const { folder, texture, ground } of [standard, light]) {
+  for (const { folder, texture, ground } of [standard, light, ultra]) {
     const width = /^(city|old|stations)$/.test(name) ? ground : texture
     await input(name).resize({ width, withoutEnlargement: true }).webp({ quality: 83 }).toFile(out + folder + '/' + file)
   }
@@ -61,6 +62,16 @@ const tall = []
 
 // Batch emits disjoint triangles and quads. Keep each face intact, including
 // its UV seam. Large surfaces stay visible beyond the close-up detail cells.
+function faceArea(p, a, b, c) {
+  const x = p[a] - p[b],
+    y = p[a + 1] - p[b + 1],
+    z = p[a + 2] - p[b + 2]
+  const u = p[c] - p[b],
+    v = p[c + 1] - p[b + 1],
+    w = p[c + 2] - p[b + 2]
+  return Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u)
+}
+
 function partition(batch, preserveFaces = false) {
   const { positions: p, indices, colors } = batch
   const parts = new Map()
@@ -71,13 +82,7 @@ function partition(batch, preserveFaces = false) {
     const a = start * 3,
       b = a + 3,
       c = b + 3
-    const x = p[a] - p[b],
-      y = p[a + 1] - p[b + 1],
-      z = p[a + 2] - p[b + 2]
-    const u = p[c] - p[b],
-      v = p[c + 1] - p[b + 1],
-      w = p[c + 2] - p[b + 2]
-    const area = Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u)
+    const area = faceArea(p, a, b, c)
     const kind = colors[4 * start + 3]
     // Railings and carved stone can be thinner than the normal cutoff.
     // Stream them with the close-up tiles, keeping distant tiles light.
@@ -147,14 +152,41 @@ function pack({ vertices, indices, parts }) {
   return buffer
 }
 
-const manifest = []
-for (const tile of tiles.values()) {
+// Dense façade tiles can each cost half of Ultra's entire budget. Drop
+// small trim from those tiles while retaining signs, windows and roofs.
+function simplified(tile) {
+  const result = { parts: [], vertices: 0, indices: 0 }
+  for (const { batch, faces } of tile.parts) {
+    const p = batch.positions, kept = []
+    for (const face of faces) {
+      const start = face < 0 ? ~face : face
+      const a = start * 3, b = a + 3, c = b + 3
+      const kind = batch.colors[start * 4 + 3]
+      if (kind !== LETTERS && kind !== CLOCK && faceArea(p, a, b, c) < 0.5) continue
+      kept.push(face)
+      result.vertices += face < 0 ? 4 : 3
+      result.indices += face < 0 ? 6 : 3
+    }
+    if (kept.length) result.parts.push({ batch, faces: kept })
+  }
+  return result
+}
+function save(tile) {
   const buffer = pack(tile)
   const bytes = gzipSync(new Uint8Array(buffer), { level: 3 })
   const file = createHash('sha256').update(bytes).digest('hex').slice(0, 16) + '.bin'
-  const { x, z, detail } = tile
   writeFileSync(out + file, bytes)
-  manifest.push({ x, z, detail, file, bytes: buffer.byteLength })
+  return { file, bytes: buffer.byteLength }
+}
+const manifest = []
+for (const tile of tiles.values()) {
+  const { x, z, detail } = tile
+  const entry = { x, z, detail, ...save(tile) }
+  if (detail && entry.bytes > 1200000) {
+    const simple = simplified(tile)
+    if (simple.vertices && simple.vertices < tile.vertices * 0.8) entry.ultra = save(simple)
+  }
+  manifest.push(entry)
   tile.parts = null
 }
 writeFileSync(out + 'tiles.json', JSON.stringify({ tiles: manifest, tall }))

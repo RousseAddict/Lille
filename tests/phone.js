@@ -15,7 +15,7 @@ export async function checkPhone(browser) {
     if (!res.ok()) errors.push(res.url())
   })
   try {
-    await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { value: 2 }))
+    await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { value: 4 }))
     const url = await serveSite(page, process.cwd())
     await page.goto(url + '#rihour')
     await page.locator('#progress[hidden]').waitFor({ state: 'attached' })

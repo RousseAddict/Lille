@@ -1,3 +1,4 @@
+import { inflate } from './inflate.js'
 import {
   Batch,
   Frame,
@@ -291,9 +292,7 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief, s
 }
 
 export async function generate(res, emit) {
-  const data = new Int16Array(
-    await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
-  )
+  const data = new Int16Array(await inflate(res))
   const relative = data[0] === -32768 && (data[1] === 2 || data[1] === 3 || data[1] === 4)
   let i = relative ? 2 : 0
   while (i < data.length) {

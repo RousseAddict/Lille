@@ -2,7 +2,7 @@ import { axes } from './streetAxes.js'
 import { normalize } from './viewpointSearch.js'
 
 // Accents, apostrophes and hyphens differ between the BAN and IGN street lists.
-export const roadKey = (name) => normalize(name).replaceAll(' ', '')
+export const roadKey = (name) => normalize(name).replace(/ /g, '')
 const roads = new Map()
 for (const [name, lines] of axes) {
   const key = roadKey(name)

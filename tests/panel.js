@@ -18,6 +18,8 @@ function measure([width, height, side = 0, top = 0, bottom = 0]) {
   const style = $('main').style
   for (const [edge, inset] of Object.entries({ left: side, right: side, top, bottom }))
     style.setProperty('--safe-' + edge, inset + 'px')
+  const flat = document.body.classList.contains('flat')
+  const photos = document.body.dataset.mode === 'photos'
   const panel = $('#viewPanel')
   const strip = $('#places')
   const test = (expanded) => {
@@ -27,13 +29,14 @@ function measure([width, height, side = 0, top = 0, bottom = 0]) {
     const limit = landscape ? box('#mapTools').left - 12 : width - side - 12
     check(near(p.left - side - 12, limit - p.right), 'centred in available space')
     check(near(p.bottom, height - bottom - 28) && p.bottom < box('#credit').top, 'bottom inset')
-    check(rail.top >= box('header').bottom + 6 && rail.right <= width - side - 12, 'tools clear header and edge')
-    check(landscape ? rail.left >= p.right + 12 : rail.bottom <= p.top - 6, 'tools clear panel')
+    if (!photos) check(rail.top >= box('header').bottom + 6 && rail.right <= width - side - 12, 'tools clear header and edge')
+    if (!photos) check(landscape ? rail.left >= p.right + 12 : rail.bottom <= p.top - 6, 'tools clear panel')
     check(near(tour.left - heading.right, 8) && near(search.left - tour.right, 8), 'button spacing')
     check(near(heading.left - p.left, 8) && near(heading.top - p.top, 8), 'heading inset')
     check(box('h1').right <= tour.left && $('h1').scrollWidth <= $('h1').clientWidth + 1, 'title fit')
     check(panel.scrollWidth <= panel.clientWidth + 1 && panel.scrollHeight <= panel.clientHeight + 1, 'panel fit')
-    for (const id of ['tour', 'allPlaces', 'in', 'out', 'tiltUp', 'tiltDown', 'names', 'top', 'compass']) {
+    const tools = photos ? [] : flat ? ['in', 'out', 'names'] : ['in', 'out', 'tiltUp', 'tiltDown', 'names', 'top', 'compass']
+    for (const id of ['tour', 'allPlaces', ...tools]) {
       const r = box('#' + id)
       check(r.width >= 44 && r.height >= 44, id + ' tap area')
     }
@@ -79,19 +82,23 @@ function measure([width, height, side = 0, top = 0, bottom = 0]) {
   return failures
 }
 
-export async function checkPanel(browser) {
+export async function checkPanel(browser, mode = 'standard') {
   const page = await browser.newPage({ ...devices['iPhone 13'], locale: 'en-US', reducedMotion: 'reduce' })
   try {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'deviceMemory', { value: 8 })
       Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 })
     })
-    await page.goto(await serveSite(page, process.cwd()))
+    const url = await serveSite(page, process.cwd())
+    await page.goto(mode === 'standard' ? url : url + '?mode=' + mode)
     await page.locator('#progress[hidden]').waitFor({ state: 'attached' })
-    const textures = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name))
-    assert(textures.some((path) => path.endsWith('/standard/architecture.webp')))
-    assert(!textures.some((path) => path.includes('/light/')))
-    assert(await page.locator('#city').evaluate((el) => el.width * el.height > 380000 && el.width * el.height <= 650000))
+    assert.equal(await page.locator('body').getAttribute('data-mode'), mode)
+    if (mode === 'standard') {
+      const textures = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name))
+      assert(textures.some((path) => path.endsWith('/standard/architecture.webp')))
+      assert(!textures.some((path) => path.includes('/light/')))
+      assert(await page.locator('#city').evaluate((el) => el.width * el.height > 380000 && el.width * el.height <= 650000))
+    }
     await page.evaluate(() => document.fonts.ready)
     const issues = []
     for (const size of sizes) {
@@ -101,7 +108,7 @@ export async function checkPanel(browser) {
       if (errors.length) issues.push([width, height, ...new Set(errors)])
     }
     assert.deepEqual(issues, [])
-    console.log('Tour panel and map controls fit', sizes.length, 'touch layouts')
+    console.log(mode, 'Tour panel and map controls fit', sizes.length, 'touch layouts')
   } finally {
     await page.close()
   }

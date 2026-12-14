@@ -62,6 +62,7 @@
               </button>
               <div class="glass" id="times" aria-label="Lighting" hidden></div>
             </div>
+            <select class="glass" id="quality" hidden></select>
             <button id="resetOption"><i data-icon="RotateCcw"></i><span>Reset view</span></button>
             <button class="glass round" id="help" aria-label="Controls and credits" title="Controls and credits (H)">
               <i data-icon="CircleHelp"></i><span>Touch controls</span>
@@ -173,7 +174,7 @@
         <button id="reportCenter"></button>
         <button id="reportCancel" aria-label="Close report"><i data-icon="X"></i></button>
       </div>
-      <div id="progress" role="status">Loading Lille in 3D…</div>
+      <div id="progress" role="status">Loading Lille…</div>
       <noscript>Please enable JavaScript to explore this 3D city.</noscript>
     </main>
     <dialog id="reportDialog" class="glass" aria-labelledby="reportTitle">
@@ -279,6 +280,6 @@
       <div id="locations"></div>
       <p id="noResults" hidden>Try another street, house number or place within the 3D map.</p>
     </dialog>
-    <script type="module" src="./main.js"></script>
+    <script src="./boot.js"></script>
   </body>
 </html>

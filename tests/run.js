@@ -6,6 +6,7 @@ import './addresses.js'
 import { checkAddresses } from './addressBrowser.js'
 import { checkReports } from './reportBrowser.js'
 import { checkPhone } from './phone.js'
+import { checkCompatibility } from './compatibility.js'
 import { checkPanel } from './panel.js'
 import { chromium } from 'playwright'
 import { explore } from './explore.js'
@@ -17,8 +18,9 @@ const args = process.platform === 'darwin' ? ['--enable-gpu', '--use-angle=metal
 const browser = await chromium.launch({ args })
 try {
   await checkAddresses(browser)
+  await checkCompatibility(browser)
   await checkPhone(browser)
-  await checkPanel(browser)
+  for (const mode of ['standard', 'map', 'photos']) await checkPanel(browser, mode)
   await checkReports(browser)
   for (const standalone of [false, true]) {
     const page = await browser.newPage()

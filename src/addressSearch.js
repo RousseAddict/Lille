@@ -1,3 +1,4 @@
+import { inflate } from './inflate.js'
 import { normalize } from './viewpointSearch.js'
 
 const abbreviations = new Map([
@@ -58,8 +59,8 @@ export function addressIndex(rows) {
     const suffixPattern = /^(bis|ter|quater|cr|[a-qs-z]\d{0,2}|\d{1,2})$/
     let house = '', suffix = ''
     const leading = number.exec(tokens[0])
-    const trailingSuffix = suffixPattern.test(tokens.at(-1)) && number.test(tokens.at(-2))
-    const trailing = number.exec(tokens.at(trailingSuffix ? -2 : -1))
+    const trailingSuffix = suffixPattern.test(tokens[tokens.length - 1]) && number.test(tokens[tokens.length - 2])
+    const trailing = number.exec(tokens[tokens.length - (trailingSuffix ? 2 : 1)])
     if (leading) {
       house = String(+leading[1])
       tokens.shift()
@@ -103,8 +104,13 @@ export function addressIndex(rows) {
 }
 
 export async function loadAddresses() {
-  const response = await fetch(globalThis.localFiles?.addresses ?? './addresses.bin', { signal: AbortSignal.timeout(15000) })
-  if (!response.ok) throw Error('Address index unavailable')
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
-  return addressIndex(await new Response(stream).json())
+  const controller = typeof AbortController === 'function' ? new AbortController() : null
+  const timeout = setTimeout(() => controller?.abort(), 15000)
+  try {
+    const response = await fetch(globalThis.localFiles?.addresses ?? './addresses.bin', { signal: controller?.signal })
+    if (!response.ok) throw Error('Address index unavailable')
+    return addressIndex(JSON.parse(new TextDecoder().decode(await inflate(response))))
+  } finally {
+    clearTimeout(timeout)
+  }
 }

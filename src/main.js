@@ -68,9 +68,8 @@ const icons = {
   Search,
 }
 const icon = (definition) => createElement(definition, { 'aria-hidden': 'true' })
-const mobile = !globalThis.localFiles && (
-  matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) < 1024)
-)
+const display = globalThis.lilleDisplay
+const mobile = display.limited
 const asset = (file) => globalThis.localFiles?.[file] ?? (mobile ? './mobile/' : './assets/') + file + '.webp'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const rad = Math.PI / 180
@@ -114,6 +113,7 @@ function view(i) {
 const drawNames = streetNames($('streetNames'), $('names'), requestDraw)
 const pose = view(active)
 const destination = addressControls(clearDestination)
+display.destination = () => destination.current ? addressFragment(destination.current) : places[active].file
 const reports = reportControls({
   canvas, pose, mobile, takeControl, requestDraw,
   pick: (x, y) => ready ? city.pick(x, y) : null,
@@ -143,12 +143,16 @@ function frame(now) {
   dirty = false
   if (!ready) return
   // Coalesce high-frequency touch events on 60 and 120 Hz displays.
-  if (mobile && now - lastFrame < 32) {
+  if (mobile && now - lastFrame < (display.mode === 'ultra' ? 49 : 32)) {
     requestDraw()
     return
   }
   lastFrame = now
   if (city.resolution?.sample(now, Boolean(tour || flying))) city.resize()
+  if (display.automatic && city.resolution?.struggling) {
+    display.change({ standard: 'light', light: 'ultra', ultra: 'map' }[display.mode], true)
+    return
+  }
   if (gesture?.pending) applyPair()
   if (flying) {
     const { from, to, time, duration, arc } = flying
@@ -855,7 +859,7 @@ function updateControls() {
 compact.addEventListener('change', updateControls)
 document.addEventListener('keydown', (e) => {
   showMapControls()
-  if (e.isComposing || e.altKey || $('guide').open || $('reportDialog').open) return
+  if (e.target === $('quality') || e.isComposing || e.altKey || $('guide').open || $('reportDialog').open) return
   const key = e.key.toLowerCase()
   if (key === 'escape' && compact.matches && !$('options').hidden) {
     e.preventDefault()
@@ -940,16 +944,17 @@ async function openScene() {
 window.addEventListener('hashchange', openScene)
 select(active)
 updateControls()
-if (/^#(report|address)=/.test(location.hash)) await openScene()
-try {
+async function start() {
+  if (/^#(report|address)=/.test(location.hash)) await openScene()
   city = new CityRenderer(canvas, { mobile, asset, pose, requestDraw })
   city.resize()
-  let loaded = false
+  let loaded = false, restoreTimer, losses = 0
   function show() {
     if (!loaded || city.renderer.getContext().isContextLost()) return
     ready = true
     $('report').disabled = false
     frame(performance.now())
+    display.ready()
     $('poster').hidden = true
     $('progress').hidden = true
   }
@@ -959,23 +964,24 @@ try {
     cancelGesture()
     $('report').disabled = true
     ready = false
+    if (++losses > 1) return display.fallback()
+    clearTimeout(restoreTimer)
+    restoreTimer = setTimeout(display.fallback, 8000)
     city.releaseContext()
     $('poster').hidden = false
     $('progress').hidden = false
     $('progress').textContent = 'Restoring the 3D view…'
   })
   canvas.addEventListener('webglcontextrestored', () => {
+    clearTimeout(restoreTimer)
     if (city.districtMap) city.captureDistrict()
     show()
   })
   await city.ready
   loaded = true
   show()
-} catch (err) {
-  console.error(err)
-  canvas.hidden = true
-  $('progress').classList.add('error')
-  $('progress').textContent =
-    '3D could not start. Reload in a browser with WebGL 2 and hardware acceleration enabled.'
-  document.querySelectorAll('button:not(#help,#more,#credit,#close)').forEach((el) => (el.disabled = true))
 }
+start().catch(err => {
+  console.warn('Switching to a compatible view', err)
+  display.fallback()
+})

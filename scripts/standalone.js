@@ -11,13 +11,19 @@ export function standalone() {
   for (const name of readdirSync('dist/assets').filter((n) => n.endsWith('.webp'))) {
     files[name.slice(0, -5)] = 'data:image/webp;base64,' + encode('assets/' + name)
   }
-  const main =
-    'globalThis.localFiles=' +
+  files.streets = 'data:application/octet-stream;base64,' + encode('map/streets.bin')
+  files.overview = 'data:image/jpeg;base64,' + encode('map/overview.jpg')
+  files.thumbs = {}
+  for (const name of readdirSync('dist/thumb')) {
+    files.thumbs[name.slice(0, -4)] = 'data:image/jpeg;base64,' + encode('thumb/' + name)
+  }
+  const boot =
+    'window.localFiles=' +
     JSON.stringify(files) +
     ';localFiles.worker=URL.createObjectURL(new Blob([' +
     JSON.stringify(worker) +
     '],{type:"text/javascript"}));\n' +
-    read('main.js')
+    read('boot.js')
   const css = read('style.css').replace(
     /\.\/fonts\/[\w-]+\.woff2/g,
     (name) => 'data:font/woff2;base64,' + encode(name),
@@ -25,10 +31,13 @@ export function standalone() {
   const html = read('index.html')
     .replace(/<link rel="stylesheet" href="\.\/style\.css"\s*\/?\>/, () => '<style>' + css + '</style>')
     .replace(
-      '<script type="module" src="./main.js"></script>',
-      () => '<script type="module">' + main.replaceAll('</script', '<\\/script') + '</script>',
+      '<script src="./boot.js"></script>',
+      () => ['main', 'flat'].map(name =>
+        '<script type="text/plain" id="' + name + 'Source">' +
+        read(name + '.js').replaceAll('</script', '<\\/script') + '</script>',
+      ).join('') + '<script>' + boot.replaceAll('</script', '<\\/script') + '</script>',
     )
-  if (!html.includes('<style>') || !html.includes('globalThis.localFiles='))
+  if (!html.includes('<style>') || !html.includes('window.localFiles='))
     throw Error('Standalone build is missing scripts or styles')
   writeFileSync('Lille.html', html + '\n<!--\n' + read('NOTICES.txt').replaceAll('-->', '-- >') + '\n-->')
 }

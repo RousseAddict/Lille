@@ -1,6 +1,6 @@
 # Lille in 3D
 
-Explore Lille in a browser with WebGL 2 enabled. The build produces a static website in `dist/` and a standalone `Lille.html` file. Open the standalone file directly to explore offline.
+Explore Lille in 3D with WebGL 2, or use the 2D map and image tour on older devices. The build produces a static website in `dist/` and a standalone `Lille.html` file. Open the standalone file directly to explore offline.
 
 ## GitHub Pages
 
@@ -26,6 +26,30 @@ On machines with a system installation of libvips, use `SHARP_IGNORE_GLOBAL_LIBV
 
 The development server uses `http://127.0.0.1:5173`. Use `PORT` to change the port. Re-run the build after editing HTML or static assets. The build produces both the static website and the single file. Run `npx playwright install chromium` once and then `npm test` to check both outputs using Playwright.
 
+## Display modes and older devices
+
+Open **…** on a phone or use the display selector in the desktop toolbar. Automatic checks browser capabilities before fetching the 3D code. Manual selections persist locally. A mode change reloads the page to release graphics memory and retains the selected viewpoint or address. Add a mode to the URL to override the saved preference for one visit.
+
+- [Ultra light 3D](https://rousseaddict.github.io/Lille/?mode=ultra) keeps orbit, tilt and free movement. It limits animation to about 20 fps, omits dynamic shadows and reduces distant detail.
+- [2D map](https://rousseaddict.github.io/Lille/?mode=map) uses a north-up image of the model with baked lighting. Pan, pinch or scroll to zoom, tap the map pin for street names, search an address or play the tour. The **2D** button inside the 3D viewer still changes the camera angle.
+- [Image tour](https://rousseaddict.github.io/Lille/?mode=photos) loads JPEG views on demand. Swipe left or right, browse the gallery or start the slideshow. An address opens the nearest available view, which may show a different building. Use the 2D map to locate the exact pin.
+
+The [launcher](src/boot.js) and compatible viewer use ES2017 JavaScript. The map requires Canvas 2D. Without it, the image tour uses ordinary image elements. Address lookup and the map's street names load separately. The [gzip reader](src/inflate.js) uses fflate when native stream decompression is unavailable. Lighting and issue reporting require 3D.
+
+When 3D cannot start, or the graphics context fails to recover within eight seconds or is lost twice, the site switches to the map. An unavailable map overview leads to the image tour. Automatic can also step down one profile after sustained slow motion at reduced resolution. Select Automatic again to retry after a saved fallback.
+
+The standalone file embeds the overview, street names and lower-resolution previews for use without a network. It has no streaming profiles or high-resolution map tiles. For limited-memory devices, prefer the hosted versions so the browser can skip the full model.
+
+### Updating the rendered views
+
+The JPEG sources are generated locally with the desktop renderer. After changing the city, refresh the affected views with Playwright Chromium and rebuild. Run the first command without names for all viewpoints. The map command refreshes the 54 north-up source images under `map-source/`. The standard build splits them into zoom levels and prepares smaller thumbnails for the gallery. GitHub Pages builds from the checked-in JPEGs without a graphics driver.
+
+```sh
+node scripts/photos.mjs grand europe
+node scripts/photos.mjs --map
+npm run build
+```
+
 ## Phones and tablets
 
 Tap the gold button beside the viewpoint name to play or pause the tour. Tap the name or swipe up on it to show thumbnails and the Previous and Next buttons. Tap the name again or swipe down to collapse the panel. Play and search stay available in either state.
@@ -36,16 +60,17 @@ Drag one finger to move the map in 2D or 3D. Pinch or spread two fingers around 
 
 Double-tap a façade to centre it and move closer. Drag the compass horizontally to orbit that point or vertically to tilt. Tap the compass once to face north or twice for a north-facing 3D view at the same location and zoom. A quick swipe coasts briefly unless reduced motion is enabled.
 
-Tap **…** for lighting, reset, touch instructions and fullscreen where available. The menu and gesture guide use French when the browser language is French and English otherwise. The flag opens the report tool directly.
+Tap **…** for display quality, lighting, reset, touch instructions and fullscreen where available. The menu and gesture guide use French when the browser language is French and English otherwise. The flag opens the report tool directly.
 
-The hosted site streams nearby geometry from `mobile/` on touch devices. Keep this directory with the rest of the build. The first buildings appear before the skyline finishes loading. Moving to another neighbourhood can briefly show the aerial map while new buildings arrive. Desktop and standalone builds use the full city model.
+The hosted site streams nearby geometry from `mobile/` on touch devices. Keep this directory with the rest of the build. The first buildings appear before the skyline finishes loading. Moving to another neighbourhood can briefly show the aerial map while new buildings arrive. Desktop Standard and standalone 3D use the full city model.
 
-The [mobile build](scripts/mobile.mjs) packs the aerial imagery and architectural textures into WebP atlases. The [loader](src/mobile.js) selects one profile at startup. It uses Light if the browser requests data saving, reports up to 4 GiB of device memory or exposes at most four logical processors. With no such signals, it uses Standard.
+The [mobile build](scripts/mobile.mjs) packs the aerial imagery and architectural textures into WebP atlases. The [automatic profile](src/profiles.js) uses Ultra when the browser exposes up to 2 GiB of device memory or two logical processors. Otherwise it uses Light if the browser requests data saving, reports up to 4 GiB of device memory or exposes at most four logical processors. With no such signals, it uses Standard.
 
 | Profile | Resident tile geometry | Simultaneous tile downloads | Maximum rendered pixels | Shadow map |
 | --- | ---: | ---: | ---: | ---: |
 | Standard | 22 MiB | 3 | 650,000 | 896 × 896 |
 | Light | 16 MiB | 2 | 380,000 | 640 × 640 |
+| Ultra light | 10 MiB | 1 | 230,000 | Off |
 
 The geometry budget covers the decompressed tiles around the camera. Textures, GPU copies, temporary downloads and the browser itself use additional memory. The loader cancels downloads as tiles leave the selection. During a slow tour or camera flight, the renderer can reduce each dimension by 20% and recover after sustained smooth motion. The interface keeps its original resolution. Mobile rendering omits multisampling, screen-space ambient occlusion, depth blur and additional reflection passes.
 

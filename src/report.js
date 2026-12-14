@@ -246,13 +246,15 @@ export function reportControls({ canvas, pose, mobile, takeControl, requestDraw,
     for (const button of [send, comment, category, $('reportMove'), $('reportClose')]) button.disabled = true
     link.hidden = true
     status.textContent = t('Publishing…', 'Envoi en cours…')
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 22000)
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
-        signal: AbortSignal.timeout(22000),
+        signal: controller.signal,
       })
       if (response.status === 409) {
         status.textContent = t(
@@ -304,6 +306,7 @@ export function reportControls({ canvas, pose, mobile, takeControl, requestDraw,
       link.textContent = t('View issues', 'Voir les signalements')
       link.hidden = false
     } finally {
+      clearTimeout(timeout)
       sending = false
       for (const button of [send, comment, category, $('reportMove'), $('reportClose')])
         button.disabled = false

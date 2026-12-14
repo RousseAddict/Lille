@@ -1,3 +1,6 @@
+import { standard, ultra } from './profiles.js'
+import { inflate } from './inflate.js'
+
 // Typed views share the decompressed tile, with no extra copy during upload.
 export function tileArrays(buffer) {
   const n = new Uint32Array(buffer)[0]
@@ -9,23 +12,13 @@ export function tileArrays(buffer) {
   }
 }
 
-const MiB = 1024 * 1024
-export const standard = {
-  budget: 22 * MiB, parallel: 3, radius: 128, shadow: 896, pixels: 650000, ratio: 1.5,
-  aerial: 1024, signs: 0.5, atlas: 448, texture: 640, ground: 768, folder: 'standard',
-}
-export const light = {
-  budget: 16 * MiB, parallel: 2, radius: 100, shadow: 640, pixels: 380000, ratio: 1.25,
-  aerial: 768, signs: 0.375, atlas: 320, texture: 512, ground: 512, folder: 'light',
-}
-
-export function mobileQuality({ deviceMemory, hardwareConcurrency, connection }) {
-  return connection?.saveData || deviceMemory <= 4 || hardwareConcurrency <= 4 ? light : standard
-}
-
 // Measure only consecutive animation frames. A pause, a hidden tab or a
 // single tile upload should not resize the drawing buffer.
 export class MobileResolution {
+  constructor(quality = standard) {
+    this.frameTime = quality === ultra ? 50 : 33
+  }
+  struggling = false
   scale = 1
   last = 0
   elapsed = 0
@@ -44,11 +37,18 @@ export class MobileResolution {
     if (this.elapsed < (this.scale === 1 ? 1800 : 8000)) return false
     const average = this.elapsed / this.frames
     this.elapsed = this.frames = 0
-    const next = average > 50 ? 0.8 : average < 36 ? 1 : this.scale
+    // Step down only after a second, eight-second window at reduced resolution.
+    this.struggling = this.scale < 1 && average > 90
+    const next = average > this.frameTime * 1.5 ? 0.8 : average < this.frameTime * 1.1 ? 1 : this.scale
     if (next === this.scale) return false
     this.scale = next
     return true
   }
+}
+
+export function profileTiles(tiles, quality) {
+  if (quality !== ultra) return tiles
+  return tiles.map(t => t.ultra ? { ...t, ...t.ultra } : t)
 }
 
 // Cover the target first. The same budget applies in dense streets, during
@@ -57,7 +57,7 @@ export function nearbyTiles(tiles, x, z, distance, quality = standard) {
   // Keep the façades around the focus. Spend the remaining space on the
   // skyline before adding fine trim several blocks away.
   const detailRadius = distance > 450 ? 0 : quality.radius
-  const radius = Math.min(1500, 700 + distance * 0.6)
+  const radius = quality === ultra ? Math.min(800, 420 + distance * 0.4) : Math.min(1500, 700 + distance * 0.6)
   const candidates = []
   for (const tile of tiles) {
     const range = Math.hypot(tile.x - x, tile.z - z)
@@ -78,18 +78,7 @@ export function nearbyTiles(tiles, x, z, distance, quality = standard) {
 async function readTile(tile, signal) {
   const res = await fetch('./mobile/' + tile.file, { signal })
   if (!res.ok) throw Error('Cannot load ' + tile.file + ' (' + res.status + ')')
-  const stream = res.body.pipeThrough(new DecompressionStream('gzip'))
-  const bytes = new Uint8Array(tile.bytes)
-  const reader = stream.getReader()
-  let offset = 0
-  while (true) {
-    const { value, done } = await reader.read()
-    if (done) break
-    bytes.set(value, offset)
-    offset += value.length
-  }
-  if (offset !== tile.bytes) throw Error('Incomplete tile ' + tile.file)
-  return tileArrays(bytes.buffer)
+  return tileArrays(await inflate(res, tile.bytes))
 }
 
 export class MobileCity {
@@ -105,7 +94,7 @@ export class MobileCity {
     const res = await fetch('./mobile/tiles.json')
     if (!res.ok) throw Error('Mobile model unavailable')
     const { tiles, tall } = await res.json()
-    this.tiles = tiles
+    this.tiles = profileTiles(tiles, this.quality)
     this.city.tall.push(...tall)
     this.select(x, z, d)
     // Show the nearest buildings without blocking on the distant skyline.

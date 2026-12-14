@@ -1,3 +1,4 @@
+import { standard, light, ultra, mobileQuality } from '../src/profiles.js'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
@@ -5,9 +6,11 @@ import sharp from 'sharp'
 import { Vector3 } from 'three'
 import { deesse } from '../src/deesse.js'
 import { places } from '../src/places.js'
-import { tileArrays, MobileCity, MobileResolution, light, standard, mobileQuality, nearbyTiles } from '../src/mobile.js'
+import { profileTiles, tileArrays, MobileCity, MobileResolution, nearbyTiles } from '../src/mobile.js'
 
 assert.equal(mobileQuality({}), standard)
+assert.equal(mobileQuality({ deviceMemory: 2 }), ultra)
+assert.equal(mobileQuality({ hardwareConcurrency: 2 }), ultra)
 assert.equal(mobileQuality({ deviceMemory: 8, hardwareConcurrency: 8 }), standard)
 assert.equal(mobileQuality({ deviceMemory: 4 }), light)
 assert.equal(mobileQuality({ hardwareConcurrency: 4 }), light)
@@ -33,6 +36,15 @@ for (let i = 0; i < 260; i++) tick(33)
 assert.equal(resolution.scale, 1, 'a sustained recovery restores the original resolution')
 assert.equal(changes, 2)
 
+const slow = new MobileResolution(ultra)
+for (let i = 1; i <= 40; i++) slow.sample(i * 50, true)
+assert.equal(slow.scale, 1, 'normal pacing on a 20 fps device')
+for (let i = 1; i <= 25; i++) slow.sample(2000 + i * 110, true)
+assert.equal(slow.scale, 0.8)
+assert.equal(slow.struggling, false)
+for (let i = 26; i <= 100; i++) slow.sample(2000 + i * 110, true)
+assert.equal(slow.struggling, true, 'prolonged slow animation after lowering resolution')
+
 const dir = 'dist/mobile/'
 const manifest = readFileSync(dir + 'tiles.json')
 const { tiles } = JSON.parse(manifest)
@@ -40,7 +52,7 @@ const { tiles } = JSON.parse(manifest)
 // area threshold can silently remove a face or hand while keeping the gown.
 const centre = tiles.find((tile) => !tile.detail && tile.x === 0 && tile.z === 0)
 assert(centre)
-for (const tile of tiles) {
+for (const tile of [...tiles, ...tiles.filter(t => t.ultra).map(t => ({ ...t, ...t.ultra }))]) {
   const bytes = gunzipSync(readFileSync(dir + tile.file))
   assert.equal(bytes.length, tile.bytes)
   const { positions, indices } = tileArrays(
@@ -100,7 +112,8 @@ for (const [file, detail, radius, low, high, minimum] of [
   assert(fine >= minimum, file + ' fine geometry: ' + fine)
 }
 
-for (const quality of [standard, light]) {
+for (const quality of [standard, light, ultra]) {
+  const selectedTiles = profileTiles(tiles, quality)
   const folder = dir + quality.folder + '/'
   let pixels = 0
   for (const file of readdirSync(folder)) {
@@ -109,13 +122,13 @@ for (const quality of [standard, light]) {
     if (file === 'aerial.webp') assert.deepEqual([width, height], [quality.aerial, quality.aerial])
     pixels += width * height
   }
-  assert(pixels <= (quality === light ? 4_000_000 : 7_100_000), 'decoded mobile texture budget')
+  assert(pixels <= (quality === ultra ? 2_300_000 : quality === light ? 4_000_000 : 7_100_000), 'decoded mobile texture budget')
   let peak = 0
   for (const { x, z, d, file } of places) {
     assert(existsSync(dir + file + '.webp'))
-    const selection = nearbyTiles(tiles, x, z, d, quality)
+    const selection = nearbyTiles(selectedTiles, x, z, d, quality)
     assert([...selection].some((t) => !t.detail && Math.hypot(t.x - x, t.z - z) < 200), file)
-    for (const t of tiles) {
+    for (const t of selectedTiles) {
       if (t.detail && d > 450) continue
       if (Math.hypot(t.x - x, t.z - z) < (t.detail ? 70 : 182)) {
         assert(selection.has(t), quality.folder + ' missing a nearby tile at ' + file)
@@ -157,7 +170,7 @@ try {
     signal?.throwIfAborted()
     return new Response(readFileSync('dist/' + url))
   }
-  for (const quality of [standard, light]) {
+  for (const quality of [standard, light, ultra]) {
     const loader = new MobileCity(city, () => {}, quality)
     const origin = places[0]
     await loader.start(origin)

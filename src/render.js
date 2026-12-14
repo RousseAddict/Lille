@@ -1,5 +1,6 @@
+import { standard, light, ultra, mobileQuality } from './profiles.js'
 import { facadeShader } from './frontage.js'
-import { MobileCity, mobileQuality, MobileResolution } from './mobile.js'
+import { MobileCity, MobileResolution } from './mobile.js'
 import { aerialTiles, architectureTiles } from './atlases.js'
 import { StreetRelief } from './streetRelief.js'
 import { districts } from './districts.js'
@@ -601,7 +602,11 @@ const fragmentShader = `
     ${facadeShader}
     ${pavementShader}
     float angle=clamp(dot(normal,sunDir),0.,1.);
-    float shadow=visibility(angle);
+    #ifdef ULTRA
+      float shadow=.85;
+    #else
+      float shadow=visibility(angle);
+    #endif
     float facing=sat(.54+.46*normal.y);
     float spec=pow(sat(dot(normal,normalize(sunDir+eye))),19.)*gloss;
     vec3 light=(ambient*(.76+.24*facing)+vec3(.08,.048,.028)*(1.-facing));
@@ -666,6 +671,9 @@ const fragmentShader = `
     result=mix(result,vec3(.81)+.24*(1.-exp(-(result-.81)*4.)),step(vec3(.81),result));
     float fog=1.-exp(-max(0.,dist-zoom*.82)*.00093);
     fog=mix(fog,1.,smoothstep(2100.,5000.,dist));
+    #ifdef ULTRA
+      fog=max(fog,smoothstep(135.,460.,dist-zoom*.9));
+    #endif
     result=mix(result,haze,fog);
     gl_FragColor=vec4(result+(noise(gl_FragCoord.xy)-.5)*.014,1.);
   }`
@@ -725,7 +733,8 @@ export class CityRenderer {
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color()
     const small = Math.min(innerWidth, innerHeight) < 680
-    const quality = mobile ? mobileQuality(navigator) : null
+    const profiles = { standard, light, ultra }
+    const quality = mobile ? profiles[globalThis.lilleDisplay?.mode] ?? mobileQuality(navigator) : null
     this.quality = quality
     const size = quality?.shadow ?? (small ? 2048 : 4096)
     this.size = size
@@ -821,7 +830,7 @@ export class CityRenderer {
     this.material = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
-      defines: mobile ? { MOBILE: 1 } : {},
+      defines: mobile ? { MOBILE: 1, ...(quality === ultra && { ULTRA: 1 }) } : {},
       uniforms: uni,
       side: THREE.DoubleSide,
     })
@@ -838,7 +847,7 @@ export class CityRenderer {
     this.finish = new Finish(uni, mobile ? 0 : Math.min(small ? 2 : 4, renderer.capabilities.maxSamples), mobile)
     this.streetDetails = []
     if (mobile) {
-      this.resolution = new MobileResolution()
+      this.resolution = new MobileResolution(quality)
       this.mobile = new MobileCity(this, requestDraw, quality)
       this.ready = Promise.all([...promises, this.mobile.start(pose)])
       return
@@ -1059,7 +1068,7 @@ export class CityRenderer {
     camera.lookAt(x, y, z)
     camera.updateMatrixWorld()
     beforeRender?.(camera)
-    this.updateShadow(x, z, d)
+    if (this.quality !== ultra) this.updateShadow(x, z, d)
     this.reflectWater(x, y, z)
     this.finish.draw(this.renderer, this.scene, camera)
   }

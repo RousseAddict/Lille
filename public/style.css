@@ -1672,3 +1672,95 @@ body:not(.compact) #addressInfo:not([hidden]) + .viewHeading h1 {
 .compact #copyAddress {
   margin-left: auto;
 }
+
+#quality {
+  height: 44px;
+  min-height: 44px;
+  max-width: 190px;
+  padding: 0 12px;
+  border-radius: 22px;
+  color: inherit;
+  font: 600 14px DM, sans-serif;
+  cursor: pointer;
+}
+#quality option {
+  color: white;
+  background: #242427;
+}
+.compact #quality {
+  border-radius: 12px;
+  flex: none;
+  width: 100%;
+  max-width: none;
+  padding: 0 8px;
+  font-size: 16px;
+  background: #ffffff12;
+  box-shadow: none;
+}
+@media (max-width: 960px) {
+  body:not(.compact) #quality { max-width: 146px; font-size: 13px; padding: 0 6px; }
+}
+.flat #poster {
+  transition: opacity .35s ease;
+  touch-action: pan-y;
+}
+.flat .glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.flat.compact[data-mode="photos"] main {
+  grid-template-columns: minmax(0, 1fr);
+}
+.flat.compact[data-mode="photos"] #viewPanel {
+  max-height: var(--map-height);
+}
+.flat.compact[data-mode="map"] aside {
+  grid-template-columns: repeat(2, 46px);
+}
+.flat #photoLabel {
+  display: block;
+  grid-column: 1 / -1;
+  padding: 0 10px 5px;
+  font-size: 13px;
+  color: var(--gold);
+}
+.flat #touchGuide {
+  line-height: 1.5;
+}
+.flat dialog:not([open]) { display: none; }
+.flat dialog[open] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: 88vh;
+  margin: 6vh auto;
+  z-index: 6;
+  background: #202023fa;
+  overflow-y: auto;
+}
+.flat #gallery[open] {
+  overflow: hidden;
+}
+.flat.compact #viewPanel:not(.expanded) #places,
+.flat.compact #viewPanel:not(.expanded) .steps,
+.flat.compact #viewPanel:not(.expanded) .location {
+  display: none;
+}
+/* Older mobile browsers lack dynamic viewport units and native dialogs. */
+@supports not (height: 100dvh) {
+  main { height: 100vh; height: var(--screen, 100vh); }
+  .compact main { --map-height: calc(var(--screen, 100vh) - 92px); }
+  .compact #options { max-height: calc(var(--screen, 100vh) - 82px); }
+  .flat dialog[open] {
+    top: 0;
+    right: 0;
+    left: 0;
+    margin: 4vh auto;
+    max-height: 88vh;
+  }
+  .flat #gallery[open] { margin: 4vh auto; max-height: 88vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flat #poster { transition: none; }
+}
