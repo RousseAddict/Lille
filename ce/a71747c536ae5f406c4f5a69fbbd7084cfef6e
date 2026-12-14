@@ -1,0 +1,84 @@
+src/render.js
+  s_82ba2eb54c50cb::t_0373adcb3cd122 136-141,205-218
+src/stSoArchitecture.js
+  s_82ba2eb54c50cb::t_55826456a0be78 206-211,213
+  s_82ba2eb54c50cb::t_5718f68b253960 1-15,25-32,35-139,143-205,212,214-220,223-281
+  s_8649ef590630df::t_af4b2dc13d0fba 16-24,33-34,140-142,221-222,282
+src/signs.js
+  s_8649ef590630df::t_d1218d89b021b9 205-208
+src/saintSauveur.js
+  s_82ba2eb54c50cb::t_4012f90aaf5372 197
+  s_82ba2eb54c50cb::t_0373adcb3cd122 20-21,247
+  s_8649ef590630df::t_3920bd3306c9b8 22,206-211,245
+src/paving.js
+  s_82ba2eb54c50cb::t_2f8d4045c7121a 38-41
+src/stSoPark.js
+  s_82ba2eb54c50cb::t_0373adcb3cd122 1,4,7,10-16,18-44,46-51,53-85,88-97,99-101,103-114,117-122,124-131,133-137,139,141,148-166,168-194,196-203,205-223,226-307
+  s_82ba2eb54c50cb::t_4012f90aaf5372 45,52,143-147,195,330,353
+  s_8649ef590630df::t_d1218d89b021b9 142
+  s_82ba2eb54c50cb::t_ecd7e9bb1e7944 309-329,331-352,354-365
+  s_82ba2eb54c50cb::t_5d6d0cfe8e3cc8 2-3,5-6,8-9,17,86-87,98,102,115-116,123,132,138,140,167,204,224-225,308
+  s_8649ef590630df::t_2ebdd9572b15fa 366-450
+tests/saintSo.js
+  s_82ba2eb54c50cb::t_4a2dc1f7304769 1-60
+README.md
+  s_82ba2eb54c50cb::t_5718f68b253960 48,243-246,306,308
+src/extension.js
+  s_82ba2eb54c50cb::t_5718f68b253960 7-10
+  s_82ba2eb54c50cb::t_6d96c69d37949b 1
+src/buildings.js
+  s_82ba2eb54c50cb::t_4012f90aaf5372 90-91,94,98-100
+src/stSoMetro.js
+  s_8649ef590630df::t_3c1e768136fd86 10,46,96,123
+  s_82ba2eb54c50cb::t_0373adcb3cd122 1-9,11-45,47-95,97-122
+src/geometry.js
+  s_82ba2eb54c50cb::t_0373adcb3cd122 36-38
+scripts/prepare.mjs
+  s_82ba2eb54c50cb::t_6d96c69d37949b 7,603
+src/places.js
+  s_82ba2eb54c50cb::t_2f8d4045c7121a 994-1069,1734,1736,1755
+src/perimeterStreets.js
+  s_82ba2eb54c50cb::t_4012f90aaf5372 196-198,229
+tests/explore.js
+  s_82ba2eb54c50cb::t_1932fd84b8cf50 37,244-252
+tests/search.js
+  s_82ba2eb54c50cb::t_5718f68b253960 25-28
+tests/stream.js
+  s_82ba2eb54c50cb::t_55826456a0be78 72,76,102
+  s_82ba2eb54c50cb::t_5718f68b253960 41,75
+tests/meshes.js
+  s_82ba2eb54c50cb::t_1a85f78998dbf9 4
+src/stSoPlots.js
+  s_82ba2eb54c50cb::t_531a1d9334b65a 1-6
+src/saintSoMap.js
+  s_8649ef590630df::t_dbc9b8402cc1d2 1-2,39-40,63,82-84
+  s_82ba2eb54c50cb::t_5718f68b253960 3-38,41-62,64-81
+src/parkQuarter.js
+  s_82ba2eb54c50cb::t_5718f68b253960 73-78
+src/viewpointSearch.js
+  s_8649ef590630df::t_d1218d89b021b9 11-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cea71747c536ae5f406c4f5a69fbbd7084cfef6e",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_8649ef590630df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
