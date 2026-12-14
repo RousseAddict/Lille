@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { generate } from '../src/buildings.js'
 import { oldStreets } from '../src/oldStreets.js'
-import { museumStreets, postesStreets } from './survey.mjs'
+import { museumStreets, postesStreets, portStreets } from './survey.mjs'
 import { boisStreets } from '../src/boisBlancsMap.js'
 import { downtown } from '../src/downtown.js'
 import { quarters } from '../src/quarters.js'
@@ -92,6 +92,7 @@ for (const [district, rows, minSections, minHits] of [
   ['Vieux-Lille', oldStreets, 406, 132000],
   ['Beaux-Arts', museumStreets, 57, 18500],
   ['Postes', postesStreets, 145, 33000],
+  ['Pont de Dunkerque', portStreets, 50, 6000],
   ['Bois-Blancs', boisStreets, 408, 95000],
 ]) {
   const stats = new Map()

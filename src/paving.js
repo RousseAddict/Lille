@@ -1,3 +1,4 @@
+import { deckProfile } from './dunkerqueMap.js'
 import { ShapeUtils, Vector2 } from 'three'
 import { Batch, Frame, ARCS, SETTS, FLAGS, ROAD, CLAY, SOIL, LIMESTONE, rng, beam } from './geometry.js'
 import { routes, nearbyAxes, distanceToAxis } from './perimeterStreets.js'
@@ -343,7 +344,9 @@ const smooth = (a, b, x) => {
 // Lower the orbit floor where there is clearance on the squares and pedestrian lanes.
 export function orbitFloor(x, z) {
   if (x > 4096 || x < -4608 || z > 4060 || z < -1810) return 31
+  const deck = deckProfile(x, z)
   let clearance = boisClearance(x, z)
+  if (deck) clearance = Math.max(clearance, deck.edge + 1.8 - deck.distance)
   if (Math.hypot(x, z) > 470 || z > 24)
     for (const seg of nearbyAxes(x, z)) clearance = Math.max(clearance, 4.73 - distanceToAxis(x, z, seg))
   if (x < -2535 && x > -3240 && z > 1090 && z < 1600) clearance = Math.max(clearance, 4)
@@ -416,7 +419,9 @@ export function orbitFloor(x, z) {
     dz = z - 725.39
   const edge = Math.max(Math.abs(0.689 * dx + 0.725 * dz), Math.abs(0.725 * dx - 0.689 * dz))
   const tower = 109 - 16 * Math.max(0, edge - 9.26)
-  return Math.max(tower, column, 31 - 27.6 * smooth(0.54, 3.03, clearance))
+  // Preserve the normal eye height above the sloping deck during an orbit.
+  const bridge = deck ? (deck.height + 3.4) * (1 - smooth(deck.edge, deck.edge + 2, deck.distance)) : 0
+  return Math.max(tower, column, bridge, 31 - 27.6 * smooth(0.54, 3.03, clearance))
 }
 
 function plaza(b, points, angle, y, col, mat) {
@@ -495,6 +500,7 @@ function path(b, points, levels) {
   }
   return {
     band,
+    pt,
     along(fn) {
       axis.forEach(({ d, nx, nz }, i) => fn(new Frame(b, ...points[i], Math.atan2(-nx, nz)), d, i))
     },

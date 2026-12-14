@@ -1,3 +1,4 @@
+import { quayFront } from './quayBlocks.js'
 import { beam, BRICK, LIMESTONE, SLATE } from './geometry.js'
 import { opening } from './coveredLanes.js'
 import { archHead, sash } from './stonework.js'
@@ -258,6 +259,7 @@ function greyCorner(f, h) {
 }
 
 export function postesFront(f, id, h, style, flag) {
+  if (quayFront(f, id, h, style)) return true
   if (id === 34370013 && f.z < 1746 && f.w > 12) maison191(f)
   else if (id === 34368725 && f.w > 10 && f.z > 1392) maison114(f)
   else if (id === 34367191 || (id === 34367192 && f.z > 2034)) dorez(f, h)

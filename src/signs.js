@@ -235,10 +235,11 @@ const shops = {
   bois: ['Bois Blancs', 'bold 49px Arial', '#fefefa'],
   canteleu: ['Canteleu', 'bold 49px Arial', '#fefefa'],
   mairiebois: ['MAIRIE DE QUARTIER', 'bold 49px Arial', '#faf4e9'],
+  lillenium: ['L I L L E N I U M', 'bold 51px Arial', '#faf5eb'],
   marx: ['PISCINE  MARX  DORMOY', 'bold 49px Arial', '#354447'],
 }
 // Two 1024px shelves share six columns with the clock and station names.
-const rowHeight = 27,
+const rowHeight = 26,
   rows = Math.floor(1024 / rowHeight),
   dv = rowHeight / 2048
 function cell(i) {
@@ -281,7 +282,7 @@ export function signs(scale = 1) {
     c.fillStyle = ink
     const { left, top } = cell(i)
     c.translate(left + 256, top + rowHeight / 2)
-    c.scale(488 / c.measureText(text).width, 0.43)
+    c.scale(488 / c.measureText(text).width, rowHeight / 63)
     if (text === 'CIC') {
       c.fillText('C', -27, 1)
       c.fillText('C', 27, 1)

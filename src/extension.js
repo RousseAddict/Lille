@@ -1,3 +1,4 @@
+import { quayPlots } from './quayPlots.js'
 import { postesPlots } from './postesPlots.js'
 import { boisLandmarks, boisPlots } from './boisPlots.js'
 import { saintJosephPlots, ypresPlots, gandPlots, chatillonPlots, valmyPlots, monnoyerPlots, concertPlots, nordPlots, ruthPlots } from './surveyPlots.js'
@@ -10,6 +11,8 @@ import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  16189685, 19713623, // Lillenium and the south façade screen
+  ...quayPlots.map(([id]) => id),
   ...boisLandmarks,
   ...boisPlots.map(([id]) => id),
   34370487, // Saint-Benoît-Labre, Rue de Colmar

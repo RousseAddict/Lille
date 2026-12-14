@@ -2,10 +2,26 @@ import { axes } from '../src/streetAxes.js'
 import { boisStreets, inBoisBlancs } from '../src/boisBlancsMap.js'
 import { insideOldTown, oldStreets } from '../src/oldStreets.js'
 
+export const portStreets = []
 export const museumStreets = []
 for (const [name, lines] of axes)
   for (const [, ...xy] of lines) {
     const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(2 * i, 2 * i + 2))
+    // Keep only the approaches and quays, even on long arterial roads.
+    let run
+    for (let i = 1; i < points.length; i++) {
+      const [x, z] = points[i - 1],
+        [u, v] = points[i]
+      if (Math.hypot((x + u) / 2 + 2178, (z + v) / 2 - 610) > 231) {
+        run = null
+        continue
+      }
+      if (!run) {
+        run = [points[i - 1]]
+        portStreets.push({ name, points: run })
+      }
+      run.push(points[i])
+    }
     if (points.some(([x, z]) => Math.hypot(x + 58, z - 730) < 205)) museumStreets.push({ name, points })
   }
 
@@ -105,7 +121,13 @@ export function streetSurvey(buildings, facades) {
   const segments = new Map(),
     parcels = new Map(),
     drawn = new Map()
-  for (const { points } of [...oldStreets, ...museumStreets, ...postesStreets, ...boisStreets]) {
+  for (const { points } of [
+    ...oldStreets,
+    ...museumStreets,
+    ...postesStreets,
+    ...boisStreets,
+    ...portStreets,
+  ]) {
     for (let j = 1; j < points.length; j++) {
       const l = segment(points[j - 1], points[j])
       if (!l.length) continue

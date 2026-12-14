@@ -5,9 +5,10 @@ import { gzipSync } from 'node:zlib'
 import { ShapeUtils, Vector2 } from 'three'
 
 import { onSite } from '../src/saintSoMap.js'
+import { nearDeck } from '../src/dunkerqueMap.js'
 import { inWaterGarden } from '../src/boisBlancsMap.js'
 import { plantedGarden } from '../src/gardens.js'
-import { line1, railway } from '../src/chuAxes.js'
+import { line1, railway, postesDeck, faubourgPostes } from '../src/chuAxes.js'
 import { bridges, ground } from '../src/lambret.js'
 import { stops } from '../src/chuMetro.js'
 import { dedicated } from '../src/extension.js'
@@ -557,7 +558,12 @@ import { roadMask, roadside } from './roadside.mjs'
 // Trees and street furniture are explicitly positioned around the new
 // parvis, cycle track and basement access, including the two rows of limes.
 function furnishedSquare(x, z) {
-  if (inWaterGarden(x, z)) return true
+  if (inWaterGarden(x, z) || nearDeck(x, z)) return true
+  if (Math.hypot(x + 953.5, z - 2094) < 61) return true
+  if (x > -1318 && x < -1060 && z > 2310 && z < 2428) return true
+  if (x > -1011 && x < -921 && z > 2148 && z < 2201) return true
+  if (x > -2401 && x < -2349 && z > 181 && z < 227) return true
+  if (x > -2145 && x < -1988 && z > 525 && z < 739) return true
   if (landscaped(x, z)) return true
   return (x > 330 && x < 475 && z > 718 && z < 893) ||
     (z > 571 && z < 760 && x > 322 + (z - 571) * 0.161 && x < 389 + (z - 571) * 0.161) ||
@@ -575,7 +581,7 @@ roadside(
 const onRoad = roadMask(pixel, built)
 // Open cuts and bridges are independent of the surface street graph.
 // Clear the vegetation mask along their decks and the two elevated stops.
-for (const [points, width] of [...bridges, ...ground, [line1, 6], [railway, 6]]) {
+for (const [points, width] of [...bridges, ...ground, [postesDeck, 10], [faubourgPostes, 7], [line1, 6], [railway, 6]]) {
   for (let i = 1; i < points.length; i++) {
     const [x, z] = points[i - 1],
       [u, v] = points[i]
@@ -650,7 +656,7 @@ for (let i = -4602; i < 4090; i += 6)
     i >= -2040 && i < 1014 ? 2550 : 2040,
   )
 for (let i = -3066; i < -516; i += 6) plantStrip(i, i >= -2040 ? 2550 : 2040, 4086)
-console.log('Vieux-Lille, museum, Postes and Bois-Blancs survey', survey.stats)
+console.log('Vieux-Lille, museum, Postes, port and Bois-Blancs survey', survey.stats)
 const packed = [-32768, 4]
 for (const tile of [...tiles.values()].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
   packed.push(tile.x, tile.z, tile.records.length & 65535, tile.records.length >>> 16)

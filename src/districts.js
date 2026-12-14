@@ -1,3 +1,5 @@
+import { lillenium } from './lillenium.js'
+import { portWarehouses, dorezBlocks, canalRoofs } from './quayBlocks.js'
 import { bethanie, arcuriales } from './niquet.js'
 import { courmont, arts, aiglon } from './residences.js'
 import { edilys, saintJean, catel } from './stationsHomes.js'
@@ -50,6 +52,8 @@ import {
 } from './surveyPlots.js'
 import { surveyedBuilding } from './salengroBuildings.js'
 import { postesBlocks, labre, solidarite, postesParvis } from './rueDesPostes.js'
+import { dunkerque } from './dunkerque.js'
+import { onDeck } from './dunkerqueMap.js'
 import { boisStreets } from './boisBlancsMap.js'
 import { boisBlocks } from './boisBlocks.js'
 import { leBlan, lafont, jardin } from './euraTechnologies.js'
@@ -120,6 +124,11 @@ export function* districts(roads = []) {
     hospital,
     chuMetro,
     riverPort,
+    dunkerque,
+    portWarehouses,
+    dorezBlocks,
+    lillenium,
+    canalRoofs,
     hauteDeule,
     leeds,
     congrexpo,
@@ -134,7 +143,7 @@ export function* districts(roads = []) {
     (b) =>
       oldPaving(
         b,
-        perimeterStreets.filter((s) => !replacedStreet(s)),
+        perimeterStreets.filter((s) => !replacedStreet(s) && !onDeck(s)),
         true,
       ),
     civicStreetscape,
@@ -174,7 +183,11 @@ export function* districts(roads = []) {
     oldTown,
     oldPaving,
     (b) => oldPaving(b, neighbourhood),
-    (b) => oldPaving(b, boisStreets),
+    (b) =>
+      oldPaving(
+        b,
+        boisStreets.filter((s) => !onDeck(s)),
+      ),
     peuple,
     oldMonuments,
     maurice,
@@ -216,7 +229,21 @@ export function* districts(roads = []) {
       districtBlocks.includes(model) ||
       postesBlocks.includes(model) ||
       boisBlocks.includes(model) ||
-      [leBlan, lafont, jardin, saintCharles, avenue, canteleuCanal, mairieBois, piscine].includes(model) ||
+      [
+        dunkerque,
+        portWarehouses,
+        dorezBlocks,
+        lillenium,
+        canalRoofs,
+        leBlan,
+        lafont,
+        jardin,
+        saintCharles,
+        avenue,
+        canteleuCanal,
+        mairieBois,
+        piscine,
+      ].includes(model) ||
       model === labre ||
       model === solidarite ||
       [salengroBuildings, residenceBeffroi, concert, rueDuNord, saintRuth].includes(model)

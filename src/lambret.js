@@ -46,7 +46,7 @@ export const ground = [
   [axes.inbound, 2.44, 1],
   [axes.toConcorde, 2.4, 1],
 ]
-function road(b, points, r, walk, grade, lanes, seed) {
+export function approachDeck(b, points, r, walk, grade, lanes, seed, trim = false) {
   const onFoot = !lanes,
     w = r + walk,
     rnd = rng(seed)
@@ -54,7 +54,11 @@ function road(b, points, r, walk, grade, lanes, seed) {
   const { band, along } = path(b, points, levels)
   band(-r, r, 0, onFoot ? 0xcbb7a3 : 0x666363, onFoot ? FLAGS : ROAD)
   const elevated = Math.max(...levels) > 1
-  if (elevated) band(-w, w, -0.84, 0x76736f)
+  // Guardrails stop at the foot of each ramp, before the zebra crossings.
+  const first = trim ? Math.max(0, levels.findIndex((h) => h > 0.35) - 1) : 0
+  const last = trim ? levels.findLastIndex((h) => h > 0.35) + 2 : levels.length
+  const flank = trim ? path(b, points.slice(first, last), levels.slice(first, last)).band : band
+  if (elevated) flank(-w, w, -0.84, 0x76736f)
   for (const s of signs) {
     if (walk) {
       band(r * s, w * s, 0.13, 0xbeb6ac, FLAGS)
@@ -63,11 +67,11 @@ function road(b, points, r, walk, grade, lanes, seed) {
     if (!onFoot) band((r - 0.41) * s, (r - 0.28) * s, 0.032, white)
     if (elevated) {
       const edge = s * w
-      band(edge, edge, -0.84, concrete, 0, 0.22)
-      band(edge, edge, 0.24, steel, 0, 0.38)
-      band(edge, edge, 1.19, steel, 0, 1.31)
-      band(edge, edge, 0.72, steel, 0, 0.79)
-      band(edge - 0.09, edge + 0.09, 1.32, white)
+      flank(edge, edge, -0.84, concrete, 0, 0.22)
+      flank(edge, edge, 0.24, steel, 0, 0.38)
+      flank(edge, edge, 1.19, steel, 0, 1.31)
+      flank(edge, edge, 0.72, steel, 0, 0.79)
+      flank(edge - 0.09, edge + 0.09, 1.32, white)
     }
   }
   let nextPier = 22,
@@ -87,6 +91,7 @@ function road(b, points, r, walk, grade, lanes, seed) {
           h < 3 ||
           Math.abs(v - 2500) < 11 ||
           (v > 2162 && v < 2248) ||
+          (points === axes.postesDeck && v > 2257 && v < 2302) ||
           (points === axes.bethuneDeck && u > -2374 && u < -2303)
         )
           continue
@@ -95,7 +100,9 @@ function road(b, points, r, walk, grade, lanes, seed) {
       }
     if (elevated)
       for (; nextPost < end; nextPost += onFoot ? 1.05 : 2.67)
-        for (let s of signs) f.box(nextPost - dist[i], s * w, at(nextPost) + 0.13, 0.098, 0.114, 1.21, steel)
+        if (i >= first && i < last - 1)
+          for (let s of signs)
+            f.box(nextPost - dist[i], s * w, at(nextPost) + 0.13, 0.098, 0.114, 1.21, steel)
     for (; nextDash < end; nextDash += 10.5)
       for (let j = 1; j < lanes; j++) {
         const p = nextDash - dist[i],
@@ -137,7 +144,7 @@ function rail(b) {
       for (const s of signs) tile(f, x, s * 2.1, 0.178, 0.31, 2.98, 0x91887d, FLAGS)
     for (; next < d; next += 43) {
       const [u] = f.p(next, 0, 0)
-      if (u > -1992 && u < -1930) continue
+      if ((u > -1992 && u < -1930) || (u > -1092 && u < -1070)) continue
       for (const s of signs) {
         f.box(next, s * 4.91, 0, 0.165, 0.189, 6.78, steel)
         f.box(next, s * 3.45, 6.07, 0.136, 3.24, 0.145, steel)
@@ -177,9 +184,15 @@ export function lambret(b) {
           source.find(([x, z]) => x === pts[0][0] && z === pts[0][1]),
         )
       : y
-    road(b, pts, r, 0, (a) => y + (join - y) * minmax(1 - a / 94), n, 825 + i)
+    // The eastern ramp goes under the Faubourg bridge at chainage 220 m
+    // before climbing above both motorway carriageways.
+    const level =
+      pts === axes.toPostes
+        ? (a, end) => y + 5.84 * minmax(Math.min((end - 31) / 55, (a - 232) / 78))
+        : (a) => y + (join - y) * minmax(1 - a / 94)
+    approachDeck(b, pts, r, 0, level, n, 825 + i, pts === axes.toPostes)
   }
-  for (let [i, [pts, r, w, h]] of bridges.entries()) road(b, pts, r, w, h, i === 2 ? 0 : 2, 169 + i)
+  for (let [i, [pts, r, w, h]] of bridges.entries()) approachDeck(b, pts, r, w, h, i === 2 ? 0 : 2, 169 + i)
 
   rail(b)
   faubourg(b)

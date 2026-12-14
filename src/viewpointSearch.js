@@ -36,7 +36,7 @@ const groups = {
   'A25 autoroute passerelle piétonne Oscar Lambret': 'passerellea25 pontbethune',
   'Roger Salengro urgences': 'rogersalengro',
   'Maternité de Lille': 'jeanneflandre',
-  'Porte des Postes place Barthélemy-Dorez': 'dorez portedp postesmetz straspostes postesdorez facadesdorez',
+  'Porte des Postes place Barthélemy-Dorez': 'dorez portedp viaducpostes lillenium postesmetz straspostes postesdorez facadesdorez',
   'Rue des Postes': 'postes postesdorez facadesdorez mignot labre colmar postes191 citepostes camille solidarite serpent stappaert postes114 soleillevant posteskolb postesseb',
   'Place de la Solidarité rond-point du serpent ruban de Moebius': 'solidarite serpent',
   'Église Saint Benoît Joseph Labre rue de Colmar': 'labre colmar',
@@ -92,6 +92,7 @@ const groups = {
   Arbonnoise: 'ruestations vaillant',
   'Porte de Douai': 'droit deliot alain novalille portedouai',
   'Faculté juridique université de Lille Le Blan': 'droit deliot',
+  'Rue du Faubourg des Postes centre commercial Lillenium': 'lillenium viaducpostes',
   'Boulevard de Metz Moselle': 'concorde metz postesmetz accesport',
   'Port fluvial': 'accesport jouhaux bras',
   'Deûle Citadelle': 'jouhaux bras ory soubise hautedeule',
@@ -140,12 +141,12 @@ const groups = {
   Moulins:
     'courmont bdstrasbourg droit deliot alain novalille febvrier portearras arras douai moulins portedouai victor wazrue versparc',
   Citadelle: 'porteroyale parade chapelle arcades citadelle',
-  'Port de Lille': 'port terminal portique darse dunkerque quaiport portfluvial',
+  'Port de Lille': 'port terminal portique darse dunkerque quaidunkerque rampebois quaiport portfluvial',
   'Bois-Blancs': `
-    boisblancs dunkerquebois metrobois pontcanteleu canteleu dunkerquelomme bretagne euratech leblan tourleblan
+    boisblancs rampebois dunkerquebois metrobois pontcanteleu canteleu dunkerquelomme bretagne euratech leblan tourleblan
     saintignon lafont jardindeau fourchon mairiebois quaiouest ruebois saintcharles garedeau marxdormoy
   `,
-  'Avenue de Dunkerque Lomme Lambersart': 'dunkerque dunkerquebois metrobois pontcanteleu canteleu dunkerquelomme',
+  'Avenue de Dunkerque Lomme Lambersart': 'dunkerque quaidunkerque rampebois dunkerquebois metrobois pontcanteleu canteleu dunkerquelomme',
   'Métro ligne 2': 'metrobois canteleu',
   'EuraTechnologies Eura Technologies filature Le Blan Lafont': 'euratech leblan tourleblan saintignon lafont jardindeau',
   'Rives de la Haute Deûle canal de Canteleu': 'pontcanteleu bretagne euratech jardindeau fourchon mairiebois quaiouest garedeau',

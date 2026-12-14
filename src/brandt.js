@@ -239,7 +239,7 @@ export function flandresEntrance(b, mall) {
 }
 
 // Low glass bus shelters and the sawtooth steel edges of the métro stairwells.
-function shelter(g, w) {
+export function shelter(g, w, destination = 'flandres') {
   g.box(0, 0, 0.08, w, 1.66, 0.17, iron)
   for (let s of sides) {
     g.box(s * (w / 2 - 0.18), 0, 0.09, 0.15, 1.52, 2.71, steel)
@@ -249,7 +249,7 @@ function shelter(g, w) {
   g.box(0, -0.45, 0.35, w * 0.83, 0.52, 0.19, steel)
   g.box(0, 0, 2.77, w + 0.45, 2.13, 0.24, 0x9ca9b4, ROOFLIGHT)
   g.box(0, 0.88, 2.42, 4, 0.11, 0.59, iron)
-  fascia(g, 'flandres', 0, 0.956, 2.47, 3.9, 0.46)
+  fascia(g, destination, 0, 0.956, 2.47, 3.9, 0.46)
 }
 function entrance(g) {
   g.box(0, 0, 0.091, 3.59, 8.56, 0.16, black)
@@ -339,7 +339,7 @@ export function avenue(b) {
   }
 }
 
-function bus(f) {
+export function bus(f, destination = 'flandres') {
   f.box(0, 0, 0.394, 12.03, 2.52, 2.61, 0xd6d5ce, PANEL)
   f.box(0, 0, 3, 10.02, 2.38, 0.33, steel, PANEL)
   f.box(0, 0, 3.32, 4.27, 1.87, 0.28, iron)
@@ -367,7 +367,7 @@ function bus(f) {
     front.face(0, 0.078, 0.949, 2.44, 1.97, 0x354555, CURTAIN, 0, 0, 1, 1)
     for (let k of sides) front.face(0.824 * k, 0.1, 0.53, 0.35, 0.181, white)
     front.box(0, 0.14, 2.52, 2.37, 0.061, 0.37, black)
-    fascia(front, 'flandres', 0, 0.19, 2.57, 2.19, 0.27)
+    fascia(front, destination, 0, 0.19, 2.57, 2.19, 0.27)
   }
 }
 

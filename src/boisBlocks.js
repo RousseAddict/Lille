@@ -1,3 +1,4 @@
+import { quayFront } from './quayBlocks.js'
 import { coveredLane } from './coveredLanes.js'
 import { BRICK, LIMESTONE, PANE, SIDINGS, tint } from './geometry.js'
 import { surveyedBuilding } from './salengroBuildings.js'
@@ -30,6 +31,7 @@ function dormoyFront(f, h) {
   return true
 }
 export function boisFront(f, id, h, style, flag) {
+  if (quayFront(f, id, h, style)) return true
   if (id === 34394610 && flag !== '1') return dormoyFront(f, h)
   if (!types.includes(style)) return false
   const fin = style === 'lames',
