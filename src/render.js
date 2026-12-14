@@ -133,6 +133,12 @@ const fragmentShader = `
     s+=dot(s,s.yzx+19.19);
     return fract((s.x+s.y)*s.z);
   }
+  float field(vec2 p){
+    vec2 a=floor(p),u=fract(p);
+    u=u*u*(3.-2.*u);
+    return mix(mix(roomHash(a),roomHash(a+vec2(1.,0.)),u.x),
+               mix(roomHash(a+vec2(0.,1.)),roomHash(a+1.),u.x),u.y);
+  }
   vec3 pattern(sampler2D tex,vec2 q,vec2 origin,vec2 size){
     return textureGrad(tex,origin+fract(q)*size,dFdx(q)*size,dFdy(q)*size).rgb;
   }
@@ -196,7 +202,20 @@ const fragmentShader = `
     vec3 albedo=tint, emission=vec3(0.);
     float window=0.,gloss=0.,ao=1.;
     vec2 p=world.xz;
-    if(k==45){
+    if(k==54||k==55){
+      // Retain the broad colour variation of the rail yard underneath
+      // the grass. The new park no longer has the bare construction soil.
+      vec3 aerial=texture2D(city,p*vec2(1.,-1.)/4096.+.5).rgb;
+      vec2 q=k==55?p*vec2(.077,.268):p*.123;
+      float growth=.44*field(q*.24)+.32*field(q)+.24*field(q*4.2);
+      float fine=noise(floor(p*43.))-.5;
+      vec3 green=mix(vec3(.204,.267,.093),tint*1.19,smoothstep(.27,.72,growth));
+      vec3 dry=k==55?mix(vec3(.598,.493,.357),aerial,.34):vec3(.649,.575,.336);
+      float edge=k==55?.66:.365;
+      albedo=mix(dry,green,smoothstep(edge-.124,edge+.064,growth));
+      albedo*=.764+.30*field(p*1.72)+.135*field(p*8.)+.19*fine;
+      albedo=mix(albedo,aerial,k==55?.251:.073);
+    }else if(k==45){
       if(dot(sculpted,sculpted)>.1){
         vec3 reliefNormal=normalize(sculpted);
         normal=normalize(mix(normal,faceforward(reliefNormal,-normal,reliefNormal),.86));

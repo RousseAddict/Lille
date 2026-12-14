@@ -1,6 +1,7 @@
 import { arms, bodies } from '../src/portMap.js'
 import './junctions.js'
 import './chu.js'
+import './saintSo.js'
 import { esplanade } from '../src/deule.js'
 import { waterfront } from '../src/waterfront.js'
 import { south } from '../src/routes.js'

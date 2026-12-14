@@ -38,6 +38,7 @@ async function verifyStreaming() {
     built = 0,
     sites = 0,
     campus = 0,
+    saintSo = 0,
     west = 0,
     east = 0,
     edges = 0,
@@ -68,10 +69,11 @@ async function verifyStreaming() {
           const [count, levels] = modules(w, fronts[i + 4], kind)
           assert.equal(count, fronts[i + 6])
           assert.equal(levels, fronts[i + 7])
+          if (x > 0) saintSo++
           if (x < 0) surroundings.set(kind, (surroundings.get(kind) || 0) + 1)
         }
-        if (fronts[i + 8] === WORKSHOP) sheds++
-        else if (fronts[i + 8] >= TERRACE) homes++
+        if (kind === WORKSHOP || kind === DEPOT) sheds++
+        else if ((kind >= TERRACE && kind < TERRACE + 3) || kind === HOUSE || kind === FLATS) homes++
         edges++
       }
       for (let i = 0; i < fixtures.length; i += 4) {
@@ -97,6 +99,7 @@ async function verifyStreaming() {
   }
   for (const k of [HOUSE, FLATS, OFFICE, DEPOT, STRIP])
     assert(surroundings.get(k) > 250, 'Missing campus walls ' + k)
+  assert(saintSo > 2000, 'Detail around Saint-Sauveur and Porte de Valenciennes')
   assert(campus > 0 && west > 0 && east > 0 && sites > 1500 && sheds > 0 && homes > 0)
   for (const [x, z] of [
     [-1680, 3540],

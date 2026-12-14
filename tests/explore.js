@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 281, 'view selector')
+  assert((await page.locator('.card').count()) === 290, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -241,6 +241,15 @@ export async function explore(page, base, standalone = false) {
     'Gare Saint-Sauveur',
     'Saint-Sauveur · le parvis',
     'Halle B · Cours St-So',
+    'Saint-Sauveur · anciens faisceaux',
+    'Rue Camille Guérin',
+    'Le Triplex · Saint-Sauveur',
+    'Bazaar St-So · les verrières',
+    'Parc Saint-Sauveur',
+    'Saint-Sauveur · aire de jeux',
+    'Rue Auguste Blanqui · viaduc',
+    'Rue de Cambrai · ligne 2',
+    'Métro Porte de Valenciennes',
     'Quai du Wault',
     'Bassin du Wault',
     'Couvent des Minimes',

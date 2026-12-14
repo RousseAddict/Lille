@@ -1,8 +1,13 @@
+import { stSoPlots } from './stSoPlots.js'
 import { chuPlots } from './chuPlots.js'
 import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  ...stSoPlots.map(([id]) => id),
+  34379617,
+  21049502,
+  34379529, // Workshop, Triplex, Porte de Valenciennes
   ...chuPlots.map(([id]) => id),
   34363241, 34361109, // CHU – Centre Oscar Lambret and CHU – Eurasanté
   ...congressPlots.map(([id]) => id),

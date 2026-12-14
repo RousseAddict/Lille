@@ -70,10 +70,12 @@ export function parkQuarter(b) {
       if ((name === 'strasbourg' && s > 0) || (name === 'strasbourgSud' && s < 0)) continue
       if (parkSide || length < 14) continue
       for (let x = start + 7.46; x < stop - 4; x += 25.16) {
-        lamp(f, x, s * (r + 1.09), 0.144, 6.71)
-        if (w > 7.92 && x + 6 < stop) {
-          tile(f, x + 3, s * (r + 1.69), 0.134, 1.92, 1.92, soil, SOIL)
-          tree(f, x + 3, s * (r + 1.69), 6.63 + random() * 4.26, random)
+        // Leave the steps and three entrances to Saint-Sauveur clear.
+        const site = name === 'lebasEast' && origin.z === 1141 && x < 14 ? x + 14 : x
+        lamp(f, site, s * (r + 1.09), 0.144, 6.71)
+        if (w > 7.92 && site + 6 < stop) {
+          tile(f, site + 3, s * (r + 1.69), 0.134, 1.92, 1.92, soil, SOIL)
+          tree(f, site + 3, s * (r + 1.69), 6.63 + random() * 4.26, random)
         }
       }
       if (w > 5.5 && length > 22) {

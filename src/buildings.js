@@ -87,14 +87,17 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
   const glazed =
     modern && h > 20 && style % 4 !== 0 && Math.hypot(points[0][0] - 775, points[0][1] + 70) < 398
   const [px, pz] = points[0]
-  const local = generic && px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000
+  const saintSo = generic && px > 432 && px < 1390 && pz > 919 && (pz < 1550 || (px > 905 && pz < 1940))
+  const local = saintSo || (generic && px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000)
   const housingBlock = h > 13.2 || best > 445
   const finish =
-    industrial || (h < 4.1 && best > 98)
+    (industrial && (!saintSo || h < 11)) || (h < 4.1 && best > 98)
       ? DEPOT
       : !housingBlock
         ? HOUSE
-        : (px > -1730 && pz > 2590 && pz < 3460 && h > 8.6) || (h > 21 && span < 11)
+        : (saintSo && ((px > 1090 && pz < 1175) || pz > 1360)) ||
+            (px > -1730 && pz > 2590 && pz < 3460 && h > 8.6) ||
+            (h > 21 && span < 11)
           ? FLATS
           : style % 3 === 0
             ? STRIP

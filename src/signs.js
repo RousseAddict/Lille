@@ -202,6 +202,10 @@ const shops = {
   levee: ['LEVÉE DU SIÈGE', 'bold 49px Georgia', '#834944'],
   nuit: ['NUIT DU 7 AU 8', 'bold 49px Georgia', '#834944'],
   octobre: ['OCTOBRE 1792', 'bold 49px Georgia', '#834944'],
+  triplex: ['L E   T R I P L E X', 'bold 52px Arial', '#ffffff'],
+  bazaar: ['BAZAAR ST-SO', 'bold 56px Arial', '#823324'],
+  pValenciennes: ['Porte de Valenciennes', 'bold 49px Arial', '#ffffff'],
+  parcStSo: ['PARC SAINT-SAUVEUR', 'bold 51px Arial', '#ffffff'],
 }
 function cell(i) {
   return {

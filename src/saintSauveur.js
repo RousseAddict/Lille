@@ -17,6 +17,9 @@ import { tile } from './paving.js'
 import { bench, terrace, tree } from './promenades.js'
 import { travellers, lamp } from './street.js'
 import { fascia } from './signs.js'
+import { triplex, bazaar, perimeter } from './stSoArchitecture.js'
+import { park, yard } from './stSoPark.js'
+import { eastLine } from './stSoMetro.js'
 import { dormer } from './downtown.js'
 
 const iron = 0x323436,
@@ -191,7 +194,7 @@ export function saintSauveur(b) {
   const f = new Frame(b, 445, 1152.82, 0.008),
     rand = rng(415)
   tile(f, 145, 5, 0.056, 300, 90, 0x9a948b, SETTS)
-  tile(f, 284, 34, 0.063, 483, 66, 0x777154, SOIL)
+  tile(f, 222, 34, 0.063, 362, 66, 0x777154, SOIL)
   tile(f, 102, -39, 0.058, 202, 47, 0xb3a694, FLAGS)
   tile(f, 17, 15, 0.091, 44, 25, 0xb7aea0, FLAGS)
   bistrot(f)
@@ -200,7 +203,12 @@ export function saintSauveur(b) {
   f.box(50, -34.42, 6.89, 21.6, 21.6, 0.54, 0x8f9498, ZINC)
   for (let i = -1; i <= 1; i++) fanlight(f.shift(50, -23.89), i * 6.39, 0.15, 1.96, 3.69)
   hangar(f.shift(37.88, -3.74), 240)
-  hangar(f.shift(288, -4.19), 154)
+  bazaar(f.shift(288, -4.19))
+  triplex(b)
+  perimeter(b)
+  yard(b)
+  park(b)
+  eastLine(b)
   for (let i = 0; i < 2; i++) {
     const g = f.shift(53, 46.77 + i * 35.1),
       r = i ? 5.54 : 7.55
@@ -234,9 +242,9 @@ export function saintSauveur(b) {
     }
     if (x < 190 && x % 2 === 0) bench(f.shift(x, 19))
   }
-  for (let z of [31, 55, 91, 127]) {
+  for (let z of [31, 55]) {
     tile(f, 214, z, 0.079, 312, 5.25, 0xb3a28e, SOIL)
-    for (let x = 68; x < 361; x += 6.7) tree(f, x, z + 6.5, 5 + rand() * 6, rand)
+    for (let x = 68; x < 235; x += 6.7) tree(f, x, z + 6.5, 5 + rand() * 6, rand)
   }
   for (let i = 0; i < 2; i++) {
     for (let s of sides) tile(f, 156, 35.3 + i * 6 + s * 0.72, 0.106, 214, 0.103, iron)

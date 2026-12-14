@@ -193,6 +193,9 @@ function addStreets() {
           x < 4020 &&
           z > -440 &&
           z < 1990
+        // Close the gap between Moulins and Fives on both sides of
+        // the viaduct, including the two carriageways of Belfort.
+        const saintSo = x >= 1060 && x <= 1420 && z > 915 && z < 1990
         const medical =
           x > -2950 &&
           x < -1140 &&
@@ -223,7 +226,7 @@ function addStreets() {
           (name === 'Avenue Willy Brandt' && x < 810)
         if (
           square ||
-          !(port || east || west || center || north || medical) ||
+          !(port || east || west || center || north || medical || saintSo) ||
           // The western slip lane starts less than 5 m from Avenue Churchill.
           (duplicate && name !== 'Boulevard Robert Schuman') ||
           (!dx && !dz) ||

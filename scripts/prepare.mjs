@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { gzipSync } from 'node:zlib'
 import { ShapeUtils, Vector2 } from 'three'
 
+import { onSite } from '../src/saintSoMap.js'
 import { plantedGarden } from '../src/gardens.js'
 import { line1, railway } from '../src/chuAxes.js'
 import { bridges, ground } from '../src/lambret.js'
@@ -599,6 +600,7 @@ function plantStrip(i, start, end) {
       // The two rows along Dubuisson and the parvis have their own planting.
       // Keep the random sequence stable beyond the edge of this strip.
       if (z > 435 && z < 660 && Math.abs(x - 914 - 0.313 * (z - 474)) < 23) continue
+      if (onSite(x,z)) continue
       cell(x, z).push(-1, local(x), local(z), height)
       trees++
     }
