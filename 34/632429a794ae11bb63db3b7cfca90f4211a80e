@@ -1,0 +1,22 @@
+src/tour.js
+  s_01565a6e946772::t_af5aef274655c8 11,32-33
+tests/tour.js
+  s_01565a6e946772::t_f0cfce6b34c910 13,21-24,53-54,67-71
+  s_01565a6e946772::t_af5aef274655c8 43-44,49,51,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "34632429a794ae11bb63db3b7cfca90f4211a80e",
+  "prompts": {},
+  "sessions": {
+    "s_01565a6e946772": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26fff-e61a-76f2-baec-ec4e3829bd8f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
