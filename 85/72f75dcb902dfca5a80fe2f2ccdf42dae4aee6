@@ -1,0 +1,94 @@
+src/hallesCentrales.js
+  s_82ba2eb54c50cb::t_d89d9a32b1e047 1-9,15-16,25,57,68,80,86-87,90-93,116,127,132,137-138,142,150,152,154
+  s_82ba2eb54c50cb::t_5897bab8240dab 10-14,17-24,26-56,69-72,74-79,81-85,88-89,94-115,117-126,128,130,133-136,139-141,143-149,151,153
+  s_82ba2eb54c50cb::t_6dee976c504ded 58-67,73,129,131
+src/buildings.js
+  s_8649ef590630df::t_5db6ee8a1284c9 91-96
+  s_8649ef590630df::t_209f20061cb9be 97,104-106
+src/reportArchitecture.js
+  s_8649ef590630df::t_6bc5cdba703082 1-55
+  s_8649ef590630df::t_90f6212b37f051 56-58
+src/centralLanes.js
+  s_8649ef590630df::t_5db6ee8a1284c9 35-36
+src/quarters.js
+  s_8649ef590630df::t_5db6ee8a1284c9 167,434
+tests/explore.js
+  s_82ba2eb54c50cb::t_42dcd21f25c33d 37
+src/oldBlocks.js
+  s_82ba2eb54c50cb::t_02399bb2782c84 3817,3819-3820,3830-3831,3838-3839,3848,3851,3860-3861,3863-3864,3866,3870,3872,3875,3885-3888
+src/perimeterStreets.js
+  s_8649ef590630df::t_5db6ee8a1284c9 191-195
+  s_8649ef590630df::t_eb4f2aca61b2ad 196-198,200
+src/pasteur.js
+  s_82ba2eb54c50cb::t_67737ca2588d55 1-53
+  s_8649ef590630df::t_8e419b1f279abe 54-92
+src/places.js
+  s_82ba2eb54c50cb::t_58bd99875ea12e 2246,2263,2265
+  s_82ba2eb54c50cb::t_42dcd21f25c33d 2189-2195,2197-2204,2206-2213,2215-2222,2224-2225,2228-2235,2237-2244,2247-2254,2256-2262,2266-2273,2275
+  s_8649ef590630df::t_cccde5826a058e 2196,2205,2214,2223,2226-2227,2236,2245,2255,2264,2274
+src/elevations.js
+  s_8649ef590630df::t_5db6ee8a1284c9 126,188,313
+src/centreReports.js
+  s_82ba2eb54c50cb::t_6dee976c504ded 99,102-103
+  s_82ba2eb54c50cb::t_b4da0561d3eab6 95,105-112,114-115,117-118
+  s_82ba2eb54c50cb::t_a70a613c74ba46 11,16-17,41-42,49-50,52,56,73-74,84,87-88,90,100,104,119,121-122,128-129,145-146,151-152,159-162,177,186-189,198,229,238,241-242,253,284,286
+  s_82ba2eb54c50cb::t_5897bab8240dab 1-10,12-15,18-40,43-48,51,53-55,57-72,75-83,85-86,89,91-94,96-98,101,113,116,120,123-127,130-144,147-150,153-158,163-176,178-185,190-197,199-228,230-237,239-240,243-252,254-283,285
+  s_8649ef590630df::t_72dbb707dca08a 287-292
+src/viewpointSearch.js
+  s_82ba2eb54c50cb::t_42dcd21f25c33d 46-54,74,77,84
+src/districts.js
+  s_8649ef590630df::t_61b9020ecbfca2 2-3,5,56,58-64,66
+  s_82ba2eb54c50cb::t_56f371e1d7a3cb 1,57
+  s_82ba2eb54c50cb::t_6dee976c504ded 4,65
+tests/meshes.js
+  s_8649ef590630df::t_77547b8a2dccb0 5
+src/reportedPlots.js
+  s_82ba2eb54c50cb::t_77b3df353d4148 1-18
+src/signs.js
+  s_8649ef590630df::t_5db6ee8a1284c9 208-218,221-222
+  s_8649ef590630df::t_51cb131739f646 223-224,227-228,233,236,239-240,264-265
+src/carnotComtesse.js
+  s_82ba2eb54c50cb::t_42dcd21f25c33d 93-97,132-135,190,195-207,229-292,294-300,302-324
+  s_82ba2eb54c50cb::t_b4da0561d3eab6 225
+  s_82ba2eb54c50cb::t_7ff605e2bf2f90 227-228,293,301,325
+  s_82ba2eb54c50cb::t_6dee976c504ded 98,126-128
+  s_82ba2eb54c50cb::t_5897bab8240dab 1-2,4-11,13-16,18-76,79-89,92,99-104,106-116,118-124,129-131,136-137,139-141,143,147-171,173-174,178-179,181-189,191-193,209-216,219-224
+  s_82ba2eb54c50cb::t_87b4bdeac5be26 3,12,17,77-78,90-91,105,117,125,138,142,144-146,172,175-177,180,194,217-218,226
+  s_8649ef590630df::t_6540309723245c 208
+src/extension.js
+  s_8649ef590630df::t_5db6ee8a1284c9 1,8
+README.md
+  s_82ba2eb54c50cb::t_42dcd21f25c33d 48
+  s_82ba2eb54c50cb::t_85145b3412f77f 263,306,308,314-316
+  s_8649ef590630df::t_fe932a16127b8b 317
+tests/reportedSites.js
+  s_8649ef590630df::t_77547b8a2dccb0 1-14,23-25,32,55-57,71,76,81
+  s_82ba2eb54c50cb::t_2d4ecffb2793a6 15-22,26-31,33-54,58-70,72-75,77-80
+src/ekla.js
+  s_8649ef590630df::t_c5c16950ec154c 10,14,32-33,42-46,82,87,92-93,100-101,119,167,181,183
+  s_82ba2eb54c50cb::t_5897bab8240dab 1-9,11-13,15-31,34-41,47-81,83-86,88-91,94-99,102-118,120-166,168-180,182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8572f75dcb902dfca5a80fe2f2ccdf42dae4aee6",
+  "prompts": {},
+  "sessions": {
+    "s_82ba2eb54c50cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "unknown"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    },
+    "s_8649ef590630df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26be1-6d84-78b2-8010-abd97b6e05d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "JF Durand <jean-frederic.durand@qohash.com>"
+    }
+  }
+}
