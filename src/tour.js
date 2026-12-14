@@ -8,7 +8,7 @@ function shot(view) {
   const from = { ...view, d: clamp(view.d, nearLimit, farLimit), pitch: clamp(view.pitch, -0.16, overhead) }
   const motion = view.motion ?? { angle: 0.49 }
   const quiet = motion.d === undefined && Math.hypot(motion.angle ?? 0, motion.pitch ?? 0) < 0.1
-  const duration = quiet ? 7400 : 9200
+  const duration = quiet ? 4800 : 6000
   const to = { ...from }
   for (const key of poseFields) to[key] += motion[key] ?? 0
   if (quiet && from.d > nearLimit * 1.15) to.d *= 0.91
@@ -29,8 +29,8 @@ function flight(departure, arrival) {
   const low = Math.min(from.y + from.d * Math.sin(from.pitch), to.y + to.d * Math.sin(to.pitch))
   const lift = clamp(span * 0.4 + Math.min(span, 55) * 0.45 - Math.max(0, low), 0, 950)
   // Allow more time to climb from street level than from an aerial view.
-  const duration = 2400 + 950 * Math.log1p(distance / 150) + 1150 * Math.abs(turn)
-    + 680 * zoom + 2400 * Math.log1p(lift / (2 * near))
+  const duration = 2000 + 800 * Math.log1p(distance / 150) + 1000 * Math.abs(turn)
+    + 580 * zoom + 2100 * Math.log1p(lift / (2 * near))
   return { from, to, duration, turn, lift, departure, arrival }
 }
 

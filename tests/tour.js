@@ -10,6 +10,7 @@ for (const portrait of [false, true]) {
   let last = tour.advance(0)
   let index = 0
   let changes = 0
+  let firstChange
   const step = 50
   for (let ms = 0; ms < places.length * 30000 && changes <= places.length; ms += step) {
     const pose = tour.advance(step)
@@ -17,6 +18,10 @@ for (const portrait of [false, true]) {
       assert.equal(tour.index, (index + 1) % places.length)
       index = tour.index
       changes++
+      if (changes === 1) firstChange = ms
+      if (changes === places.length + 1) {
+        assert((ms - firstChange) / places.length < 11500, 'average time per viewpoint across a complete loop')
+      }
     }
     const title = places[index].title
     assert(poseFields.every(key => Number.isFinite(pose[key])), title)
@@ -35,16 +40,18 @@ for (const portrait of [false, true]) {
 
 const view = i => places[i]
 const start = createTour(0, places.length, view)
-const before = start.advance(9190)
+const opening = 6000
+const before = start.advance(opening - 10)
 const boundary = start.advance(10)
 const after = start.advance(10)
 const speed = boundary.angle - before.angle
 assert(speed > 0 && Math.abs(after.angle - boundary.angle - speed) < 0.000001, 'carry orbit into flight')
-const mid = start.advance(1450)
+const mid = start.advance(1200)
 assert.deepEqual(start.advance(0), mid, 'pause mid-flight')
-const resumed = start.advance(2100)
+const resumed = start.advance(1800)
 assert.equal(start.index, 1)
-assert.deepEqual(createTour(0, places.length, view).advance(12760), resumed, 'carry fractional frames into arrival')
+const uninterrupted = createTour(0, places.length, view).advance(opening + 10 + 1200 + 1800)
+assert.deepEqual(uninterrupted, resumed, 'carry fractional frames into arrival')
 
 const manual = { ...view(1), x: 150, angle: 3.12 }
 const approach = createTour(1, places.length, view, manual)
@@ -54,7 +61,12 @@ assert.notEqual(approach.advance(600).x, initial.x, 'approach from free navigati
 
 const reduced = createTour(0, places.length, view, manual, true)
 const still = reduced.advance(0)
-assert.deepEqual(reduced.advance(9199), still)
+assert.deepEqual(reduced.advance(opening - 1), still)
 assert.equal(reduced.advance(1).x, places[1].x)
 assert.equal(reduced.index, 1)
+const closeUp = createTour(2, places.length, view, null, true)
+closeUp.advance(4799)
+assert.equal(closeUp.index, 2)
+closeUp.advance(1)
+assert.equal(closeUp.index, 3)
 console.log('Continuous tour, camera bounds, pause, looping and reduced motion passed')
