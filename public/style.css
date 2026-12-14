@@ -1270,6 +1270,9 @@ a {
   font-size: clamp(18px, 5.2vw, 23px);
   letter-spacing: -0.025em;
 }
+.compact .focus h1.long {
+  letter-spacing: -0.05em;
+}
 .compact #toggleViews {
   position: absolute;
   inset: 0;
@@ -1398,7 +1401,7 @@ a {
     max-height: calc(var(--map-height) - 8px);
   }
   .compact #viewPanel.expanded {
-    grid-template-columns: minmax(242px, 42%) minmax(0, 1fr);
+    grid-template-columns: minmax(264px, 42%) minmax(0, 1fr);
     max-width: 850px;
     border-radius: 24px;
   }
@@ -1410,6 +1413,9 @@ a {
   }
   .compact #viewPanel.expanded h1 {
     font-size: clamp(16px, 2.35vw, 19px);
+  }
+  .compact #viewPanel.expanded h1.long {
+    font-size: 16px;
   }
   .compact #viewPanel.expanded #places {
     grid-column: 2;

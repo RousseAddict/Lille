@@ -388,7 +388,8 @@ function select(i, free = false) {
   tiles.forEach((tile, j) => tile.setAttribute('aria-current', String(!free && i === j)))
   const title = document.querySelector('h1')
   title.textContent = destination.current?.title ?? (free ? 'Lille' : places[i].title)
-  title.classList.toggle('long', title.textContent.length > 20)
+  // A single name like EuraTechnologies has no word boundary for a line break.
+  title.classList.toggle('long', title.textContent.length > 20 || /\p{L}{14,}/u.test(title.textContent))
   cards.forEach((card, j) => card.setAttribute('aria-current', String(!free && i === j)))
   if (!free) centerCard(reduced.matches ? 'instant' : 'smooth')
 }

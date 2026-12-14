@@ -55,6 +55,14 @@ function measure([width, height, side = 0, top = 0, bottom = 0]) {
   test(false)
   $('#toggleViews').click()
   test(true)
+  $('h1').textContent = 'EuraTechnologies'
+  $('h1').classList.add('long')
+  const singleLine = () => box('h1').height <= parseFloat(getComputedStyle($('h1')).lineHeight) + 1
+  check(singleLine(), 'expanded mill title')
+  $('#toggleViews').click()
+  check(singleLine(), 'collapsed mill title')
+  $('#toggleViews').click()
+  $('h1').classList.remove('long')
   $('h1').textContent = 'Boulevard de Strasbourg · depuis la Porte des Postes'
   test(true)
   $('#toggleViews').click()

@@ -613,6 +613,15 @@ export async function explore(page, base, standalone = false) {
   await click('next')
   assert((await title()) === 'Lille-Europe', 'search preserves the tour order')
   if (!compact) {
+    await page.locator('#places [title="EuraTechnologies"]').click()
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [721, 941, 1120, 1440]) {
+      await page.setViewportSize({ width, height: 768 })
+      const lines = await page.locator('h1').evaluate((node) =>
+        Math.round(node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight)),
+      )
+      assert(lines === 1, 'EuraTechnologies fits on one line at ' + width)
+    }
     await page.locator('#places [title="Boulevard de Strasbourg · depuis la Porte des Postes"]').click()
     for (const width of [721, 850, 1024, 1400, 1920]) {
       await page.setViewportSize({ width, height: 768 })
