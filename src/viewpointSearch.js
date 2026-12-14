@@ -52,6 +52,14 @@ const groups = {
   'Rue Jean Sans Peur Alexandre Leleux': 'fenelon',
   'Dumont d’Urville Fives Boulevard Louis Pasteur': 'ekla',
   'Parking Halles Solférino Match': 'hallescentrales',
+  'Louis Niquet Saint-Maurice': 'bethanie',
+  'Les Arcuriales Tournai passerelle Flandres': 'arcuriales',
+  'Rue de Thumesnil Courmont Lillomômes': 'courmont',
+  'Résidence au cœur des arts': 'deconynck',
+  'Faubourg Notre Dame': 'aiglon',
+  'Rue des Stations 37 Meurein': 'edilys',
+  'Rue des Stations 73 maison Saint Jean': 'stjean courjean',
+  'Rue Nationale Catel Béghin': 'catel',
   'Rue du Pas': 'pas',
   'Nouveau Siècle Poissonceaux': 'pas mendes ruesiecle comptes',
   Arbonnoise: 'ruestations vaillant',
@@ -71,7 +79,7 @@ const groups = {
     mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
     lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
     buisses liberte libertest lebassud stso bistrot cours massena puebla ratisbonne foch dutilleul
-    neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire fosses amiens richebe hotelpostes fenelon hallescentrales pas mendes ruesiecle comptes
+    neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire fosses amiens richebe hotelpostes fenelon hallescentrales bethanie arcuriales deconynck aiglon pas mendes ruesiecle comptes
   `,
   'Vieux-Lille old town': `
     vieux collegecarnot linerenaud courscomtesse treille jardins oignons monnaie comtesse angleterre gand bettignies chaussee esquermoise
@@ -94,10 +102,10 @@ const groups = {
   `,
   Wazemmes: `
     gambetta halles wazmarche wazeglise sarrazins folie quartierwaz meuniers artois guesde postes
-    montebello mmonte lycee
+    montebello mmonte lycee edilys stjean courjean catel
   `,
   Moulins:
-    'bdstrasbourg droit deliot alain novalille febvrier portearras arras douai moulins portedouai victor wazrue versparc',
+    'courmont bdstrasbourg droit deliot alain novalille febvrier portearras arras douai moulins portedouai victor wazrue versparc',
   Citadelle: 'porteroyale parade chapelle arcades citadelle',
   'Port de Lille': 'port terminal portique darse dunkerque quaiport portfluvial',
   Fives: 'fives caulier notredamefives prieure mairiefives placefives legrand lannoy longpot',

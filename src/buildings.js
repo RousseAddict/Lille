@@ -91,7 +91,10 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
   const fives = px > 1240 && px < 1840 && pz > -128 && pz < 435
   const central =
     (px > -455 && px < 155 && pz > 206 && pz < 815) ||
-    (px > -748 && px < -565 && pz > 472 && pz < 659) ||
+    (px > -1110 && px < -456 && pz > 482 && pz < 930) ||
+    (px > 145 && px < 332 && pz > 1805 && pz < 2040) ||
+    (px > 288 && px < 442 && pz > 132 && pz < 272) ||
+    (px > 590 && px < 782 && pz > 190 && pz < 334) ||
     (px > -82 && px < 295 && pz > -534 && pz < -196)
   const local =
     saintSo || (generic && (central || fives || (px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000)))

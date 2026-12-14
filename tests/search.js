@@ -64,6 +64,18 @@ assert.equal(files('rue des bateliers')[0], 'bateliers')
 assert(files('schuman coubertin').includes('schuman'))
 assert.equal(files('jardin gandhi')[0], 'gandhi')
 assert.equal(files('rue d amiens')[0], 'amiens')
+for (const [query, file] of [
+  ['louis niquet', 'bethanie'],
+  ['arcuriales', 'arcuriales'],
+  ['thumesnil', 'courmont'],
+  ['deconynck', 'deconynck'],
+  ['faubourg notre dame', 'aiglon'],
+  ['meurein', 'edilys'],
+  ['catel beghin', 'catel'],
+  ['73 rue des stations', 'stjean'],
+  ['73 rue des stations', 'courjean'],
+])
+  assert(files(query).includes(file), query)
 assert(files('supermarché match').includes('hallescentrales'))
 assert(files('dumont urville').includes('ekla'))
 assert(files('la poste inkermann').includes('hotelpostes'))

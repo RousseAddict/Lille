@@ -2,7 +2,10 @@ import { ZINC, PANEL, CURTAIN, FLAGS } from './geometry.js'
 import { cap } from './pavilions.js'
 import { street } from './downtown.js'
 import { modules, joinery } from './frontage.js'
+import { infillPlots } from './infillPlots.js'
 import { reportedPlots } from './reportedPlots.js'
+
+const plots = [...reportedPlots, ...infillPlots]
 
 export const trim = 0xe6deca,
   lead = 0x3a4249,
@@ -10,7 +13,7 @@ export const trim = 0xe6deca,
 
 // Keep the surveying rings together. Courtyard normals face the opposite way to the shell.
 export function buildings(b, kinds, face, top = 0x999793) {
-  for (const [id, h, kind, ...rings] of reportedPlots) {
+  for (const [id, h, kind, ...rings] of plots) {
     if (!kinds.includes(kind)) continue
     cap(b, rings, h, top)
     for (const [court, ring] of rings.entries()) {

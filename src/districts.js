@@ -1,3 +1,6 @@
+import { bethanie, arcuriales } from './niquet.js'
+import { courmont, arts, aiglon } from './residences.js'
+import { edilys, saintJean, catel } from './stationsHomes.js'
 import { carnot, comtesse, lineRenaud } from './carnotComtesse.js'
 import { morisson, amiens, molinel, postes, fenelon } from './centreReports.js'
 import { hallesCentrales } from './hallesCentrales.js'
@@ -53,6 +56,14 @@ export function* districts(roads = []) {
   yield* elevations()
   yield* wards()
   for (const model of [
+    bethanie,
+    arcuriales,
+    courmont,
+    arts,
+    aiglon,
+    edilys,
+    saintJean,
+    catel,
     carnot,
     lineRenaud,
     comtesse,

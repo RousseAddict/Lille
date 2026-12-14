@@ -216,6 +216,15 @@ const shops = {
   cityMolinel: ['Carrefour city', 'bold 52px Arial', '#ffffff'],
   ekla: ['E K L A', 'bold 51px Arial', '#ffffff'],
   basic: ['BASIC-FIT', 'bold 55px Arial', '#ffffff'],
+  bethanie: ['BÉTHANIE', 'bold 48px Georgia', '#efdfbf'],
+  arcuriales: ['LES ARCURIALES', 'bold 51px Arial', '#f8efe4'],
+  arcuriales45: ['45', 'bold 56px Arial', '#202941'],
+  parkGare: ['P   GARE LILLE FLANDRES', 'bold 48px Arial', '#ffffff'],
+  lilleMomes: ['Lillomômes', 'bold 53px Arial', '#fff7eb'],
+  aiglon: ['L’AIGLON', 'bold 51px Georgia', '#f4dfb7'],
+  edilys: ['RÉSIDENCE ÉDILYS', 'bold 50px Arial', '#273952'],
+  maisonJean: ['MAISON SAINT-JEAN', 'bold 49px Arial', '#274362'],
+  catel: ['RUE CATEL BÉGHIN', 'bold 50px Arial', '#fff7e6'],
   parcStSo: ['PARC SAINT-SAUVEUR', 'bold 51px Arial', '#ffffff'],
 }
 // Two 1024px shelves share six columns with the clock and station names.

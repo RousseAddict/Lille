@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
-import { Batch, LETTERS, ROAD, SOIL, TREE } from '../src/geometry.js'
+import { Batch, CURTAIN, LETTERS, PANE, ROAD, SLATE, SOIL, TREE, ZINC } from '../src/geometry.js'
 import { dedicated } from '../src/extension.js'
+import { infillPlots } from '../src/infillPlots.js'
+import { bethanie, arcuriales } from '../src/niquet.js'
+import { courmont, arts, aiglon } from '../src/residences.js'
+import { edilys, saintJean, catel } from '../src/stationsHomes.js'
 import { reportedPlots } from '../src/reportedPlots.js'
 import { carnot, comtesse, lineRenaud } from '../src/carnotComtesse.js'
 import { morisson, amiens, molinel, postes, fenelon } from '../src/centreReports.js'
@@ -12,7 +16,7 @@ import { perimeterStreets } from '../src/perimeterStreets.js'
 
 // Replacement shells cannot share a lot with a generated roof. The outer ring
 // faces out and each inner ring must carry its windows into the courtyard.
-for (const [id, , , ...rings] of reportedPlots) {
+for (const [id, , , ...rings] of [...reportedPlots, ...infillPlots]) {
   assert.equal(dedicated.filter((n) => n === id).length, 1)
   rings.forEach((r, i) => {
     const area = r.reduce(
@@ -31,6 +35,14 @@ function geometry(draw) {
   return mesh
 }
 for (const [model, minHeight, kinds] of [
+  [bethanie, 17, [PANE, SLATE, LETTERS]],
+  [arcuriales, 32, [CURTAIN, TREE, LETTERS]],
+  [courmont, 18, [PANE, ZINC, LETTERS]],
+  [arts, 18, [PANE, ZINC, CURTAIN]],
+  [aiglon, 19, [PANE, CURTAIN, LETTERS]],
+  [edilys, 16, [PANE, SLATE, TREE, LETTERS]],
+  [saintJean, 20, [PANE, ZINC, TREE, LETTERS]],
+  [catel, 22, [PANE, CURTAIN, LETTERS]],
   [carnot, 20, [ROAD, LETTERS]],
   [lineRenaud, 7, [TREE, SOIL]],
   [comtesse, 27, [LETTERS]],
@@ -52,6 +64,47 @@ for (const [model, minHeight, kinds] of [
       c.some((v, i) => i % 4 === 3 && v === k),
       model.name + ' missing material ' + k,
     )
+}
+
+// Roof ridges may extend past the wall even with a correct footprint. Check
+// the actual triangles over the centre of the garden and near both wings.
+const garden = geometry(edilys)
+for (const [x, z] of [
+  [-855.21, 779.44],
+  [-857.74, 781.05],
+  [-852.68, 777.83],
+]) {
+  const { positions: p, indices: t } = garden
+  function side(a, b) {
+    return (p[b] - p[a]) * (z - p[a + 2]) - (p[b + 2] - p[a + 2]) * (x - p[a])
+  }
+  for (let i = 0; i < t.length; i += 3) {
+    const a = t[i] * 3,
+      b = t[i + 1] * 3,
+      c = t[i + 2] * 3
+    if (Math.max(p[a + 1], p[b + 1], p[c + 1]) < 12.4) continue
+    const edges = [side(a, b), side(b, c), side(c, a)]
+    if (Math.abs(edges[0] + edges[1] + edges[2]) < 1e-6) continue
+    assert(Math.min(...edges) < 0 && Math.max(...edges) > 0, 'Édilys courtyard covered by roof')
+  }
+}
+
+// The two Saint-Jean pins face opposite elevations. Require modeled panes on both.
+const jean = geometry(saintJean)
+for (const [x, z] of [
+  [-932.3, 835.85],
+  [-943.85, 852.65],
+]) {
+  assert(
+    jean.positions.some(
+      (v, i) =>
+        i % 3 === 0 &&
+        jean.colors[(4 * i) / 3 + 3] === PANE &&
+        jean.positions[i + 1] > 5 &&
+        Math.hypot(v - x, jean.positions[i + 2] - z) < 2.4,
+    ),
+    'Missing Saint-Jean windows',
+  )
 }
 
 // Both arms at the pin must be paved exactly once.

@@ -1,3 +1,4 @@
+import { infillPlots } from './infillPlots.js'
 import { reportedPlots } from './reportedPlots.js'
 import { stSoPlots } from './stSoPlots.js'
 import { chuPlots } from './chuPlots.js'
@@ -5,6 +6,7 @@ import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  ...infillPlots.map(([id]) => id),
   ...reportedPlots.map(([id]) => id),
   ...stSoPlots.map(([id]) => id),
   34379617,
