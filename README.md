@@ -45,11 +45,21 @@ The [mobile build](scripts/mobile.mjs) prepares smaller WebP files and separate 
 - Press **L** or select the map pin above **2D** to show street names. [View the overlay](Lille-Street-Names.jpg). The name beside the coordinates is the named street or square nearest the camera target. It can differ from the saved viewpoint title, especially at a junction or in a park. On phones it replaces the coordinates. The gold label marks the most central visible candidate. Use **M** for a wider view from above. The browser remembers the setting when storage is available.
 - Drag to move the map or use the arrow keys. Right-drag, Shift-drag or drag the compass to orbit and tilt. Q and E rotate the view.
 - Scroll or pinch to zoom at the pointer. Use + and − to zoom at the centre. Double-click a surface to focus on it and orbit around it.
-- Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the grid beside Play tour to browse all 351 views.
+- Choose a thumbnail or use the arrows to fly to a preset. Scroll the strip to reveal more destinations. Press G or select the magnifying glass beside Play tour to browse all 351 views.
 - **Play tour** starts at your selected viewpoint and loops through the gallery in order. The camera keeps moving between views and takes more time for long crossings and turns. Pause and resume anywhere, including mid-flight. Drag the map, zoom or press Escape to stop. With reduced motion enabled, the tour switches between still views.
-- Search the gallery with **/**, **Ctrl K** or **⌘ K**. On touch screens, tap the magnifying glass and then the search field. Try `sacre coeur`, `gare` or `vieux lille`. The search matches saved viewpoints by name, alias or neighborhood and works offline. Press **Enter** to open the first match or **Escape** to clear the search, then **Escape** again to close the gallery.
+- Search with the magnifying glass, **/**, **Ctrl K** or **⌘ K**. On touch screens, tap the search field to open the keyboard. Use **↑** and **↓** to move through results. **Enter** opens the first match from the field. **Escape** clears the query, then closes the gallery.
 - Click the compass or press N to face north. Double-click the compass for a north-facing perspective. The 2D control switches to an overhead camera. R resets the current view and Home goes to Grand’Place.
 - Use V to hide the interface for an unobstructed view. Escape restores it. H opens the controls. F toggles fullscreen where the browser supports it.
+
+## Find a street or address
+
+Try [Rue Nationale](https://rousseaddict.github.io/Lille/#address=Rue+Nationale&at=-709,442), [37 Rue des Stations](https://rousseaddict.github.io/Lille/#address=37+Rue+des+Stations&at=-825,715) or `121bis rue pierre mauroy`. Add the town or postcode to narrow the results. You can omit accents and use common abbreviations such as `bd` or `av`. Thumbnails open the saved viewpoints, which also match aliases and neighbourhoods such as `sacre coeur`, `gare` and `vieux lille`.
+
+A street opens above a central section. For a house number, the camera looks toward the address from the road when possible and uses a higher view for uncertain approaches. The gold pin marks the published location to the nearest metre. The reconstructed doorway may differ. Use **Reset** to return to the selected destination or **Copy link** to share the hosted view, even from the standalone file. Close the destination with **×** or **Escape**.
+
+The [address importer](scripts/addresses.mjs) filters the [Base Adresse Nationale, Nord CSV](https://adresse.data.gouv.fr/outils/telechargements/format-csv) to the building survey and camera limits. The 14 December 2026 extract (Licence Ouverte 2.0) contains 50,182 address records including parts of neighbouring towns. IGN supplies 487 additional names without numbered addresses. Searches run locally. The site loads `addresses.bin` (about 379 kB) on first opening the gallery or a destination link. The standalone file embeds the same index.
+
+To refresh the extract, download [adresses-59.csv.gz](https://adresse.data.gouv.fr/data/ban/adresses/latest/csv/adresses-59.csv.gz), run `node scripts/addresses.mjs /path/to/adresses-59.csv.gz`, and run `npm test`. Check the extract date in the credits and review shared links if points move. The normal build uses the committed extract.
 
 ## Grand’Place and Place du Théâtre
 

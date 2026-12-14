@@ -140,7 +140,7 @@ const groups = {
   'Fives Cail': 'fivescail passagecail verriere chaud',
 }
 
-function normalize(text) {
+export function normalize(text) {
   return text
     .toLowerCase()
     .normalize('NFKD')

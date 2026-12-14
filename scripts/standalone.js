@@ -7,7 +7,7 @@ export function standalone() {
     './assets/lille.bin',
     'data:application/octet-stream;base64,' + encode('assets/lille.bin'),
   )
-  const files = {}
+  const files = { addresses: 'data:application/octet-stream;base64,' + encode('addresses.bin') }
   for (const name of readdirSync('dist/assets').filter((n) => n.endsWith('.webp'))) {
     files[name.slice(0, -5)] = 'data:image/webp;base64,' + encode('assets/' + name)
   }

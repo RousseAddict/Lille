@@ -12,6 +12,10 @@ export function coordinates({ x, z }) {
   return [50.63715 - z / 111240, 3.0635 + x / 70750]
 }
 
+export function mapPoint(lon, lat, y = 0) {
+  return { x: (lon - 3.0635) * 70750, y, z: (50.63715 - lat) * 111240 }
+}
+
 function between(value, min, max) {
   return Number.isFinite(value) && value >= min && value <= max
 }
@@ -59,7 +63,7 @@ export function readScene(hash) {
   const values = ['lat', 'lon', 'y', 'light'].map((k) => params.get(k)).concat(camera)
   if (values.some((v) => !v || !/^-?\d+(\.\d+)?$/.test(v))) return null
   const [lat, lon, height, light, x, y, z, d, pitch, angle] = values.map(Number)
-  const point = { x: (lon - 3.0635) * 70750, y: height, z: (50.63715 - lat) * 111240 }
+  const point = mapPoint(lon, lat, height)
   const scene = { point, pose: { x, y, z, d, pitch, angle }, light }
   return validScene(scene) ? scene : null
 }

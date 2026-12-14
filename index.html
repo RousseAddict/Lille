@@ -25,6 +25,7 @@
       ></canvas>
       <div class="shade"></div>
       <div id="streetNames" aria-hidden="true" hidden></div>
+      <div id="addressPin" hidden aria-hidden="true"><i data-icon="MapPin"></i></div>
       <header>
         <button class="brand" id="home" aria-label="Return to Grand’Place" title="Return to Grand’Place">
           <svg
@@ -114,6 +115,12 @@
           <div class="location">
             <i data-icon="MapPin"></i><span id="nearby" hidden></span><span id="coordinates"></span>
           </div>
+          <div id="addressInfo" class="glass" hidden>
+            <span id="locality"></span>
+            <input id="addressLink" aria-label="Map link" readonly hidden />
+            <button id="copyAddress"><i data-icon="Link"></i><span role="status">Copy link</span></button>
+            <button id="clearAddress" aria-label="Clear destination"><i data-icon="X"></i></button>
+          </div>
           <div class="viewHeading">
             <h1 aria-live="polite">Grand’Place</h1>
             <button
@@ -130,12 +137,12 @@
             <button
               id="allPlaces"
               class="glass round"
-              aria-label="All viewpoints"
-              title="All viewpoints (G) · Search (/)"
+              aria-label="All viewpoints and address search"
+              title="Search places and addresses (/) · All viewpoints (G)"
               aria-keyshortcuts="G / Control+k Meta+k"
               aria-haspopup="dialog"
             >
-              <i data-icon="LayoutGrid"></i><i data-icon="Search"></i>
+              <i data-icon="Search"></i>
             </button>
             <button class="glass round" id="prev" title="Previous view" aria-label="Previous view">
               <i data-icon="ChevronLeft"></i>
@@ -209,8 +216,9 @@
         <p>
           Click the compass or press N to face north. Double-click the compass for a north-facing 3D view.
           Use Q and E to rotate.
-          Press L or select the map pin to show street names. Press G to browse viewpoints or / to search.
+          Press L or select the map pin to show street names. Press G to browse viewpoints or / to search for a place, street or address.
           Ctrl K or ⌘ K also opens search. Press Enter to open the first match and Escape to clear the search.
+          Try 37 Rue des Stations. Select Copy link to share a destination.
           Select the flag or press P to report a problem at a point on the map.
           Drag the scene at any time to take control. Press V to hide or show the controls.
         </p>
@@ -232,20 +240,22 @@
           rel="noopener"
           data-fr="Licence Ouverte 2.0"
           >Open Licence 2.0</a
-        >. <span data-fr="Rendu avec Three.js.">Rendered with Three.js.</span>
+        >.
+        <a href="https://adresse.data.gouv.fr/outils/telechargements" target="_blank" rel="noopener">Base Adresse Nationale</a>,
+        Nord, 14/12/2026, Licence Ouverte 2.0. <span data-fr="Rendu avec Three.js.">Rendered with Three.js.</span>
       </p>
     </dialog>
     <dialog class="glass" id="gallery" aria-labelledby="galleryTitle">
       <button class="round" id="dismiss" aria-label="Close"><i data-icon="X"></i></button>
-      <h2 id="galleryTitle">All viewpoints</h2>
+      <h2 id="galleryTitle">Explore Lille</h2>
       <div class="viewSearch">
         <i data-icon="Search"></i>
         <input
           id="viewQuery"
           type="search"
-          aria-label="Search viewpoints"
+          aria-label="Search viewpoints, streets and addresses"
           aria-controls="locations"
-          placeholder="Find a place or neighborhood"
+          placeholder="Place, street or address"
           enterkeyhint="search"
           autocomplete="off"
           spellcheck="false"
@@ -258,7 +268,7 @@
         <span id="enterHint" hidden>Enter to open the first result</span>
       </div>
       <div id="locations"></div>
-      <p id="noResults" hidden>Try a different name or neighborhood.</p>
+      <p id="noResults" hidden>Try another street, house number or place within the 3D map.</p>
     </dialog>
     <script type="module" src="./main.js"></script>
   </body>

@@ -10,7 +10,7 @@ import {
   Flag,
   ChevronDown,
   CircleQuestionMark,
-  LayoutGrid,
+  Link,
   MapPinned,
   Maximize,
   Minimize,
@@ -36,6 +36,9 @@ import {
 } from 'lucide'
 import { CityRenderer, lights } from './render.js'
 import { places } from './places.js'
+import { addressControls, getAddresses } from './addressControls.js'
+import { addressFragment } from './addressSearch.js'
+import { addressView } from './addressView.js'
 import { searchViewpoints } from './viewpointSearch.js'
 
 const $ = (id) => document.getElementById(id)
@@ -45,7 +48,7 @@ const icons = {
   Flag,
   ChevronDown,
   CircleHelp: CircleQuestionMark,
-  LayoutGrid,
+  Link,
   MapPinned,
   Maximize,
   Plus,
@@ -108,6 +111,7 @@ function view(i) {
 }
 const drawNames = streetNames($('streetNames'), $('names'), requestDraw)
 const pose = view(active)
+const destination = addressControls(clearDestination)
 const reports = reportControls({
   canvas, pose, mobile, takeControl, requestDraw,
   pick: (x, y) => ready ? city.pick(x, y) : null,
@@ -115,6 +119,7 @@ const reports = reportControls({
   restore: scene => {
     clearTimeout(linkTimer)
     takeControl()
+    if (location.hash.startsWith('#report=')) destination.show(null)
     Object.assign(pose, scene.pose)
     select(active, true)
     chooseLight(scene.light)
@@ -168,6 +173,7 @@ function frame(now) {
   }
   city.draw(pose)
   drawNames(city, pose)
+  destination.draw(city.camera)
   reports.draw(city.camera)
   const [lat, lon] = coordinates(pose)
   $('coordinates').textContent = lat.toFixed(4) + '° N　' + lon.toFixed(4) + '° E'
@@ -219,17 +225,39 @@ const tiles = places.map((place, index) => {
   return view
 })
 
+let addresses, addressLoading
+function addressResult(hit) {
+  const button = document.createElement('button')
+  button.className = 'addressResult'
+  const label = document.createElement('span')
+  const detail = document.createElement('small')
+  detail.textContent = hit.locality || (french ? 'Voie' : 'Street')
+  label.append(hit.title, detail)
+  button.append(icon(hit.number ? MapPin : MapPinned), label)
+  button.onclick = () => {
+    gallery.close()
+    goToAddress(hit)
+  }
+  return button
+}
 function filterGallery() {
-  const searching = !!query.value.trim()
-  const results = searching ? searchViewpoints(query.value).map((i) => tiles[i]) : tiles
+  const text = query.value.trim()
+  const views = text ? searchViewpoints(text).map((i) => tiles[i]) : tiles
+  const hits = text && addresses ? addresses.search(text) : []
+  const links = hits.map(addressResult)
+  const streetQuery = /^(rue|avenue|boulevard|place|quai|allée|impasse|bd|av|pl)\b/i.test(text)
+  const addressFirst = hits.length && (hits[0].number || streetQuery)
+  const results = addressFirst ? [...links, ...views] : [...views, ...links]
   const count = results.length
   locations.replaceChildren(...results)
   locations.scrollTop = 0
   $('clearQuery').hidden = !query.value
-  $('enterHint').hidden = !searching || !count
-  const unit = searching ? 'result' : 'viewpoint'
-  $('resultCount').textContent = count ? count + ' ' + unit + (count === 1 ? '' : 's') : 'No viewpoints found'
-  $('noResults').hidden = count > 0
+  $('enterHint').hidden = !text || !count
+  const unit = text ? 'result' : 'viewpoint'
+  const summary = count ? count + ' ' + unit + (count === 1 ? '' : 's') : 'No matches'
+  const status = addressLoading ? 'Loading addresses…' : 'Addresses unavailable'
+  $('resultCount').textContent = !text || addresses ? summary : (count ? summary + ' · ' : '') + status
+  $('noResults').hidden = count > 0 || !!addressLoading
 }
 
 // The on-screen keyboard can cover part of the layout viewport.
@@ -243,6 +271,13 @@ function openGallery(search = false) {
   if (!gallery.open) {
     stopTour()
     query.value = ''
+    if (!addresses && !addressLoading) {
+      addressLoading = getAddresses().then((index) => {
+        addresses = index
+        addressLoading = null
+        if (gallery.open && query.value.trim()) filterGallery()
+      })
+    }
     filterGallery()
     gallery.showModal()
     fitGallery()
@@ -262,14 +297,24 @@ $('clearQuery').onclick = () => {
   filterGallery()
   query.focus()
 }
-gallery.addEventListener('keydown', (e) => {
+gallery.addEventListener('keydown', async (e) => {
   if (e.isComposing) return
   if (e.key === 'Escape' && query.value) {
     e.preventDefault()
     $('clearQuery').click()
   } else if (e.key === 'Enter' && e.target === query && query.value.trim()) {
     e.preventDefault()
-    locations.firstElementChild?.click()
+    const value = query.value
+    if (addressLoading) await addressLoading
+    if (gallery.open && query.value === value) locations.firstElementChild?.click()
+  } else if (e.key === 'ArrowDown' && e.target === query) {
+    e.preventDefault()
+    locations.firstElementChild?.focus()
+  } else if (locations.contains(e.target) && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+    e.preventDefault()
+    const button = e.target.closest('button')
+    if (e.key === 'ArrowDown') button.nextElementSibling?.focus()
+    else (button.previousElementSibling || query).focus()
   }
 })
 $('dismiss').onclick = () => gallery.close()
@@ -328,7 +373,7 @@ toggleViews.addEventListener('touchend', (e) => {
 function select(i, free = false) {
   active = i
   tiles.forEach((tile, j) => tile.setAttribute('aria-current', String(!free && i === j)))
-  document.querySelector('h1').textContent = free ? 'Lille' : places[i].title
+  document.querySelector('h1').textContent = destination.current?.title ?? (free ? 'Lille' : places[i].title)
   cards.forEach((card, j) => card.setAttribute('aria-current', String(!free && i === j)))
   if (!free) centerCard(reduced.matches ? 'instant' : 'smooth')
 }
@@ -347,16 +392,58 @@ function updateLink(file) {
   else write()
 }
 
+function flyToDestination(p) {
+  const distance = Math.hypot(p.x - pose.x, p.z - pose.z)
+  fly(p, 1050 + Math.min(distance * 0.69, 1300), Math.min(distance * 0.53, 740))
+}
+
+function destinationView(hit) {
+  const target = addressView(hit, innerWidth / innerHeight)
+  // The collapsed landscape panel sits directly below the centre of the map.
+  if (compact.matches && innerHeight < 540) target.y = hit.number ? 2.1 : 1
+  return target
+}
+
+function goToAddress(hit) {
+  reports.dismiss()
+  stopTour()
+  moved = false
+  expandViews(false)
+  destination.show(hit)
+  select(active, true)
+  updateLink(addressFragment(hit))
+  const p = destinationView(hit)
+  if (ready) flyToDestination(p)
+  else {
+    flying = null
+    Object.assign(pose, p)
+  }
+}
+
+function clearDestination() {
+  if (!destination.current) return
+  moved = true
+  destination.show(null)
+  select(active, true)
+  clearTimeout(linkTimer)
+  if (location.hash.startsWith('#address=') && location.protocol.startsWith('http'))
+    history.replaceState(null, '', location.pathname + location.search)
+}
+
+function resetView() {
+  if (destination.current) goToAddress(destination.current)
+  else go(active)
+}
+
 function go(i) {
+  destination.show(null)
   reports.dismiss()
   stopTour()
   i = (i + places.length) % places.length
   select(i)
   updateLink(places[i].file)
   moved = false
-  const p = view(i)
-  const distance = Math.hypot(p.x - pose.x, p.z - pose.z)
-  fly(p, 1050 + Math.min(distance * 0.69, 1300), Math.min(distance * 0.53, 740))
+  flyToDestination(view(i))
 }
 
 function stopTour() {
@@ -368,6 +455,7 @@ function stopTour() {
   $('tour').setAttribute('aria-pressed', 'false')
 }
 function toggleTour() {
+  clearDestination()
   reports.dismiss()
   if (tour) {
     const state = tour
@@ -430,7 +518,7 @@ $('out').onclick = () => zoom(1 / 0.73)
 $('tour').onclick = toggleTour
 $('prev').onclick = () => go(active - 1)
 $('next').onclick = () => go(active + 1)
-$('reset').onclick = () => go(active)
+$('reset').onclick = resetView
 $('home').onclick = () => go(0)
 
 const pointers = new Map()
@@ -638,7 +726,7 @@ function closeOptions() {
 $('more').onclick = () => setOptions($('options').hidden)
 $('resetOption').onclick = () => {
   closeOptions()
-  go(active)
+  resetView()
 }
 lights.forEach((_, i) => {
   const option = document.createElement('button')
@@ -733,12 +821,13 @@ document.addEventListener('keydown', (e) => {
     l: () => $('names').click(),
     m: toggleTop,
     n: north,
-    r: () => go(active),
+    r: resetView,
     home: () => go(0),
     '+': () => zoom(0.8),
     '=': () => zoom(0.8),
     '-': () => zoom(1.25),
     escape: () => {
+      if (!reports.active()) clearDestination()
       reports.dismiss()
       lightingMenu(false)
       stopTour()
@@ -760,11 +849,28 @@ document.addEventListener('keydown', (e) => {
 })
 window.addEventListener('resize', () => {
   if (!city) return
-  if (!moved && !tour && !paused && !flying) Object.assign(pose, view(active))
+  if (!moved && !tour && !paused && !flying) {
+    Object.assign(pose, destination.current ? destinationView(destination.current) : view(active))
+  }
   city.resize()
   requestDraw()
 })
-function openScene() {
+async function openScene() {
+  clearTimeout(linkTimer)
+  const hash = location.hash
+  if (hash.startsWith('#address=')) {
+    const index = await getAddresses()
+    if (location.hash !== hash) return
+    const hit = index?.resolve(hash)
+    if (hit) goToAddress(hit)
+    else {
+      clearDestination()
+      if (location.protocol.startsWith('http')) history.replaceState(null, '', location.pathname + location.search)
+      openGallery(true)
+      $('resultCount').textContent = index ? 'Address outside the map or no longer available' : 'Addresses unavailable'
+    }
+    return
+  }
   const scene = readScene(location.hash)
   if (scene) reports.open(scene)
   else {
@@ -775,7 +881,7 @@ function openScene() {
 window.addEventListener('hashchange', openScene)
 select(active)
 updateControls()
-if (location.hash.startsWith('#report=')) openScene()
+if (/^#(report|address)=/.test(location.hash)) await openScene()
 try {
   city = new CityRenderer(canvas, { mobile, asset, pose, requestDraw })
   city.resize()

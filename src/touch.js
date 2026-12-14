@@ -10,7 +10,7 @@ function fillTouchGuide(guide) {
     [Orbit, 'Rotate and tilt', 'Twist two fingers to rotate. Slide both up or down to tilt.', 'Tourner et incliner', 'Fais pivoter deux doigts pour tourner. Glisse-les ensemble vers le haut ou le bas pour incliner la vue.'],
     [Scan, 'Explore a building', 'Double-tap a façade, then drag the compass to orbit around it.', 'Explorer un bâtiment', 'Touche deux fois une façade, puis fais glisser la boussole pour tourner autour.'],
     [Compass, 'Compass', 'Drag sideways to rotate or vertically to tilt. Tap for north, twice for a 3D view facing north.', 'Boussole', 'Glisse de côté pour tourner, de haut en bas pour incliner. Touche une fois pour le nord, deux fois pour la vue 3D orientée au nord.'],
-    [Search, 'Find a viewpoint', 'Tap the magnifying glass to search by name or area.', 'Trouver un lieu', 'Touche la loupe pour chercher un lieu ou un quartier.'],
+    [Search, 'Find a place', 'Tap the magnifying glass to find a place, street or address.', 'Trouver un lieu', 'Touche la loupe pour chercher un lieu, une rue ou une adresse.'],
     [ChevronDown, 'Browse and tour', 'Tap the place name to show or hide the thumbnails and tour.', 'Parcourir les vues', 'Touche le nom du lieu pour afficher ou masquer les miniatures et la visite.'],
     [MapPinned, 'Street names', 'Tap the map pin above the 2D or 3D button.', 'Afficher les rues', 'Touche le repère au-dessus du bouton 2D ou 3D.'],
     [Flag, 'Report an issue', 'Tap the flag, then the spot on the map.', 'Signaler un problème', 'Touche le drapeau, puis le lieu sur la carte.'],

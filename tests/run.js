@@ -2,14 +2,20 @@ import './meshes.js'
 import './navigation.js'
 import './tour.js'
 import './search.js'
-import './reports.js'
+import './addresses.js'
+import { checkAddresses } from './addressBrowser.js'
 import { checkReports } from './reportBrowser.js'
 import { checkPhone } from './phone.js'
 import { chromium } from 'playwright'
 import { explore } from './explore.js'
+// Streaming, report and mobile tests each replace global fetch.
+await import('./reports.js')
 await import('./mobile.js')
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+// Software WebGL on macOS can take longer than a whole tour shot per frame.
+const args = process.platform === 'darwin' ? ['--enable-gpu', '--use-angle=metal'] : ['--enable-unsafe-swiftshader']
+const browser = await chromium.launch({ args })
 try {
+  await checkAddresses(browser)
   await checkPhone(browser)
   await checkReports(browser)
   for (const standalone of [false, true]) {

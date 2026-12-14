@@ -767,8 +767,7 @@ a {
 .viewHeading {
   display: contents;
 }
-#toggleViews,
-#allPlaces svg:last-child {
+#toggleViews {
   display: none;
 }
 #allPlaces svg {
@@ -892,6 +891,26 @@ a {
   border-radius: 11px;
   padding: 6px 7px;
 }
+#locations .addressResult {
+  grid-column: span 2;
+  font-size: 14px;
+  gap: 11px;
+  padding: 10px 12px;
+  min-height: 64px;
+  background: #ffd1900c;
+  border-color: #ffd19040;
+}
+.addressResult svg {
+  flex: none;
+  color: var(--gold);
+}
+.addressResult small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 450;
+  color: #d4cbc0;
+}
 #locations button:hover {
   background: #ffffff20;
 }
@@ -915,6 +934,9 @@ a {
   #locations {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  #locations .addressResult {
+    grid-column: 1 / -1;
+  }
 }
 @media (pointer: coarse), (max-width: 694px) {
   .viewSearch kbd,
@@ -931,6 +953,9 @@ a {
     min-height: 49px;
     font-size: 12px;
     gap: 7px;
+  }
+  #locations .addressResult {
+    min-height: 54px;
   }
   #locations img {
     width: 38px;
@@ -1173,12 +1198,6 @@ a {
     grid-row: 1;
     grid-column: 3;
   }
-  #allPlaces svg:first-child {
-    display: none;
-  }
-  #allPlaces svg:last-child {
-    display: block;
-  }
   .location {
     grid-column: 1 / -1;
     margin: 0 8px 3px;
@@ -1401,4 +1420,91 @@ aside[inert] {
   line-height: 1.4;
   font-weight: 420;
   color: #e0dedb;
+}
+
+#addressPin {
+  position: absolute;
+  pointer-events: none;
+  line-height: 0;
+  transform: translate(-50%, -94%);
+  filter: drop-shadow(0 3px 4px #26140c99);
+}
+#addressPin svg {
+  width: 40px;
+  height: 40px;
+  fill: var(--gold);
+  stroke: #301e10;
+  stroke-width: 1.3;
+}
+#addressPin circle {
+  fill: #301e10;
+}
+.clear #addressPin,
+.reporting #addressPin,
+.focus:has(#addressInfo:not([hidden])) .location {
+  display: none;
+}
+#addressInfo {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding-left: 14px;
+  font-size: 13px;
+  border-radius: 22px;
+}
+#addressLink {
+  min-width: 0;
+  width: 12em;
+  color: white;
+  background: none;
+  border: 0;
+}
+#locality {
+  overflow-wrap: anywhere;
+}
+#addressInfo button {
+  gap: 6px;
+  min-height: 40px;
+  min-width: 40px;
+  border-radius: 22px;
+  flex: none;
+}
+#addressInfo button:hover {
+  background: #ffffff18;
+}
+#addressInfo svg {
+  width: 17px;
+}
+#copyAddress {
+  padding: 0 8px;
+  color: var(--gold);
+}
+body:not(.compact) .focus:has(#addressInfo:not([hidden])) {
+  width: 32vw;
+  min-width: 280px;
+}
+body:not(.compact) #addressInfo:not([hidden]) + .viewHeading h1 {
+  font-size: clamp(30px, 3.1vw, 55px);
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px #000a;
+}
+.compact #addressInfo {
+  grid-column: 1 / -1;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  padding-left: 10px;
+  width: 100%;
+}
+.compact #addressInfo button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.compact #copyAddress {
+  margin-left: auto;
 }
