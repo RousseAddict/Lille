@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { Vector3 } from 'three'
 import { deesse } from '../src/deesse.js'
 import { places } from '../src/places.js'
 import { tileArrays, MobileCity, mobileBudget, nearbyTiles } from '../src/mobile.js'
@@ -34,6 +35,37 @@ for (const tile of tiles) {
   }
   assert(positions.length && positions.every(Number.isFinite))
   assert(indices.length && indices.length % 3 === 0 && indices.every((i) => i < positions.length / 3))
+}
+
+// The ordinary size cutoff used to remove balusters, scrolls and iron
+// railings. Count small triangles at the real elevations in the tiles that
+// the phone selects, so losing the entire detail tile also fails the test.
+for (const [file, detail, radius, low, high, minimum] of [
+  ['apple', true, 7, 8, 17, 4000],
+  ['vollant13', true, 5, 7, 13, 150],
+  ['boe', false, 4, 4, 8, 2500],
+]) {
+  const { x, z, d } = places.find((place) => place.file === file)
+  const a = new Vector3(),
+    b = new Vector3(),
+    c = new Vector3()
+  let fine = 0
+  for (const tile of nearbyTiles(tiles, x, z, d)) {
+    if (tile.detail !== detail || Math.hypot(x - tile.x, z - tile.z) > (detail ? 70 : 183)) continue
+    const data = gunzipSync(readFileSync(dir + tile.file))
+    const { positions, indices } = tileArrays(
+      data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+    )
+    for (let i = 0; i < indices.length; i += 3) {
+      a.fromArray(positions, 3 * indices[i])
+      if (a.y < low || a.y > high || Math.hypot(a.x - x, a.z - z) > radius) continue
+      b.fromArray(positions, 3 * indices[i + 1]).sub(a)
+      c.fromArray(positions, 3 * indices[i + 2]).sub(a)
+      const area = b.cross(c).length()
+      if (area > 0 && area < 0.06) fine++
+    }
+  }
+  assert(fine >= minimum, file + ' fine geometry: ' + fine)
 }
 
 let peak = 0

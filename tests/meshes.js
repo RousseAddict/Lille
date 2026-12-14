@@ -4,6 +4,8 @@ import './chu.js'
 import './saintSo.js'
 import './reportedSites.js'
 import './vollant.js'
+import './salengro.js'
+import { salengroPlots } from '../src/salengroPlots.js'
 import { esplanade } from '../src/deule.js'
 import { waterfront } from '../src/waterfront.js'
 import { south } from '../src/routes.js'
@@ -277,6 +279,20 @@ for (const [prefix, minimum] of [
     .filter(([key]) => key.startsWith(prefix))
     .flatMap(([, rows]) => rows)
   const surveyed = new Set(plots.map(([id]) => id))
+  // Include the street fronts transferred from oldBlocks to the surveyed
+  // Mauroy model, using the same neighbourhood boundaries on both sides.
+  for (const [id, , , , , [flags, ...outline]] of salengroPlots) {
+    if (!/[12]/.test(flags)) continue
+    if (
+      outline.some(
+        ([x, z]) =>
+          (prefix === 'centre' && z < 395) ||
+          (prefix === 'park' && z >= 875 && z < 975) ||
+          (prefix === 'palais' && x > 440 && z < 851),
+      )
+    )
+      surveyed.add(id)
+  }
   if (prefix === 'palais') {
     for (const [id] of congressPlots) {
       assert(dedicated.includes(id))

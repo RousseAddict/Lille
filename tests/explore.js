@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 318, 'view selector')
+  assert((await page.locator('.card').count()) === 331, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -429,6 +429,19 @@ export async function explore(page, base, standalone = false) {
     'Lycée Fénelon · rue du Maire André',
     'Ekla · rue de la Chaude Rivière',
     'Halles Centrales · supermarché Match',
+    'Place Roger-Salengro · jardins',
+    'Place Simon-Vollant',
+    '13 place Simon-Vollant',
+    'Rue de Denain · place Simon-Vollant',
+    'Résidence du Beffroi',
+    'Rue Pierre-Mauroy · rue Malpart',
+    'Rue Pierre-Mauroy · avenue Kennedy',
+    'Rue Pierre-Mauroy · le Molinel',
+    'Rue du Réduit · hôtel de ville',
+    'Maison de Gilles de la Boë · les niches',
+    'Apple Store Lille · rue Faidherbe',
+    'Apple Lille · les vitrines',
+    'Apple Lille · la rotonde',
     'Citadelle',
     'Lille Panorama',
     'Grand’Place',

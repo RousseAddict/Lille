@@ -56,7 +56,9 @@ function partition(batch, preserveFaces = false) {
       w = p[c + 2] - p[b + 2]
     const area = Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u)
     const kind = colors[4 * start + 3]
-    if (!preserveFaces && area < 0.06 && kind !== LETTERS && kind !== CLOCK) continue
+    // Railings and carved stone can be thinner than the normal cutoff.
+    // Stream them with the close-up tiles, keeping distant tiles light.
+    if (!preserveFaces && !batch.fineDetails && area < 0.06 && kind !== LETTERS && kind !== CLOCK) continue
     const detail = !preserveFaces && area < 8 && kind !== TREE
     const size = detail ? 96 : 256
     const cx = Math.round((p[a] + p[c]) / (2 * size)) * size

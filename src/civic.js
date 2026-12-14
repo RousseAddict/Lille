@@ -23,7 +23,7 @@ import { reduit } from './reduit.js'
 import { beffroi } from './beffroi.js'
 import { sash, archHead } from './stonework.js'
 import { lily } from './carving.js'
-import { bench, tree } from './promenades.js'
+import { bench } from './promenades.js'
 import { porteParis } from './porteParis.js'
 import { fascia, sign } from './signs.js'
 import { tile, lights } from './paving.js'
@@ -751,38 +751,10 @@ function mairie(b) {
         beam(hall, [x + k - w / 2, 9.04, 68 + 7.49 * s], [x + k - w / 2, 12.39, 68 + 2.37 * s], 0.123, zinc)
     }
   }
-  tile(west, 0, 19, 0.081, 107, 62, 0xb5ab9e, FLAGS)
-  tile(west, 0, 15, 0.098, 12.15, 31.7, 0xd6cec1, SETTS)
-  tile(west, -38, 26, 0.111, 43, 41, 0xbcb2a4, SETTS)
+  // The processional axis continues into the pedestrian square.
   for (let s of sides) {
-    tile(west, 19.6 * s, 18, 0.121, 22, 21, 0x687f46, SOIL)
     for (let j = -1; j <= 1; j++) tricolore(west, s * (12.32 + 3.18 * j), 7.12 + 0.69 * j, 0.17, 10.83)
-    for (let k = 0; k < 4; k++) {
-      const g = west.shift(s * 6.626, 10 + k * 5.71)
-      g.box(0, 0, 0.141, 1.157, 4.77, 0.319, granite, LIMESTONE)
-      g.box(0, 0, 0.46, 1.094, 4.45, 0.29, 0x565d32)
-    }
-  }
-  const random = rng(229)
-  for (let s of sides) {
-    for (let j = 0; j < 3; j++) {
-      const u = s * (13 + j * 5.42)
-      bench(west.shift(u, 7.74, pi))
-      tree(west, u, 23.87, 7.42 + random() * 3.2, random)
-    }
-    for (let j = 0; j < 32; j++) {
-      const x = s * (7.61 + random() * 0.86)
-      west.round(
-        x,
-        8.1 + j * 0.58,
-        0.152,
-        0.288,
-        0.34 + random() * 0.42,
-        j % 5 === 1 ? 0x9d6a68 : 0x68843c,
-        0.124,
-        6,
-      )
-    }
+    for (let j = 0; j < 3; j++) bench(west.shift(s * (13 + j * 5.42), 8.4, pi))
   }
   travellers(west.shift(0, 15), 18, 10, 22, 67, 0.103, false)
 }

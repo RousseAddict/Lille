@@ -37,6 +37,11 @@ import { bonte } from './bonte.js'
 import { canonniers, nationaleWest, esquermes, portAccess } from './streetsWest.js'
 import { rameau, avila } from './rameau.js'
 import { squares } from './squares.js'
+import { gilles } from './gilles.js'
+import { residenceBeffroi } from './residenceBeffroi.js'
+import { salengroBuildings } from './salengroBuildings.js'
+import { civicStreetscape } from './salengro.js'
+import { replacedStreet } from './salengroMap.js'
 import { passerelle } from './centralLanes.js'
 import { deliot, novalille } from './moulins.js'
 import { marianne, saintAntoine } from './strasbourg.js'
@@ -55,6 +60,7 @@ import { elevations } from './elevations.js'
 export function* districts(roads = []) {
   yield* elevations()
   yield* wards()
+  yield gilles()
   for (const model of [
     bethanie,
     arcuriales,
@@ -96,7 +102,10 @@ export function* districts(roads = []) {
     flandresBridge,
     fives,
     cail,
-    (b) => oldPaving(b, perimeterStreets, true),
+    (b) => oldPaving(b, perimeterStreets.filter((s) => !replacedStreet(s)), true),
+    civicStreetscape,
+    residenceBeffroi,
+    salengroBuildings,
     saintSauveur,
     wault,
     esplanade,
@@ -145,7 +154,9 @@ export function* districts(roads = []) {
     const b = new Batch()
     b.roads = roads
     model(b)
-    yield b.finish()
+    const mesh = b.finish()
+    if (model === salengroBuildings || model === residenceBeffroi) mesh.fineDetails = true
+    yield mesh
   }
   const joins = new Batch()
   connectRoads(joins, roads)

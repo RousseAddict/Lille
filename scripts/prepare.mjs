@@ -529,10 +529,19 @@ function planted(x, z) {
   })
 }
 import { roadMask, roadside } from './roadside.mjs'
+// Trees and street furniture are explicitly positioned around the new
+// parvis, cycle track and basement access, including the two rows of limes.
+function furnishedSquare(x, z) {
+  return (x > 330 && x < 475 && z > 718 && z < 893) ||
+    (z > 571 && z < 760 && x > 322 + (z - 571) * 0.161 && x < 389 + (z - 571) * 0.161) ||
+    (z > 395 && z < 570 && Math.abs(x - 320 - 0.09 * (z - 395)) < 11) ||
+    (x > 450 && x < 640 && Math.abs(z - 823 + 0.3 * (x - 450)) < 6)
+}
 const local = (v) => Math.round((v - Math.floor(v / 256) * 256 - 128) * 10)
 roadside(
   (x, z) => built[pixel(x, z)],
   (x, z, angle, kind) => {
+    if (furnishedSquare(x, z)) return
     cell(x, z).push(-2, local(x), local(z), Math.round(angle * 1000), kind)
   },
 )
@@ -600,7 +609,7 @@ function plantStrip(i, start, end) {
       // The two rows along Dubuisson and the parvis have their own planting.
       // Keep the random sequence stable beyond the edge of this strip.
       if (z > 435 && z < 660 && Math.abs(x - 914 - 0.313 * (z - 474)) < 23) continue
-      if (Math.hypot(x - 375, z - 837) < 25 || Math.hypot(x - 564, z - 842) < 15) continue
+      if (furnishedSquare(x, z) || Math.hypot(x - 564, z - 842) < 15) continue
       if (onSite(x,z)) continue
       cell(x, z).push(-1, local(x), local(z), height)
       trees++

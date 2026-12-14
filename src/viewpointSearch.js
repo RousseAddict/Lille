@@ -13,7 +13,13 @@ const groups = {
   'Parc Saint-Sauveur tyrolienne aire de jeux': 'parcstso jeuxstso',
   'Gymnase complexe sportif Triplex rue Camille Guérin': 'triplex guerin',
   'Métro aérien ligne 2 boulevard de Belfort': 'valenciennes cambrai blanqui',
-  'Hôtel de Ville mairie beffroi': 'mairie salengro beffroi geants',
+  'Hôtel de Ville mairie beffroi': 'mairie salengro beffroi geants parvissalengro ruereduit',
+  'Place Roger Salengro': 'salengro parvissalengro',
+  'Place Simon Vollant rue de Denain': 'simonvollant denain vollant13',
+  'Rue Pierre Mauroy ancienne rue de Paris': 'mauroy mauroy121 kennedy residencebeffroi gantois',
+  'Avenue du Président John Fitzgerald Kennedy': 'kennedy',
+  'Maison de Gilles de la Boë Joker Bar place Louise de Bettignies': 'gilles boe',
+  'Apple Store Lille rue Faidherbe place du Théâtre': 'apple vitrineapple rotondeapple',
   'Géants de Lille Lydéric Phinaert Sarrabezolles': 'geants',
   'Porte de Paris place Simon Vollant arc de triomphe': 'porteparis vollant victoire jardinsvollant',
   'Chapelle du Réduit fort Saint-Sauveur square': 'reduit',
@@ -80,6 +86,8 @@ const groups = {
     grand opera parvis trulin clef carnotarts carlton dome voix furet bourse deesse bronze alcide
     nationale printemps strasbourg solferino rihour palais bethune ugc republique musee prefecture
     laurent debierre paulduez tournai citeadmin citezenith facepalais biotope hautsdefrance javary quaisflandres
+    parvissalengro simonvollant vollant13 denain residencebeffroi mauroy mauroy121 kennedy ruereduit
+    apple vitrineapple rotondeapple
     mairie salengro porteparis vollant victoire jardinsvollant beffroi geants reduit gantois eglisesauveur
     flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
     lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
@@ -90,7 +98,7 @@ const groups = {
     vieux collegecarnot linerenaud courscomtesse treille jardins oignons monnaie comtesse angleterre gand bettignies chaussee esquermoise
     meert royale wault bassin minimes facade deule napoleon champ catherine basse rousseau doudin
     royalenord standre princesse ruesaintandre voltaire concert sucres pontneuf peuple justice
-    gilles tours portegand ruedebris arrierequai
+    gilles boe tours portegand ruedebris arrierequai
     tribunal parvisjustice toitjustice bateliers gandhi schuman coubertin ramadier
   `,
   Euralille: `

@@ -21,6 +21,7 @@ import { travellers, lamp } from './street.js'
 import { tile, path } from './paving.js'
 import { archHead, segmentalCornice, sash } from './stonework.js'
 import { fascia } from './signs.js'
+import { appleStore, appleDetails } from './apple.js'
 
 const cream = 0xe3d5bf,
   bright = 0xf8edd7,
@@ -755,69 +756,11 @@ function beauregard(b) {
   print(end, RANG, [17, 3, 565, 324], 0, h, 0, end.w, 0.17)
   course(end, h - 0.28, 0.31, 0.716)
 }
-// The rounded block on the other side of rue Faidherbe, with its setback top storey.
 function faidherbe(b) {
-  const perimeter = [
-    [156, -21],
-    [150, -10],
-    [150, -7],
-    [153, -4],
-    [198, 4],
-    [201, -10],
-    [215, -7],
-    [216, -16],
-    [205, -15],
-    [202, -32],
-    [159, -24],
-  ]
-  for (let i = 0; i < perimeter.length; i++) {
-    const a = perimeter[i],
-      q = perimeter[(i + 1) % perimeter.length],
-      f = street(b, a, q)
-    const w = f.w
-    const point = ([x, z]) => [x, 22.95, z]
-    b.tri(
-      [179, 22.95, -13],
-      point(a),
-      point(q),
-      0x747575,
-      ZINC,
-      [0, 0],
-      a.map((n) => n / 5),
-      q.map((n) => n / 5),
-    )
-    if (i >= 4 && i < 9) {
-      f.box(0, -1, 0, w, 2, 22.94, cream, LIMESTONE)
-      f.face(0, 0.025, 0, w, 22.85, 0xc9c3b9, WALL, 128, 0, Math.ceil(w / 8), 1)
-      continue
-    }
-    const n = Math.round(w / 3.14),
-      bay = w / n
-    f.box(0, -1.3, 0, w, 2.6, 20.09, 0xdbcdbf, LIMESTONE)
-    f.box(0, -1.46, 20, w, 2.64, 2.96, slate, ZINC, w, 1.65)
-    for (let j = 0; j < n; j++) {
-      const x = (j + 0.5 - n / 2) * bay
-      for (let k = 0; k < 6; k++) {
-        const y = k * 3.25 + (k ? 0.85 : 0.14)
-        const width = bay * (k ? 0.553 : 0.83)
-        f.box(x, 0.02, y, width + 0.26, 0.15, k ? 2.67 : 3.87, ivory, LIMESTONE)
-        f.face(x, 0.114, y + 0.09, width, k ? 2.41 : 3.68, 0x686d71, CURTAIN, 0, 0, k ? 2 : 3, 2)
-        f.box(x, 0.126, y + 0.064, 0.077, 0.06, k ? 2.48 : 3.67, cream)
-        if (k >= 2 && k <= 4) balcony(f, x, y + 0.14, width + 0.29, 0.41)
-      }
-      portico(f, x, -0.068, 20.21, 1.9, 2.36)
-    }
-    for (const y of [3.73, 7.04, 16.82, 20.03, 22.89]) course(f, y, 0.22, 0.56, cream, w + 0.17)
-    for (const y of [4.13, 17.24]) rails(f, 0, 0.57, y, w, 0.74)
-    rails(f, 0, -0.56, 23.01, w, 0.72, metal)
-  }
-  for (let j = 0; j < 5; j++) {
-    const g = new Frame(b, 159 + 8 * j, -11 + 1.41 * j, 0.181)
-    g.box(0, 0, 22.95, 2.53, 1.78, 0.36, cream)
-    g.slab(0, 0, 23.33, 2.26, 1.57, 0x727d83)
-  }
   const road = new Frame(b, 116, 4, 0.18)
   tile(road, 139, 0, 0.05, 292, 26, 0xb3aa9d, FLAGS)
+  // The north frontage sits farther back than the standard pavement.
+  tile(road, 82.5, -15.2, 0.05, 105, 4.4, 0xb3aa9d, FLAGS)
   tile(road, 139, 0, 0.071, 292, 9.91, 0x686461, SETTS)
   for (let s of sides) {
     tile(road, 139, s * 4.99, 0.117, 292, 0.37, 0xddd4c7, FLAGS)
@@ -914,11 +857,16 @@ function roofscapes(b) {
 
 export { street, print, course, balcony, rails, curtain, roof, dormer, townhouse }
 export function downtown() {
-  return [carlton, south, west, north, beauregard, faidherbe, roofscapes].map((draw) => {
-    const b = new Batch()
-    draw(b)
-    return b.finish()
-  })
+  return [carlton, south, west, north, beauregard, faidherbe, roofscapes, appleStore, appleDetails].map(
+    (draw) => {
+      const b = new Batch()
+      draw(b)
+      const mesh = b.finish()
+      if (draw === appleDetails) mesh.preserveFaces = true
+      if (draw === appleStore) mesh.fineDetails = true
+      return mesh
+    },
+  )
 }
 
 export function carriage(car, c, y) {

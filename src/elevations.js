@@ -6,7 +6,6 @@ import { maison } from './maisons.js'
 import { southernFront } from './southernFronts.js'
 import { parkElevation } from './parkQuarter.js'
 import { sash, archHead } from './stonework.js'
-import { arch } from './auditoriums.js'
 import { oldBlocks } from './oldBlocks.js'
 import { waterBlocks } from './waterBlocks.js'
 import { southBlocks } from './southBlocks.js'
@@ -839,29 +838,6 @@ function historicFront(f, id, h, top, d, shops) {
     f.box(-1.13, 0.706, 3.67, 3.95, 0.59, 0.24, metal)
     f.face(-1.13, 1.02, 3.45, 0.25, 0.23, ivory)
     f.box(0, -5, h, w, 10.36, 5.6, 0xc0815b, TILE, w, 0.11)
-    return
-  }
-  if ([34403347, 34403346, 34403179, 34403348].includes(id)) {
-    const n = Math.max(1, Math.round(w / 3.13)),
-      dx = w / n,
-      ochre = 0xe1b659
-    f.box(0, -0.11, 0, w, 0.82, h, ochre, LIMESTONE)
-    for (let y of [0.43, 4.14, 4.77, h - 0.61, h - 0.22]) f.box(0, 0.31, y, w, 0.484, 0.146, 0xeac16a)
-    for (let i = 0; i < n; i++) {
-      const x = (i + 0.5 - n / 2) * dx
-      arch(f, x, 0.416, 0.21, dx * 0.42, 2.31, 0.18, 0x954523)
-      const height = h - 5.85
-      f.box(x, 0.329, 5.14, dx * 0.684, 0.29, height, 0x934728)
-      f.face(x, 0.493, 5.23, dx * 0.53, height - 0.19, metal)
-      for (let k of [-1, 0, 1]) f.face(x + k * 0.262 * dx, 0.511, 5.23, 0.067, height - 0.19, 0xb36535)
-      f.face(x, 0.523, 5.23 + height * 0.62, dx * 0.59, 0.071, ochre)
-      for (let s of [-1, 1]) {
-        f.box(x + s * dx * 0.407, 0.387, 4.91, 0.148, 0.319, height + 0.44, ochre)
-        for (let y of [4.88, h - 0.93])
-          f.box(x + s * dx * 0.407, 0.423, y, 0.36, 0.4, 0.22, 0xf7d581, 0, 0.53, 0.46)
-      }
-    }
-    attic(f, id, h, top, d, false)
     return
   }
   if (shops && h > 6.9 && h < 21.6) windows(f, id, h, id % 7, true)

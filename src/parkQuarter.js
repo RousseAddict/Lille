@@ -38,6 +38,38 @@ export function parkQuarter(b) {
     // On the park side the paving ends at the red railings.
     s.band(name === 'lebasWest' ? -7.41 : -w, name === 'lebasEast' ? 7.72 : w, 0.123, 0xb6aea3, FLAGS)
     s.band(-r, r, 0.248, 0x5e5c59, ROAD)
+    if (name === 'papin') {
+      // Continue the protected track from the Porte de Paris to Liberté.
+      const cycle = path(b, [
+        [378.01, 899],
+        [381.36, 978.1],
+      ])
+      const start = new Frame(b, 377.5, 887, Math.atan2(3.1, 0.6))
+      const end = new Frame(b, 378.01, 899, Math.atan2(106, 4.5))
+      const strip = (a, c, d, e, h, colour, mat) =>
+        b.quad(
+          start.p(0, h, a),
+          end.p(0, h, c),
+          end.p(0, h, e),
+          start.p(0, h, d),
+          colour,
+          mat,
+          0,
+          a,
+          12,
+          d - a,
+        )
+      strip(3.44, 4.31, 5.74, 6.61, 0.192, 0x993e41, ROAD)
+      strip(5.74, 6.61, 5.92, 6.79, 0.194, stone, SETTS)
+      strip(3.34, 4.19, 3.46, 4.31, 0.194, 0x827972, SETTS)
+      for (const side of [-1, 1]) {
+        strip(3.08 * side, 4.02 * side, 4.04 * side, 4.04 * side, 0.26, 0xb6aea3, SETTS)
+        strip(3.08 * side, 4.02 * side, 3.29 * side, 4.23 * side, 0.263, stone, SETTS)
+      }
+      cycle.band(4.31, 6.61, 0.192, 0x993e41, ROAD)
+      cycle.band(6.61, 6.79, 0.194, stone, SETTS)
+      cycle.band(4.19, 4.31, 0.194, 0x827972, SETTS)
+    }
     if (axis) {
       for (const z of [1049, 1098, 1147, 1196, 1245, 1294, 1343]) {
         if ((z === 1098 && name === 'lebasEast') || (z === 1294 && name === 'lebasEast')) continue
@@ -69,18 +101,19 @@ export function parkQuarter(b) {
       // There is no room for a second row of trees in the narrow median.
       if ((name === 'strasbourg' && s > 0) || (name === 'strasbourgSud' && s < 0)) continue
       if (parkSide || length < 14) continue
+      const offset = name === 'papin' && s > 0 ? 2.73 : 0
       for (let x = start + 7.46; x < stop - 4; x += 25.16) {
         // Leave the steps and three entrances to Saint-Sauveur clear.
         const site = name === 'lebasEast' && origin.z === 1141 && x < 14 ? x + 14 : x
-        lamp(f, site, s * (r + 1.09), 0.144, 6.71)
+        lamp(f, site, s * (r + offset + 1.09), 0.144, 6.71)
         if (w > 7.92 && site + 6 < stop) {
-          tile(f, site + 3, s * (r + 1.69), 0.134, 1.92, 1.92, soil, SOIL)
-          tree(f, site + 3, s * (r + 1.69), 6.63 + random() * 4.26, random)
+          tile(f, site + 3, s * (r + offset + 1.69), 0.134, 1.92, 1.92, soil, SOIL)
+          tree(f, site + 3, s * (r + offset + 1.69), 6.63 + random() * 4.26, random)
         }
       }
       if (w > 5.5 && length > 22) {
         travellers(
-          f.shift(xm, s * (r + 2.41)),
+          f.shift(xm, s * (r + offset + 2.41)),
           Math.floor(length / 11),
           length - 15,
           0.677,
@@ -93,7 +126,7 @@ export function parkQuarter(b) {
         for (let x = start + 9.68; x < stop - 6.84; x += 6.38) {
           if (random() < 0.47) continue
           const k = axis ? x + r * 0.41 : x
-          const g = f.shift(k, s * (r + 1.32), s === 1 ? 0 : Math.PI)
+          const g = f.shift(k, s * (r + offset + 1.32), s === 1 ? 0 : Math.PI)
           parked(g, colors[Math.floor(random() * colors.length)], 0.151)
         }
       }

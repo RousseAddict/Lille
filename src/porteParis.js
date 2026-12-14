@@ -1,4 +1,4 @@
-import { Frame, beam, LIMESTONE, SLATE, SETTS, FLAGS, SOIL, ZINC, tint } from './geometry.js'
+import { Frame, beam, LIMESTONE, SLATE, SETTS, FLAGS, ZINC, tint } from './geometry.js'
 import { archHead, sash } from './stonework.js'
 import { well, gateFrame } from './vollant.js'
 import { effigy, garland, lily } from './carving.js'
@@ -331,7 +331,7 @@ function surroundings(b, f) {
   }
   for (let i = 0; i < n; i++) {
     band(i, r - 0.29, 23.64, 0.045, 0xb3a294, SETTS)
-    band(i, 23.58, 46.18, 0.012, 0xb8ac9c, FLAGS)
+    band(i, 23.58, 44.57, 0.012, 0xb8ac9c, FLAGS)
     band(i, r - 0.346, r + 0.36, 0.132, stone)
     band(i, 14.58, 14.96, base + 0.055, 0x5b6735)
     band(i, 18.67, 19.17, base + 0.047, 0x4a572d)
@@ -371,16 +371,6 @@ function surroundings(b, f) {
     const benchFrame = g.shift(s * 22.32, 1, (s * pi) / 2)
     bench(benchFrame)
     lamp(g, s * 21.52, 4.87, 0.11, 4.12)
-  }
-  // Paved forecourt between the ring road and the tree-lined footpaths.
-  world.slab(415, 792, -0.003, 89, 38, 0xbeb299, FLAGS)
-  const lawn = new Frame(b, 399, 797, -0.22)
-  for (let s of sides) {
-    const g = lawn.shift(8 * s, 0)
-    g.slab(0, 0, 0.058, 20, 19.2, 0xb9ab93, FLAGS)
-    g.slab(0, 0, 0.072, 15.27, 14.63, 0x728043, SOIL)
-    g.box(0, 6.99, 0.08, 14.25, 0.62, 0.53, 0x586531)
-    bench(g.shift(0, -7.94, pi))
   }
   travellers(f.shift(0, 12), 4, 2.52, 9, 599, 0.203, false)
 }

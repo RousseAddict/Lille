@@ -1,3 +1,4 @@
+import { beffroiResidenceIds, salengroPlots } from './salengroPlots.js'
 import { infillPlots } from './infillPlots.js'
 import { reportedPlots } from './reportedPlots.js'
 import { stSoPlots } from './stSoPlots.js'
@@ -6,6 +7,10 @@ import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  // Maison de Gilles de la Boë, both street frontages.
+  34403179, 34403343, 34403344, 34403345, 34403346, 34403347, 34403348,
+  ...beffroiResidenceIds,
+  ...salengroPlots.map(([id]) => id),
   // Porte de Paris, the chapel and the surviving wings of Fort Saint-Sauveur.
   34400614, 34400615, 34400616,
   34401014, 34401015, 34401016, 34400867,

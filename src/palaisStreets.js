@@ -12,15 +12,17 @@ for (const [name, lines] of axes) {
     const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(i * 2, i * 2 + 2))
     if (!points.some(([x, z]) => x > 365 && x < 1300 && z < 868)) continue
     const radii =
-      rank === 0
-        ? [1.42, 2.42, SETTS]
-        : name === 'Boulevard de Leeds'
-          ? [4.27, 8.24, ROAD]
-          : rank === 3
-            ? [3.69, 7.15, ROAD]
-            : rank === 2
-              ? [3.13, 6.6, ROAD]
-              : [2.38, 5.25, ROAD]
+      name === 'Place Augustin Laurent'
+        ? [2.87, 7.15, SETTS]
+        : rank === 0
+          ? [1.42, 2.42, SETTS]
+          : name === 'Boulevard de Leeds'
+            ? [4.27, 8.24, ROAD]
+            : rank === 3
+              ? [3.69, 7.15, ROAD]
+              : rank === 2
+                ? [3.13, 6.6, ROAD]
+                : [2.38, 5.25, ROAD]
     palaisStreets.push({ name, points, radii })
   }
 }
