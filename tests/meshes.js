@@ -6,6 +6,8 @@ import './reportedSites.js'
 import './vollant.js'
 import './salengro.js'
 import './oldTown.js'
+import './postes.js'
+import { postesPlots } from '../src/postesPlots.js'
 import { salengroPlots } from '../src/salengroPlots.js'
 import { esplanade } from '../src/deule.js'
 import { waterfront } from '../src/waterfront.js'
@@ -280,6 +282,10 @@ for (const [prefix, minimum] of [
     .filter(([key]) => key.startsWith(prefix))
     .flatMap(([, rows]) => rows)
   const surveyed = new Set(plots.map(([id]) => id))
+  if (prefix === 'waz') {
+    for (const [id, , , , , [flags, ...outline]] of postesPlots)
+      if (/[23]/.test(flags) && outline.some(([x, z]) => insideWazemmes(x, z))) surveyed.add(id)
+  }
   // Include the street fronts transferred from oldBlocks to the surveyed
   // Mauroy model, using the same neighbourhood boundaries on both sides.
   for (const [id, , , , , [flags, ...outline]] of salengroPlots) {

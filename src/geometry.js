@@ -36,7 +36,8 @@ export const WALL = 1,
   GRANITE = 46,
   MEADOW = 54,
   SIDINGS = 55,
-  MIRROR = 58
+  MIRROR = 58,
+  POLISHED_STEEL = 59
 
 export function rng(seed) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296

@@ -396,8 +396,13 @@ for (const [name, lines] of axes) {
   const trunk = trunks.test(name)
   for (const [rank, ...xy] of lines) {
     const major = /Boulevard|Montebello|Victor Hugo|Solférino/.test(name)
+    const court = name === 'Cour Villa Camille' || name === 'Cour Mignot' || name === 'Cité Vantorhoudt'
     const r = major ? 5.7 : rank >= 2 ? 3.17 : rank === 0 ? 1.34 : 2.31
-    const radii = [r, major ? 12.46 : rank === 0 ? 2.51 : 5.7, rank === 0 ? SETTS : ROAD]
+    const radii = court
+      ? [1.24, 1.89, SETTS]
+      : name === 'Rue des Postes'
+        ? [3.188, 7.431, ROAD]
+        : [r, major ? 12.46 : rank === 0 ? 2.51 : 5.7, rank === 0 ? SETTS : ROAD]
     let points = [],
       existing
     function emit() {

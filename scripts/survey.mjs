@@ -39,13 +39,72 @@ function foot(line, x, z) {
   return [a + dx * t - x, b + dz * t - z]
 }
 
+// Follow both sections of Rue des Postes and the two rings. Sample the
+// adjoining streets only while inside the corridor. Some IGN polylines
+// continue several hundred metres into the next neighbourhood.
+export const postesStreets = []
+const main = new Set(['Rue des Postes', 'Place de la Solidarite', 'Place Barthélemy Dorez'])
+const spine = []
+for (const [name, lines] of axes) {
+  if (!main.has(name)) continue
+  for (const [, ...xy] of lines) {
+    const points = Array.from({ length: xy.length / 2 }, (_, i) => xy.slice(2 * i, 2 * i + 2))
+    postesStreets.push({ name, points })
+    for (let i = 1; i < points.length; i++) spine.push(segment(points[i - 1], points[i]))
+  }
+}
+function nearPostes(x, z) {
+  return (
+    Math.hypot(x + 953.5, z - 2094) <= 131 ||
+    Math.hypot(x + 680.5, z - 1565.5) <= 104 ||
+    spine.some((s) => s.length && Math.hypot(...foot(s, x, z)) <= 73)
+  )
+}
+for (const [name, lines] of axes) {
+  if (main.has(name)) continue
+  for (const [, ...xy] of lines) {
+    let points = []
+    function emit() {
+      if (points.length > 1) postesStreets.push({ name, points })
+      points = []
+    }
+    for (let i = 2; i < xy.length; i += 2) {
+      const x = xy[i - 2],
+        z = xy[i - 1],
+        dx = xy[i] - x,
+        dz = xy[i + 1] - z
+      const n = Math.ceil(Math.hypot(dx, dz) / 5)
+      const at = (j) => [x + (dx * j) / n, z + (dz * j) / n]
+      if (
+        Math.max(x, xy[i]) < -1100 ||
+        Math.min(x, xy[i]) > -280 ||
+        Math.max(z, xy[i + 1]) < 880 ||
+        Math.min(z, xy[i + 1]) > 2230
+      ) {
+        emit()
+        continue
+      }
+      for (let j = 0; j < n; j++) {
+        if (name === 'Cité des Quatre Chemins' || nearPostes(...at(j + 0.5))) {
+          if (!points.length) points.push(at(j))
+        } else if (points.length) {
+          if (j > 0) points.push(at(j))
+          emit()
+        }
+      }
+      if (points.length && n) points.push(xy.slice(i, i + 2))
+    }
+    emit()
+  }
+}
+
 // Index the building fabric, including the structures that are replaced with
 // surveyed meshes. Their neighbours still need to recognise the shared wall.
 export function streetSurvey(buildings, facades) {
   const segments = new Map(),
     parcels = new Map(),
     drawn = new Map()
-  for (const { points } of [...oldStreets, ...museumStreets]) {
+  for (const { points } of [...oldStreets, ...museumStreets, ...postesStreets]) {
     for (let j = 1; j < points.length; j++) {
       const l = segment(points[j - 1], points[j])
       if (!l.length) continue
@@ -61,7 +120,7 @@ export function streetSurvey(buildings, facades) {
   for (const { id, geometry } of buildings.values()) {
     for (const poly of geometry.coordinates) {
       const [lon, lat] = poly[0][0]
-      if (lon < 3.044 || lon > 3.075 || lat < 50.624 || lat > 50.654) continue
+      if (lon < 3.044 || lon > 3.075 || lat < 50.615 || lat > 50.654) continue
       const rings = poly.map((r) =>
         r.slice(1).map(([x, y]) => [(x - 3.0635) * 70750, (50.63715 - y) * 111240]),
       )
@@ -109,10 +168,18 @@ export function streetSurvey(buildings, facades) {
   // elevation, 1 = party wall, 2 = courtyard or side, 3 = full frontage.
   const stats = { plots: 0, edges: [0, 0, 0, 0] }
   function scan(id, x, z, outer, holes) {
-    const reach = nearby(segments, x, z)
-    if (!reach.length && !insideOldTown(x, z)) return
-    const margin = Math.max(...outer.map((p) => Math.hypot(x - p.x / 10, z - p.y / 10)))
-    if (!insideOldTown(x, z) && !reach.some((l) => Math.hypot(...foot(l, x, z)) <= margin + 51)) return
+    if (!insideOldTown(x, z)) {
+      const reach = nearby(segments, x, z)
+      const margin = Math.max(...outer.map((p) => Math.hypot(x - p.x / 10, z - p.y / 10)))
+      // A long wing can front the street while its centre is outside the
+      // spatial index, as at Square Toulouse-Lautrec. Check its ends too.
+      const near = (u, v) => nearby(segments, u, v).some((l) => Math.hypot(...foot(l, u, v)) <= 51)
+      if (
+        !reach.some((l) => Math.hypot(...foot(l, x, z)) <= margin + 51) &&
+        !outer.some((p) => near(p.x / 10, p.y / 10))
+      )
+        return
+    }
     stats.plots++
     const words = [],
       old = drawn.get(+id.slice(9)) ?? []

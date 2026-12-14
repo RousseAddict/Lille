@@ -1,3 +1,4 @@
+import { postesPlots } from './postesPlots.js'
 import { saintJosephPlots, ypresPlots, gandPlots, chatillonPlots, valmyPlots, monnoyerPlots, concertPlots, nordPlots, ruthPlots } from './surveyPlots.js'
 import { beffroiResidenceIds, salengroPlots } from './salengroPlots.js'
 import { infillPlots } from './infillPlots.js'
@@ -8,6 +9,8 @@ import { congressPlots } from './congressPlots.js'
 
 // Replaced volumes are also removed from the automatic city mesh.
 export const dedicated = [
+  34370487, // Saint-Benoît-Labre, Rue de Colmar
+  ...postesPlots.map(([id]) => id),
   // Lloyd Continental and the light court inside the old Palais de Justice.
   34404908, 34404999,
   21052668, // Le Cerisier, at Rue Saint-Joseph.

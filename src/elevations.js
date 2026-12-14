@@ -640,7 +640,7 @@ function frontage(f, id, h, top, depth, key) {
   const w = f.w,
     central = ['canonniers', 'carnot', 'roubaix', 'urbanistes'].includes(key)
   if (
-    ['gambetta', 'sarrazins', 'postes', 'marche', 'guesde'].includes(key) &&
+    ['gambetta', 'sarrazins', 'marche', 'guesde'].includes(key) &&
     w > 4 &&
     w < 19 &&
     id % 5 !== 0 &&

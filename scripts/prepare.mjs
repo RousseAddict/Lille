@@ -648,7 +648,7 @@ for (let i = -4602; i < 4090; i += 6)
     i >= -2040 && i < 1014 ? 2550 : 2040,
   )
 for (let i = -3066; i < -516; i += 6) plantStrip(i, i >= -2040 ? 2550 : 2040, 4086)
-console.log('Vieux-Lille and museum survey', survey.stats)
+console.log('Vieux-Lille, museum and Postes survey', survey.stats)
 const packed = [-32768, 4]
 for (const tile of [...tiles.values()].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) {
   packed.push(tile.x, tile.z, tile.records.length & 65535, tile.records.length >>> 16)

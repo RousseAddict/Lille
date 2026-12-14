@@ -139,7 +139,7 @@ function groundBay(f, x, w, h, i, id, mode) {
 
 // The mansard tenements on the Denain side have horizontal rustication
 // and iron galleries. Rue de Rocroy turns in short red-brick bays.
-function house(f, id, h, rise, style) {
+function house(f, id, h, rise, style, shopfront) {
   const w = f.w,
     rich = style === 'pierre' || style === 'rocroy',
     rocroy = style === 'rocroy'
@@ -148,7 +148,8 @@ function house(f, id, h, rise, style) {
   const dx = (w - 0.403) / n,
     levels = Math.max(1, Math.round((h - g) / (rich ? 3.51 : 3.215))),
     dy = (h - g - 0.41) / levels
-  const retail = ((f.z > 0 && f.z < 563) || id === 34400554 || id === 34400474) && style !== 'ecole'
+  const retail =
+    shopfront || (((f.z > 0 && f.z < 563) || id === 34400554 || id === 34400474) && style !== 'ecole')
   const trim = style === 'enduit' ? stone[(id + 1) % 4] : bone
   f.face(0, 0.031, 0.119, w, g - 0.11, limestone, LIMESTONE, 0, 0, w / 5, 1)
   if (rich) for (let y = 0.52; y < g - 0.15; y += 0.43) f.face(0, 0.058, y, w, 0.033, grey)
@@ -333,31 +334,43 @@ function corner(f, h) {
   ])
     g.round(0, 0, h + y, r, d, zinc, top, 24, ZINC)
 }
-export function surveyedBuilding(b, [id, h, rise, style, finish, ...data]) {
+export function surveyedBuilding(b, [id, h, rise, style, finish, ...data], customFront, clearances) {
   const rings = data.map(([, ...p]) => p)
   const pastel = style === 'pierre' || style === 'enduit' || style === 'fins'
   const newer = style === 'ciment' || style === 'kennedy'
-  const colour = pastel ? stone[id % 4] : newer ? (style === 'ciment' ? 0xc5bab0 : 0x996f58) : brick[id % 5]
+  const colour =
+    style === 'blanche'
+      ? 0xe4decf
+      : pastel
+        ? stone[id % 4]
+        : newer
+          ? style === 'ciment'
+            ? 0xc5bab0
+            : 0x996f58
+          : brick[id % 5]
   for (const [k, p] of rings.entries()) {
     const flags = data[k][0]
     for (let i = 0; i < p.length; i++) {
       const a = p[i],
         c = p[(i + 1) % p.length],
-        f = street(b, a, c)
+        f = street(b, a, c),
+        clearance = k === 0 && clearances?.get(i),
+        bottom = clearance || 0.04
       f.face(
         0,
         0,
-        0.04,
+        bottom,
         f.w,
-        h - 0.04,
+        h - bottom,
         colour,
-        pastel || style === 'ciment' ? LIMESTONE : BRICK,
+        pastel || style === 'ciment' || style === 'blanche' ? LIMESTONE : BRICK,
         0,
         0,
         f.w / 5,
         h / 5,
       )
-      if (flags[i] === '0' || f.w < 1.49) continue
+      if (clearance || flags[i] === '0' || f.w < 1.49) continue
+      if (customFront?.(f, id, h, style, flags[i])) continue
       if (style === 'garage') {
         if (f.w < 4.36 && (flags[i] === '2' || (id === 34407428 && f.z < -1103))) {
           const width = Math.min(2.69, f.w - 0.313)
@@ -371,7 +384,7 @@ export function surveyedBuilding(b, [id, h, rise, style, finish, ...data]) {
       } else if (id === 34400492 && flags[i] === '2') thirteen(f)
       else if (flags[i] === '1' || h < 6.6 || f.w < 2.37 || style === 'cour') secondary(f, h, id, style)
       else if (newer || style === 'annexe' || style === 'fins') office(f, id, h, style)
-      else house(f, id, h, rise, style)
+      else house(f, id, h, rise, style, flags[i] === '3')
       if (id === 34400096 && f.w < 3.42) corner(f, h)
     }
   }

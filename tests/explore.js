@@ -34,7 +34,7 @@ export async function explore(page, base, standalone = false) {
   await ready()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   assert((await title()) === 'Grand’Place', 'initial view')
-  assert((await page.locator('.card').count()) === 351, 'view selector')
+  assert((await page.locator('.card').count()) === 366, 'view selector')
   assert(
     await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
     'local images',
@@ -241,6 +241,21 @@ export async function explore(page, base, standalone = false) {
     'Rue des Meuniers',
     'Rue d’Artois',
     'Rue Jules Guesde',
+    'Rue des Postes · depuis Dorez',
+    'Porte des Postes · les façades',
+    'Rue des Postes · cour Mignot',
+    'Église Saint-Benoît-Labre',
+    'Saint-Benoît-Labre · rue de Colmar',
+    '191 rue des Postes',
+    'Cité des Postes · les Quatre Chemins',
+    'Rue des Postes · Villa Camille',
+    'Place de la Solidarité',
+    'Le Serpent · anneau de Möbius',
+    'Rue des Postes · rue Stappaert',
+    '114 rue des Postes',
+    'Rue des Postes · Soleil-Levant',
+    'Rue des Postes · rue Henri-Kolb',
+    'Rue des Postes · vers Sébastopol',
     'Rue des Postes',
     'Boulevard Montebello',
     'Métro Montebello',

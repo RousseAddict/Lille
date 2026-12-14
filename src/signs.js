@@ -227,6 +227,9 @@ const shops = {
   maisonJean: ['MAISON SAINT-JEAN', 'bold 49px Arial', '#274362'],
   catel: ['RUE CATEL BÉGHIN', 'bold 50px Arial', '#fff7e6'],
   parcStSo: ['PARC SAINT-SAUVEUR', 'bold 51px Arial', '#ffffff'],
+  solidarite: ['PLACE DE LA SOLIDARITÉ', 'bold 50px Arial', '#fff7e6'],
+  labre: ['SAINT-BENOÎT LABRE', 'bold 52px Georgia', '#fff6dc'],
+  citePostes: ['CITÉ DES POSTES', 'bold 50px Arial', '#fff7e6'],
 }
 // Two 1024px shelves share six columns with the clock and station names.
 const rowHeight = 28,

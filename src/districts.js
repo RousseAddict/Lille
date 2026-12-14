@@ -49,6 +49,7 @@ import {
   monnoyerPlots,
 } from './surveyPlots.js'
 import { surveyedBuilding } from './salengroBuildings.js'
+import { postesBlocks, labre, solidarite, postesParvis } from './rueDesPostes.js'
 import { adolphe, gandCourt, smallCourts, pontNeufCourts } from './oldCourts.js'
 import { concert, rueDuNord, saintRuth } from './northQuarter.js'
 import { salengroBuildings } from './salengroBuildings.js'
@@ -143,6 +144,10 @@ export function* districts(roads = []) {
     pontNeufCourts,
     cerisier,
     ...districtBlocks,
+    ...postesBlocks,
+    labre,
+    solidarite,
+    postesParvis,
     saintSauveur,
     wault,
     esplanade,
@@ -194,6 +199,9 @@ export function* districts(roads = []) {
     const mesh = b.finish()
     if (
       districtBlocks.includes(model) ||
+      postesBlocks.includes(model) ||
+      model === labre ||
+      model === solidarite ||
       [salengroBuildings, residenceBeffroi, concert, rueDuNord, saintRuth].includes(model)
     )
       mesh.fineDetails = true

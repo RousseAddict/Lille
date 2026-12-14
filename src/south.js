@@ -59,9 +59,10 @@ export function quartier(b) {
     ['sarrazins', 2.432, 6.32],
     ['arcole', 2.712, 6.39],
     ['postes', 3.188, 7.431],
+    ['postesNord', 3.188, 7.431],
     ['wazemmes', 2.816, 6.69],
   ]) {
-    road(b, key, r, w, { quiet: true, y: 0.061 + 0.0013 * r, sign: key !== 'aventure' })
+    road(b, key, r, w, { quiet: true, y: 0.061 + 0.0013 * r, sign: key !== 'aventure' && key !== 'postesNord' })
   }
   for (let [p, q] of [
     [
@@ -87,7 +88,6 @@ export function quartier(b) {
     [[-918, 1274], -0.386],
     [[-934, 1486], 1.289],
     [[-911, 1567], 1.309],
-    [[-664, 1534], 2.042],
     [[-821, 1836], 2.041],
   ]) {
     junction(b, p, a, 16.97, 9.81, 0.229)

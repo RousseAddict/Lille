@@ -36,7 +36,11 @@ const groups = {
   'A25 autoroute passerelle piétonne Oscar Lambret': 'passerellea25 pontbethune',
   'Roger Salengro urgences': 'rogersalengro',
   'Maternité de Lille': 'jeanneflandre',
-  'Porte des Postes place Barthélemy-Dorez': 'dorez portedp postesmetz straspostes',
+  'Porte des Postes place Barthélemy-Dorez': 'dorez portedp postesmetz straspostes postesdorez facadesdorez',
+  'Rue des Postes': 'postes postesdorez facadesdorez mignot labre colmar postes191 citepostes camille solidarite serpent stappaert postes114 soleillevant posteskolb postesseb',
+  'Place de la Solidarité rond-point du serpent ruban de Moebius': 'solidarite serpent',
+  'Église Saint Benoît Joseph Labre rue de Colmar': 'labre colmar',
+  'Courées Cité des Quatre Chemins Villa Camille': 'citepostes camille',
   'Hotel Crown Plaza Crowne 335 boulevard de Leeds': 'crowne hilton',
   'Gare Lille Europe boulevard de Leeds': 'leeds leedsnord crowne hilton cologne',
   'Lille Grand Palais Zénith Arena Congrexpo congrès': 'grandpalais zenith expositions congrexpo',
@@ -130,6 +134,7 @@ const groups = {
   `,
   Wazemmes: `
     gambetta halles wazmarche wazeglise sarrazins folie quartierwaz meuniers artois guesde postes
+    postesdorez facadesdorez mignot labre colmar postes191 citepostes camille solidarite serpent stappaert postes114 soleillevant posteskolb postesseb
     montebello mmonte lycee edilys stjean courjean catel
   `,
   Moulins:

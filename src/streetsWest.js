@@ -60,12 +60,14 @@ export function road(
     }
     if (park) band(s * (r - 1.94), s * (r - 0.21), y + 0.011, 0x696360, ROAD)
   }
-  const verge = r + (cycle ? 2.82 : 0.96)
+  const bays = key === 'postes' || key === 'postesNord'
+  const verge = r + (cycle ? 2.82 : bays ? 2.48 : 0.96)
   along((f, d, i) => {
     if (d < 14) return
     if (key in south && d > 25) {
       const s = i % 2 ? -1 : 1
-      travellers(f.shift(d * 0.5, s * (r + 1.476)), Math.floor(d / 11), d - 9, 1.567, i * 9 + d, 0.184, false)
+      const pavement = r + (bays ? 3.14 : 1.476)
+      travellers(f.shift(d * 0.5, s * pavement), Math.floor(d / 11), d - 9, 1.567, i * 9 + d, 0.184, false)
       if (d > 44 && i % 2 === 0) carriage(f.shift(d * 0.574, s * (r - 1.214)), cars[i % cars.length], y)
     }
     if (!quiet && r >= 3.7)

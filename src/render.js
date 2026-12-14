@@ -10,7 +10,7 @@ import { district } from './stations.js'
 import { signs } from './signs.js'
 import { Finish } from './finish.js'
 import * as THREE from 'three'
-import { Batch, MIRROR } from './geometry.js'
+import { Batch, MIRROR, POLISHED_STEEL } from './geometry.js'
 import { terrain } from './vollant.js'
 import { deesse } from './deesse.js'
 import { landmarks } from './landmarks.js'
@@ -445,6 +445,19 @@ const fragmentShader = `
       albedo=tint*(.15+.074*room)+vec3(.19,.13,.057)*(1.-fill);
       emission=scene*(.39+.41*fill)*(1.-.75*blue)+blue*vec3(.43,.272,.137)*step(.675,room);
       gloss=.35;
+    }else if(k==${POLISHED_STEEL}){
+      // The bright marks on the Serpent follow the twist of the ribbon.
+      vec2 q=coord;
+      q.y+=.26*sin(1.86*q.x);
+      vec2 cell=fract(q)-.5;
+      float markRadius=length(cell*vec2(2.88,2.35));
+      float edge=clamp(length(fwidth(q))*.57,.045,.67);
+      float polish=1.-smoothstep(.91-edge,.91+edge,markRadius);
+      polish=mix(polish,.39,smoothstep(.39,.91,edge));
+      vec3 ray=reflect(-eye,normal);
+      albedo=mix(vec3(.043,.047,.063),vec3(.54,.56,.57),polish);
+      emission=(surroundings(ray,dist)*(.105+.54*polish)+vec3(.136*polish))*(1.-.83*blue);
+      gloss=.53;
     }else if(k==38){
       // Individual panes, separated by the modelled mullions.
       vec3 reflection=reflect(-eye,normal);
