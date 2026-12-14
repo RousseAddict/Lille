@@ -1,3 +1,8 @@
+import { carnot, comtesse, lineRenaud } from './carnotComtesse.js'
+import { morisson, amiens, molinel, postes, fenelon } from './centreReports.js'
+import { hallesCentrales } from './hallesCentrales.js'
+import { pasteurBridge } from './pasteur.js'
+import { ekla } from './ekla.js'
 import { oldMonuments } from './vieuxMonuments.js'
 import { peuple } from './peuple.js'
 import { oldPaving, connectRoads } from './crossings.js'
@@ -48,6 +53,17 @@ export function* districts(roads = []) {
   yield* elevations()
   yield* wards()
   for (const model of [
+    carnot,
+    lineRenaud,
+    comtesse,
+    morisson,
+    amiens,
+    molinel,
+    postes,
+    fenelon,
+    ekla,
+    pasteurBridge,
+    hallesCentrales,
     sebastopol,
     siecle,
     saintMichel,

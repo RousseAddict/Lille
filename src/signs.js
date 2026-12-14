@@ -205,24 +205,39 @@ const shops = {
   triplex: ['L E   T R I P L E X', 'bold 52px Arial', '#ffffff'],
   bazaar: ['BAZAAR ST-SO', 'bold 56px Arial', '#823324'],
   pValenciennes: ['Porte de Valenciennes', 'bold 49px Arial', '#ffffff'],
+  match: ['match', 'bold 56px Arial', '#fffdf7'],
+  hallesCentrales: ['H A L L E S   C E N T R A L E S', 'bold 51px Georgia', '#ffe5ae'],
+  collegeCarnot: ['COLLÈGE CARNOT', 'bold 54px Arial', '#ffffff'],
+  fenelon: ['LYCÉE FÉNELON', 'bold 52px Georgia', '#fee5a5'],
+  hotelPostes: ['POSTES ET TÉLÉGRAPHES', 'bold 51px Georgia', '#634931'],
+  okko: ['OKKO HOTELS', 'bold 54px Arial', '#fffdf5'],
+  wojo: ['WOJO', 'bold 54px Arial', '#ffffff'],
+  amiens: ['RUE D’AMIENS', 'bold 50px Arial', '#fff7e6'],
+  cityMolinel: ['Carrefour city', 'bold 52px Arial', '#ffffff'],
+  ekla: ['E K L A', 'bold 51px Arial', '#ffffff'],
+  basic: ['BASIC-FIT', 'bold 55px Arial', '#ffffff'],
   parcStSo: ['PARC SAINT-SAUVEUR', 'bold 51px Arial', '#ffffff'],
 }
+// Two 1024px shelves share six columns with the clock and station names.
+const rowHeight = 28,
+  rows = Math.floor(1024 / rowHeight),
+  dv = rowHeight / 2048
 function cell(i) {
   return {
-    left: (i < 128 ? 2 + Math.floor(i / 32) : Math.floor(i / 32)) * 512,
-    top: (i < 128 ? 1024 : 0) + 32 * (i % 32),
+    left: (i < 4 * rows ? 2 + Math.floor(i / rows) : Math.floor(i / rows)) * 512,
+    top: (i < 4 * rows ? 1024 : 0) + rowHeight * (i % rows),
   }
 }
 export function fascia(f, name, x, z, y, w, h, vertical = false) {
   const idx = Object.keys(shops).indexOf(name)
-  if (idx < 0 || idx >= 192) throw new Error('Unavailable sign ' + name)
+  if (idx < 0 || idx >= 6 * rows) throw new Error('Unavailable sign ' + name)
   const { left, top } = cell(idx),
     u = left / 3072,
-    v = 1 - (top + 32) / 2048
+    v = 1 - (top + rowHeight) / 2048
   if (vertical) {
     const pos = (u, t) => f.p(x + (u * w) / 2, y + t * h, z)
-    f.b.quad(pos(-1, 0), pos(-1, 1), pos(1, 1), pos(1, 0), 0xffffff, LETTERS, u, v + 1 / 64, 1 / 6, -1 / 64)
-  } else f.face(x, z, y, w, h, 0xffffff, LETTERS, u, v, 1 / 6, 1 / 64)
+    f.b.quad(pos(-1, 0), pos(-1, 1), pos(1, 1), pos(1, 0), 0xffffff, LETTERS, u, v + dv, 1 / 6, -dv)
+  } else f.face(x, z, y, w, h, 0xffffff, LETTERS, u, v, 1 / 6, dv)
 }
 export function signs(scale = 1) {
   const bitmap = document.createElement('canvas')
@@ -246,8 +261,8 @@ export function signs(scale = 1) {
     c.font = font
     c.fillStyle = ink
     const { left, top } = cell(i)
-    c.translate(left + 256, top + 16)
-    c.scale(488 / c.measureText(text).width, 0.49)
+    c.translate(left + 256, top + rowHeight / 2)
+    c.scale(488 / c.measureText(text).width, 0.43)
     if (text === 'CIC') {
       c.fillText('C', -27, 1)
       c.fillText('C', 27, 1)

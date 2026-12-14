@@ -32,6 +32,8 @@ const names = new Set([
   'Rue Gombert',
   'Rue des Fosses',
   'Rue du Court Debout',
+  'Rue d’Amiens',
+  'Rue du Bleu Mouton',
   'Rue du Palais Rihour',
   'Rue du Vert Bois',
   'Rue des Deux Épées',

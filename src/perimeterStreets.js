@@ -188,8 +188,16 @@ function addStreets() {
           x = (a[0] + c[0]) / 2,
           z = (a[1] + c[1]) / 2
         insert(streets, [a, c], name, 43, radii[0])
+        const chaudeRiviere =
+          x >= 1125 &&
+          x <= 1420 &&
+          z > -240 &&
+          z < 413 &&
+          /Chaude Riviere|Dumont d’Urville|Becquerel|Jacobins|Christophe Colomb|Girondins|de l’Alma|de l’Alcazar/.test(
+            name,
+          )
         const east =
-          (x > 1420 || (x > 1125 && z > 440 && z < 960 && name === 'Rue Pierre Legrand')) &&
+          (chaudeRiviere || x > 1420 || (x > 1125 && z > 440 && z < 960 && name === 'Rue Pierre Legrand')) &&
           x < 4020 &&
           z > -440 &&
           z < 1990

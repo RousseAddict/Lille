@@ -312,23 +312,6 @@ function trulin(b, r) {
   for (const x of [6.56, 17.31, 28.92]) tree(new Frame(b, 155, -32, -0.163), x, -5.73, 7.23 + 2 * r(), r)
 }
 
-function court(g) {
-  tile(g, 0, 0, 0.088, 47, 30, 0x827669, ROAD)
-  tile(g, 0, 0, 0.12, 42, 26, 0x857663, CLAY)
-  for (const s of sides) {
-    tile(g, 0, 12.16 * s, 0.134, 40, 0.103, white)
-    tile(g, 19.97 * s, 0, 0.134, 0.103, 24.4, white)
-    tile(g, s * 17, 0, 0.136, 5.93, 5.37, 0x6c7e7b, ROAD)
-    for (const z of [-2.71, 2.71]) tile(g, s * 17, z, 0.147, 6, 0.101, white)
-  }
-  tile(g, 0, 0, 0.149, 0.119, 24.36, white)
-  for (let i = 0; i < 36; i++) {
-    const a = (i * Math.PI) / 18
-    tile(g.shift(3.34 * Math.cos(a), 3.34 * Math.sin(a), a), 0, 0, 0.155, 0.091, 0.598, white)
-  }
-  for (const s of sides) rails(g, 0, s * 14.23, 0.133, 46, 2.21, 0x4e5a55)
-}
-
 export function theatre(b) {
   const r = rng(2931)
   cafe(b)
@@ -368,7 +351,6 @@ export function theatre(b) {
       if (i < 11) carriage(f.shift(d * 0.59, 1.54), i % 2 ? 0x435669 : 0xbcb5af, 0.214)
     }
     if (i === 6) {
-      court(f.shift(39, -32.75))
       for (let j = 0; j < 6; j++) tree(f, 5.59 + j * 9.3, -13.94, 8.29 + 3 * r(), r)
     }
   })

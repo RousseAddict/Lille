@@ -88,14 +88,22 @@ function building(b, points, ends, faces, h, pitch, type, rnd, detail, relief) {
     modern && h > 20 && style % 4 !== 0 && Math.hypot(points[0][0] - 775, points[0][1] + 70) < 398
   const [px, pz] = points[0]
   const saintSo = generic && px > 432 && px < 1390 && pz > 919 && (pz < 1550 || (px > 905 && pz < 1940))
-  const local = saintSo || (generic && px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000)
+  const fives = px > 1240 && px < 1840 && pz > -128 && pz < 435
+  const central =
+    (px > -455 && px < 155 && pz > 206 && pz < 815) ||
+    (px > -748 && px < -565 && pz > 472 && pz < 659) ||
+    (px > -82 && px < 295 && pz > -534 && pz < -196)
+  const local =
+    saintSo || (generic && (central || fives || (px >= -2820 && px <= -1170 && pz >= 2270 && pz < 4000)))
   const housingBlock = h > 13.2 || best > 445
   const finish =
     (industrial && (!saintSo || h < 11)) || (h < 4.1 && best > 98)
       ? DEPOT
       : !housingBlock
         ? HOUSE
-        : (saintSo && ((px > 1090 && pz < 1175) || pz > 1360)) ||
+        : fives ||
+            central ||
+            (saintSo && ((px > 1090 && pz < 1175) || pz > 1360)) ||
             (px > -1730 && pz > 2590 && pz < 3460 && h > 8.6) ||
             (h > 21 && span < 11)
           ? FLATS

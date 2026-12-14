@@ -164,7 +164,7 @@ function galerie(b) {
   travellers(f.shift(0, -3.4), 5, 4.71, 8, 738, 0, false)
 }
 
-function credit(f, h) {
+export function credit(f, h) {
   const w = f.w
   if (w < 5) {
     f.box(0, 0.02, 0, w, 0.52, h, stone, LIMESTONE)
@@ -431,6 +431,7 @@ function cinema(b) {
 
 function frontage(b, group) {
   for (const [id, x, z, u, v, h, top, style] of frontages[group]) {
+    if (id === 21049468 || id === 34396451) continue
     if (group === 'bethune' && [34399826, 34399920, 34399926, 34399927].includes(id)) continue
     const line = street(b, [x, z], [u, v])
     const f = line.shift(0, 0.167)

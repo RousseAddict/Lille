@@ -123,7 +123,7 @@ function windows(f, id, h, style, old) {
     }
   }
   if (
-    ![34405006, 34403822, 34403823, 34403824, 34403821, 34403820].includes(id) &&
+    ![34403822, 34403823, 34403824, 34403821, 34403820].includes(id) &&
     (id % 4 === 0 || (style === 2 && old)) &&
     w > 4.1 &&
     w < 27
@@ -185,20 +185,7 @@ function attic(f, id, h, r, d, old) {
     for (const s of [-1, 1]) f.box(x, -span * 0.48 + s * 0.34, h + rise + 1.22, 0.24, 0.24, 0.47, 0x9d5638)
   }
 }
-function roundedBlock(f, h) {
-  const w = f.w,
-    n = Math.max(1, Math.round(w / 1.62))
-  f.box(0, -0.17, 0, w + 0.03, 1.58, h, ivory, LIMESTONE)
-  f.face(0, 0.65, 0, w, 4, 0xafc0c6, CURTAIN, 0, 0, n, 1)
-  for (let j = 0; j < 5; j++) {
-    const y = 4 + j * 3.1
-    f.face(0, 0.65, y + 0.62, w, 2.06, 0xafbdc1, CURTAIN, 0, 0, n, 1)
-    f.box(0, 0.64, y - 0.08, w + 0.17, 0.57, 0.34, pale)
-  }
-  for (let i = 0; i < n; i++) f.box((i / n - 0.5) * w, 0.71, 0, 0.136, 0.272, h, ivory)
-  f.box(0, 0.46, h - 0.2, w + 0.12, 1.11, 0.43, ivory)
-}
-function hospice(f) {
+export function hospice(f) {
   const w = f.w
   f.box(0, 0.35, 0, w, 1.04, 6.53, 0x393736)
   f.face(0, 0.91, 0, w * 0.67, 4.66, 0x181a1c)
@@ -323,11 +310,7 @@ export function* elevations() {
           boulevardFront(f, id, h, top, depth, key)
           continue
         }
-        if (id === 34399190) {
-          roundedBlock(f, h)
-          continue
-        }
-        const comtesse = (id >= 34403819 && id <= 34403824) || id === 34405006
+        const comtesse = id >= 34403819 && id <= 34403824
         const style = comtesse
           ? 1
           : key === 'oignons' && h <= 12
@@ -348,7 +331,6 @@ export function* elevations() {
           gardenHouses(f, id, h)
         else windows(f, id, h, style, old)
         attic(f, id, h, top, depth, old)
-        if (id === 34405006 && f.w < 5) hospice(f)
         if (!comtesse && ['oignons', 'monnaie', 'gand'].includes(key) && f.w > 4 && id % 6 === 2) {
           const a = f.w * 0.5 - 0.96
           f.box(a, 0.48, 3.67, 1.41, 0.07, 0.44, 0x18344e)

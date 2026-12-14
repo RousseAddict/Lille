@@ -43,6 +43,15 @@ const groups = {
   'Plaine Winston Churchill': 'bateliers gandhi',
   'Carrefour Schuman Coubertin rue du Général de Gaulle': 'schuman coubertin',
   'Rue Paul Ramadier': 'ramadier',
+  'Square Carnot Jardin des Arts collège': 'collegecarnot linerenaud',
+  'Rue de la Monnaie musée': 'courscomtesse',
+  'Rue Pierre Dupont Square Morrison': 'fosses',
+  'OKKO Wojo Le 31 rue du Court Debout': 'amiens',
+  'Carrefour City Jeanne Maillotte': 'richebe',
+  'La Poste Inkermann': 'hotelpostes',
+  'Rue Jean Sans Peur Alexandre Leleux': 'fenelon',
+  'Dumont d’Urville Fives Boulevard Louis Pasteur': 'ekla',
+  'Parking Halles Solférino Match': 'hallescentrales',
   'Rue du Pas': 'pas',
   'Nouveau Siècle Poissonceaux': 'pas mendes ruesiecle comptes',
   Arbonnoise: 'ruestations vaillant',
@@ -62,17 +71,17 @@ const groups = {
     mairie salengro flandres siecle beauxarts solfe sebasto marche lebon lebas grilles allee
     lebasouest jeanbart malus gosselet mhn lebasest maubeuge faidherbe approche maurice brasseries
     buisses liberte libertest lebassud stso bistrot cours massena puebla ratisbonne foch dutilleul
-    neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire pas mendes ruesiecle comptes
+    neuve nicolas sec tanneurs molinel maertens dupont sanspeur morisson militaire fosses amiens richebe hotelpostes fenelon hallescentrales pas mendes ruesiecle comptes
   `,
   'Vieux-Lille old town': `
-    vieux treille jardins oignons monnaie comtesse angleterre gand bettignies chaussee esquermoise
+    vieux collegecarnot linerenaud courscomtesse treille jardins oignons monnaie comtesse angleterre gand bettignies chaussee esquermoise
     meert royale wault bassin minimes facade deule napoleon champ catherine basse rousseau doudin
     royalenord standre princesse ruesaintandre voltaire concert sucres pontneuf peuple justice
     gilles tours portegand ruedebris arrierequai
     tribunal parvisjustice toitjustice bateliers gandhi schuman coubertin ramadier
   `,
   Euralille: `
-    euralille westfield europe turin eurensemble tripostal brandt barriere pontflandres dondaines
+    euralille westfield europe turin eurensemble tripostal brandt barriere pontflandres dondaines ekla
     cic avenue retour souham mama swam leeds leedsnord crowne hilton cologne dubuisson grandpalais zenith expositions congrexpo
   `,
   Vauban: `
